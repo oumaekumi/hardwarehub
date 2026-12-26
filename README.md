@@ -53,7 +53,16 @@
 
 ## NVIDIA 数据中心 GPU
 
-[单卡对照表与 CSV 导出](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#compare)　·　[Roofline 估算](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#roofline)　·　[规格来源](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#refs)
+[GPU 资料库](https://oumaekumi.github.io/hardwarehub/hardware/gpu/)　·　[型号对比与 CSV 导出](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#compare)　·　[规格来源](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#refs)
+
+各型号可查询单卡与八卡合计、放大架构图或导出参数。按 `/` 搜索参数、术语和算子，用方向键选择，回车打开。
+
+| 资料库 | 规格与架构 | 数据流与通信 | 性能与容量 | 离线下载 |
+| --- | --- | --- | --- | --- |
+| [H20](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/) | [参数查询](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#params) · [架构全图](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#arch) | [核内数据流](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#flow) · [卡间通信](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#fabric) | [Roofline](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#model) · [推理显存](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#inference) | [HTML](https://oumaekumi.github.io/hardwarehub/downloads/NVIDIA-H20.html) |
+| [H200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/) | [参数查询](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#params) · [架构全图](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#arch) | [核内数据流](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#flow) · [卡间通信](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#fabric) | [Roofline](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#model) · [推理显存](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/#inference) | [HTML](https://oumaekumi.github.io/hardwarehub/downloads/NVIDIA-H200.html) |
+| [B200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/) | [参数查询](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#params) · [架构全图](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#arch) | [核内数据流](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#flow) · [卡间通信](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#fabric) | [Roofline](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#model) · [推理显存](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/#inference) | [HTML](https://oumaekumi.github.io/hardwarehub/downloads/NVIDIA-B200.html) |
+| [B300](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/) | [参数查询](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#params) · [架构全图](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#arch) | [核内数据流](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#flow) · [卡间通信](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#fabric) | [Roofline](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#model) · [推理显存](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/#inference) | [HTML](https://oumaekumi.github.io/hardwarehub/downloads/NVIDIA-B300.html) |
 
 | 型号 | 架构 | 显存 | 带宽 (TB/s) | 稠密 BF16 / FP16 (TFLOPS) | 双向 NVLink (GB/s) |
 | --- | --- | ---: | ---: | ---: | ---: |

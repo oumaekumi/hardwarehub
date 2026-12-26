@@ -1,4 +1,3 @@
-<section class="gpuProfile" id="spec" data-model="H200">
   <h2>Hopper <small>单卡规格 · H200 SXM</small></h2>
   <dl data-preview class="gpuStats">
     <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
@@ -9,5 +8,3 @@
   <h3>一条长序列要占多少 KV 缓存？</h3>
   <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
   <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p>
-</section>
-{{sharedViews}}

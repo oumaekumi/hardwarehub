@@ -1,10 +1,4 @@
-.plain{max-width:960px;padding:40px 0 12px}
-.plain article{max-width:none}
-.plain .lede{margin:12px 0 28px}
-.plain h2{margin-top:0}
-.gpuProfile h2,.gpuHeading,.gpuControls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.gpuProfile h2{font-size:23px;letter-spacing:0}
-.gpuProfile small{font-size:14px;font-weight:500;color:var(--mut)}
+.gpuHeading,.gpuControls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gpuStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 0;padding:22px 0;border-radius:12px;background:#edf8f5}
 .gpuStats div{padding:0 20px;border-left:1px solid #cadee0}
 .gpuStats div:first-child{border:none}
@@ -41,9 +35,65 @@
 .gpuTrack div{height:100%;background:#128476}
 .gpuRow b{text-align:right;font-weight:600}
 .gpuRow span{font-size:14px;text-align:right;color:var(--mut)}
-#refs{border:0;margin-bottom:0}
-@media(max-width:840px){
-  .plain{padding-top:26px}
+#archtrigger svg{display:block;width:100%;height:auto}
+.package[data-focus=io] :is(.dieArt,.hbmArt),.package:is([data-focus=die],[data-focus=hbm]) .ioArt{opacity:.28}
+.package[data-focus=io] .ioArt{filter:brightness(1.35)}
+.exploded .leads{opacity:0}
+.sketch{gap:6px;min-height:84px}
+.sketch b{padding:9px 8px;background:#daf2eb;border:1px solid #8acdbd;color:#086a5e;border-radius:6px;font:600 14px var(--mono)}
+.inspector[data-focus=hbm] .sketch b:first-child,.inspector[data-focus=die] .sketch b:last-child{background:#046f66;color:white}
+.inspector[data-focus=io] .sketch b{color:#8d4612;background:#ffefdb;border-color:#e7bc93}
+.rack{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
+.rack div{position:relative;text-align:center;padding:14px 0;border:1px solid #84c9ba;border-radius:9px;background:#e6f6f0;color:var(--teal)}
+.rack div:after{content:"";position:absolute;top:100%;height:24px;width:2px;left:50%;background:#77b3ae}
+.rack small{display:block;font-size:13px}
+.switchBlock{position:relative;background:#123b4c;color:#e0f8f0;padding:12px 10px;border-radius:8px;text-align:center;margin:22px 0 26px}
+.gpuRoute{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:20px 0}
+.gpuRoute button,.gpuRoute>b{flex:1;text-align:center;min-width:0}
+.gpuRoute button b{display:block}
+.gpuRoute>b{padding:15px 0;border-radius:8px;background:#e7f5f1;color:var(--teal)}
+.gpuRoute>b:nth-of-type(2){background:#e4eefb;color:#244c7d}
+.gpuRoute>span{color:#55727c}
+.workspace .view h3+p,.workspace .track+p,.workspace .lab p,.gpuStats+h3{margin-top:16px}
+.gpuStats{margin:16px 0}
+#ranks b{display:inline-block;text-align:center;background:#e1f4ee;color:var(--teal);border-radius:4px;margin:2px;min-width:28px;padding:3px}
+#ranks td:nth-child(2) b{background:#e9f2fc;color:#2f5784}
+#inference .runStats{margin:24px 0 12px}
+.chartRow{padding:14px 22px 0}
+#gpuResults{border-top:1px solid var(--line);margin-top:10px}
+.gpuLab .chartRow{grid-template-columns:minmax(0,1fr) 210px}
+@media(max-width:1050px){
+ .sketch{padding:10px 5px;gap:4px}.sketch b{font-size:12px;padding:7px 5px}
+ .rack{grid-template-columns:repeat(4,1fr)}
+ .rack div:nth-child(-n+4):after{height:10px}
+}
+@media(max-width:760px){
+ #specTable tbody td:nth-child(2):before{content:"单卡"}
+ #specTable tbody td:nth-child(3):not(:nth-last-child(2)):before{content:"八卡合计"}
+ #collectives .flowchoices{grid-template-columns:1fr 1fr}
+ .chartRow{padding:10px}
+ .chartRow .calcStats{grid-template-columns:1fr 1fr}
+ .labtop{flex-wrap:wrap}
+ .labtop .toggle{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #memory .gpuRoute{display:grid;grid-template-columns:1fr 1fr}
+ #memory .gpuRoute>span{display:none}
+ .gpuRoute{gap:4px;font-size:13px}
+ .rack div{font-size:13px}
+ .rack small{font-size:11px}
+ .workspace .lab h3{font-size:17px}
+ #inference .runStats,#node .runStats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:410px){
+ #metrics .metric{padding:10px 8px}
+ #metrics .metric>span{gap:4px;font-size:12px}
+ .gpuStats div{padding-left:8px;padding-right:7px}
+ .gpuStats dd b{font-size:19px}
+ .gpuStats :is(dd,dt){font-size:11px}
+ .gpuControls label{flex-wrap:wrap}
+ .gpuRow{grid-template-columns:40px 1fr 64px;font-size:12px}
+ .gpuRow span{font-size:12px}
+}
+@media(max-width:900px){
   .gpuStats div{padding:0 14px}
   .gpuStats dd b{font-size:24px}
   .gpuStats dt,.gpuStats dd{font-size:13px}

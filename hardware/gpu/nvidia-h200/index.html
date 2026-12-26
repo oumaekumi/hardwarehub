@@ -8,37 +8,206 @@
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/">
 <link rel="stylesheet" href="../../../assets/site.css">
-<link rel="stylesheet" href="../../../hardware/gpu/nvidia-h20/views.css">
+<link rel="stylesheet" href="../../../assets/explorer.css"><link rel="stylesheet" href="../../../hardware/gpu/nvidia-h20/views.css">
 </head>
 <body id="top">
-<a class="skip" href="#content">跳到正文</a>
-<div class="mast">
- <div class="frame mastin">
+<a class="skip" href="#work">跳到正文</a>
+<header class="deskbar">
+ <div class="deskrow">
   <a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a>
-  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
-  <div class="links"><a href="../../../hardware/gpu/">GPU 目录</a><a class="download" aria-label="下载离线报告" href="../../../downloads/NVIDIA-H200.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div>
+  <div class="crumbs"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/gpu/">GPU</a> <i>/</i> <a href="#chip">NVIDIA H200</a></div>
+  <div id="finder" role="search" class="enhance">
+   <div class="query"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input id="lookup" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches" aria-label="搜索 H200 资料" placeholder="搜索参数、部件、术语或工具" autocomplete="off" maxlength="90"><kbd>/</kbd></div>
+   <div id="results" hidden><div id="matchTitle"></div><div id="matches" role="listbox" aria-label="匹配的资料"></div></div>
+  </div>
+  <div class="tools">
+    <button type="button" id="bigger" title="大字阅读" aria-label="大字阅读" aria-pressed="false"><b>Aa</b></button>
+    <button type="button" id="terms" title="术语速查" aria-label="术语速查"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3q4-1 8 1 4-2 8-1v13q-4-1-8 1-4-2-8-1zM10 4v13"/></svg><span>术语表</span></button>
+<a class="download" aria-label="下载离线报告" href="../../../downloads/NVIDIA-H200.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a>
+  </div>
  </div>
- <div class="progressline" aria-hidden="true"></div>
-</div>
-<div id="content">
-<main class="frame plain"><div class="kicker"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/gpu/">GPU</a></div><h1>NVIDIA H200</h1><p class="lede">SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。</p><article><section class="gpuProfile" id="spec" data-model="H200">
-  <h2>Hopper <small>单卡规格 · H200 SXM</small></h2>
-  <dl data-preview class="gpuStats">
-    <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
-    <div><dt>显存峰值带宽</dt><dd><b>4.8</b> TB/s</dd></div>
-    <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
-    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
-  </dl>
-  <h3>一条长序列要占多少 KV 缓存？</h3>
-  <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
-  <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p>
+</header>
+<main>
+<div class="desk">
+ <aside class="railNav">
+  <button class="menuButton enhance" type="button" aria-expanded="false" aria-controls="sections"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span id="activePage">规格总览</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <nav id="sections" aria-label="资料导航">
+   <div class="navGroup">资料查询</div>
+   <a href="#chip" data-keys="NVIDIA H200 Hopper 封装 GPU 芯片"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>规格总览</span></a>
+   <a href="#params" data-keys="筛选 对照表 CSV 导出"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM3 9h18M3 14.5h18M9 9v11"/></svg><span>参数查询</span></a>
+   <a href="#arch" data-keys="CUDA 计算裸片 SM Tensor Core HBM 下载 SVG PNG"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>架构全图</span></a>
+   <a href="#compare" data-keys="H20 H200 B200 B300 横向对比 精度 算力 FP8 BF16 FP4 CSV"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>型号对比</span></a>
+   <div class="navGroup">整机与通信</div>
+   <a href="#node" data-keys="多卡 服务器 八卡 节点 总显存 总带宽 8 GPU"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>HGX 整机</span></a>
+   <a href="#fabric" data-keys="NVLink NVSwitch 速率 带宽 拓扑 互联 通信 传输时延 P2P"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>卡间通信</span></a>
+   <a href="#collectives" data-keys="NCCL AllReduce AllGather ReduceScatter AlltoAll 归约 分片"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>集合通信</span></a>
+   <div class="navGroup">架构与算子</div>
+   <a href="#flow" data-keys="GEMM 矩阵乘法 归约 RMSNorm TMA CUDA 共享内存"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>核内数据流</span></a>
+   <a href="#memory" data-keys="HBM L2 缓存 寄存器 共享内存 分块 SMEM"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>存储层次</span></a>
+   <div class="navGroup">算力与推理</div>
+   <a href="#model" data-keys="Roofline 计算器 矩阵乘法 线性层 算术强度 瓶颈"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 17l5-8 4 4 6-8M16 5h5v5"/></svg><span>性能估算</span></a>
+   <a href="#inference" data-keys="大模型容量 权重 KV Cache 长上下文 推理解码"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg><span>推理显存</span></a>
+   <a href="#spec" data-keys="H200 性能案例 应用 口径"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>单卡算例</span></a>
+   <div class="navGroup">工具与来源</div>
+   <a href="#check" data-keys="nvidia-smi CUDA NCCL 拓扑 检查 性能测量"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v17h14V4h-4M9 2h6v5H9zM8 14l3 3 5-6"/></svg><span>实机核对</span></a>
+   <a href="#refs" data-keys="论文 文档 官方 来源 规格表 拆解"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1v15"/></svg><span>参考资料</span></a>
+  </nav>
+  <a class="backHub" href="../../../hardware/gpu/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> GPU 目录 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+ </aside>
+ <div class="workspace" id="work" data-model="H200" tabindex="-1">
+ <section id="chip" class="view">
+   <div class="titleRow">
+    <div class="title"><h1>NVIDIA H200</h1><span class="chipTag">GPU</span><span class="contextName" id="scopeLabel">Hopper · 单卡规格</span><a class="related" href="#compare">型号对比 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="toggle seg enhance" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="1" aria-pressed="true">单卡</button><button type="button" data-unit="8" aria-pressed="false">八卡合计</button></div>
+   </div>
+   <div id="metrics" aria-live="polite">
+    <a href="#params" data-open-group="计算" class="metric" data-color="teal"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> 流式多处理器</span><strong><b data-rate-key="sm">132</b> SM</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="存储" class="metric" data-color="blue"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> HBM 容量</span><strong><b data-rate-key="memory">141</b> GB</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="存储" class="metric" data-color="purple"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg> HBM 峰值带宽</span><strong><b data-rate-key="bandwidth">4.8</b> TB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="互联" class="metric" data-color="copper"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg> NVLink 双向</span><strong><b data-rate-key="nvlink">900</b> GB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+   </div>
+   <div class="overview">
+    <div class="case">
+     <div class="casehead"><h2>封装结构</h2><a href="#arch"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 架构全图</a></div>
+  <div class="package" data-focus="all">
+   <div class="scene">
+    <div id="pkgImage"><svg viewBox="0 0 720 412" role="img" aria-label="H200 封装示意，1 个计算裸片，周围为 HBM，金色标记表示对外互联">
+    <defs>
+    <linearGradient id="board" x2=".85" y2="1"><stop stop-color="#306273"/><stop offset=".52" stop-color="#0a3444"/><stop offset="1" stop-color="#12716b"/></linearGradient>
+    <linearGradient id="silicon" x2=".85" y2="1"><stop stop-color="#327991"/><stop offset=".52" stop-color="#132c41"/><stop offset="1" stop-color="#166570"/></linearGradient>
+    <linearGradient id="stack" x2=".85" y2="1"><stop stop-color="#d7edeb"/><stop offset=".52" stop-color="#699697"/><stop offset="1" stop-color="#3e707a"/></linearGradient>
+    <linearGradient id="ramtop" x2=".85" y2="1"><stop stop-color="#357580"/><stop offset=".52" stop-color="#193747"/><stop offset="1" stop-color="#2b525c"/></linearGradient>
+    <linearGradient id="gold" x2=".85" y2="1"><stop stop-color="#fff5ba"/><stop offset=".52" stop-color="#f0b566"/><stop offset="1" stop-color="#a76f34"/></linearGradient>
+    <pattern id="contacts" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.1" fill="url(#gold)"/></pattern>
+    <pattern id="banks" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H6V4H0Z" fill="#387988"/><path d="M1 1H5" stroke="#a7e6cb" stroke-width="1.1"/></pattern>
+    <pattern id="gridcells" width="23" height="25" patternUnits="userSpaceOnUse">
+    <rect x="1" y="1" width="20" height="22" fill="#10394a" stroke="#80e4ce" stroke-width=".8"/>
+    <rect x="3" y="3" width="16" height="12" fill="url(#banks)"/><path d="M3 17h16m-16 3h9m2 0h5" stroke="#5be3cc" stroke-width="1.6"/></pattern>
+    <pattern id="memline" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M0 0V10" stroke="#87beb9" stroke-width="1.7"/></pattern>
+  </defs><g class="under"><g transform="matrix(.92 .354 -.74 .465 360 228)"><rect x="-199" y="-151" width="398" height="302" rx="1" fill="url(#contacts)" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 225)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="#68aba6"/></g><g transform="matrix(.92 .354 -.74 .465 360 224)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 223)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 222)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 221)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 220)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 219)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 218)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 217)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="url(#board)" stroke="#68aba6"/><rect x="-201" y="-149" width="402" height="298" rx="1" fill="none" stroke="#63c1b0"/><path d="M-195 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-192 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-189 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-186 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-183 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-180 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-177 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-174 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-171 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-168 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-165 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-162 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-159 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-156 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-153 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-150 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-147 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><g transform="rotate(180)"><path d="M-195 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-192 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-189 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-186 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-183 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-180 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-177 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-174 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-171 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-168 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-165 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-162 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-159 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-156 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-153 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-150 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-147 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/></g><rect x="-199" y="-145" width="398" height="290" rx="1" fill="url(#contacts)" stroke="none"/><rect x="-182" y="-135" width="364" height="270" rx="1" fill="url(#silicon)" stroke="#87c9b9"/></g></g><g class="interposer"><g transform="matrix(.92 .354 -.74 .465 360 213)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="#c7dfcb"/></g><g transform="matrix(.92 .354 -.74 .465 360 212)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 211)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 210)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 209)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 208)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 207)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="url(#board)" stroke="#c7dfcb"/><rect x="-180" y="-134" width="360" height="268" rx="1" fill="url(#banks)" stroke="#89c6b4"/><rect x="-175" y="-130" width="350" height="260" rx="1" fill="url(#contacts)" stroke="none"/></g></g>
+    <g class="chips"><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 339.44 118.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 115.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 112.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 109.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 106.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 103.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 436.96 155.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 152.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 149.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 146.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 143.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 140.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 534.48 193.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 190.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 187.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 184.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 181.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 178.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="dieArt" data-pick="die"><g transform="matrix(.92 .354 -.74 .465 360 204)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="#9af8dc"/></g><g transform="matrix(.92 .354 -.74 .465 360 203)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 202)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 201)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 200)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 199)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 198)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 197)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 196)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 195)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 194)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 193)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 192)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 191)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="url(#silicon)" stroke="#9af8dc"/><rect x="-100" y="-64" width="200" height="128" rx="1" fill="url(#gridcells)" stroke="none"/><rect x="-104" y="-19" width="208" height="38" rx="1" fill="#0b3440" stroke="#3bcfbc"/><text text-anchor="middle" fill="#d3fff1" font-family="Consolas,monospace" font-weight="bold" font-size="25" letter-spacing="2" y="9">H200</text></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 214.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 211.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 208.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 205.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 202.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 199.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 283.04 252.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 249.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 246.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 243.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 240.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 237.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 380.56 289.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 286.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 283.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 280.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 277.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 274.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="ioArt" data-pick="io"><g transform="matrix(.92 .354 -.74 .465 536.64 270.96799999999996)"><rect x="-10" y="-90" width="19" height="180" rx="1" fill="#785431" stroke="none"/><rect x="-9" y="-89" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-82" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-75" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-68" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-61" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-54" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-47" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-40" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-33" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-26" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-19" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-12" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-5" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="2" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="9" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="16" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="23" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="30" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="37" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="44" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="51" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="58" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="65" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="72" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="79" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="86" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/></g></g></g>
+    <g class="leads" fill="none" stroke="#a2e6d7" stroke-width="1.5"><path d="M146 70L283 155"/><circle cx="283" cy="155" r="7" fill="#09343e"/><circle cx="283" cy="155" r="3.5" fill="#7bffde" stroke="none"/><path d="M600 85L536 178"/><circle cx="536" cy="178" r="7" fill="#09343e"/><circle cx="536" cy="178" r="3.5" fill="#7bffde" stroke="none"/><path d="M574 332L535 273"/><circle cx="535" cy="273" r="7" fill="#09343e"/><circle cx="535" cy="273" r="3.5" fill="#ffc375" stroke="none"/></g></svg></div>
+    <div class="hotspots" hidden>
+     <button type="button" data-part="die" class="part diepin" aria-pressed="false">计算裸片 × 1</button>
+     <button type="button" data-part="hbm" class="part hbmpin" aria-pressed="false">HBM3e</button>
+     <button type="button" data-part="io" class="part siopin" aria-pressed="false">NVLink</button>
+     <button type="button" class="explode" aria-pressed="false" id="explode"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6 10 2 18 6 10 10Z M2 10 10 14 18 10 M2 14 10 18 18 14"/></svg><span>分层查看</span></button>
+    </div>
+   </div>
+     <div class="tipLine" id="partRead" aria-live="polite">Hopper 封装示意 · 选择部件查看参数</div>
+    </div>
+   </div>
+   <div class="inspector">
+    <div class="cardhead"><h2>部件详情</h2><a href="#params">全部参数 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="parts enhance" role="group" aria-label="切换封装部件">
+     <button type="button" data-part="all" aria-pressed="true">封装</button>
+     <button type="button" data-part="die" aria-pressed="false">Die</button>
+     <button type="button" data-part="hbm" aria-pressed="false">HBM</button>
+     <button type="button" data-part="io" aria-pressed="false">NVLink</button>
+    </div>
+    <div class="partInfo" aria-live="polite">
+     <div class="sketch" aria-hidden="true"><b>HBM3e</b><span>↔</span><b>L2</b><span>↔</span><b>SM × 132</b></div>
+     <dl id="attributes"><div><dt>计算裸片</dt><dd>1 个</dd></div><div><dt>CUDA 计算能力</dt><dd>9.0</dd></div><div><dt>BF16 稠密峰值</dt><dd>989.5 TFLOPS</dd></div></dl>
+     <a id="morePart" href="#arch">查看架构全图 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="params" class="view">
+  <div class="toolbar"><h2>参数查询</h2><span id="shown" role="status">31 项</span>
+   <div class="tableTools enhance"><label><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input type="search" id="filter" placeholder="筛选名称、数值或单位" aria-label="在参数中筛选" maxlength="90" autocomplete="off"></label>
+   <button type="button" id="csv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button></div>
+  </div>
+  <div class="filters enhance" role="group" aria-label="参数分类"><button type="button" data-filter="" aria-pressed="true">全部</button><button type="button" data-filter="计算" aria-pressed="false">计算</button><button type="button" data-filter="存储" aria-pressed="false">存储</button><button type="button" data-filter="互联" aria-pressed="false">互联</button><button type="button" data-filter="封装" aria-pressed="false">封装</button><button type="button" data-filter="推理" aria-pressed="false">推理</button><button type="button" id="unpin" hidden>显示全部</button></div>
+  <div class="dataBox">
+   <table id="specTable" aria-label="单卡 与八卡合计 并排对照">
+    <thead><tr><th scope="col">参数名称</th><th scope="col">单卡</th><th scope="col">八卡合计</th><th scope="col">配置与口径</th><th scope="col">来源</th></tr></thead>
+    <tbody>
+<tr data-key="sm" data-group="计算" data-alias="Streaming Multiprocessor"><th scope="row"><a href="#arch">流式多处理器 SM ↗</a></th><td>132 个</td><td>1056 个</td><td>启用数量，随 SKU 变化</td><td><a href="https://arxiv.org/pdf/2609.24270#page=2">论文表 1 ↗</a></td></tr>
+<tr data-key="bf16" data-group="计算" data-alias="半精度 Tensor Core"><th scope="row"><a href="#model">BF16 / FP16 ↗</a></th><td>989.5 TFLOPS</td><td>7916 TFLOPS</td><td>Tensor Core 稠密理论峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="hbm" data-group="存储" data-alias="显存"><th scope="row"><a href="#memory">HBM 容量 ↗</a></th><td>141 GB</td><td>1128 GB</td><td>HBM3e，多卡分属各设备</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+<tr data-key="band" data-group="存储" data-alias="显存带宽 bandwidth"><th scope="row"><a href="#memory">HBM 峰值带宽 ↗</a></th><td>4.8 TB/s</td><td>38.4 TB/s</td><td>本地显存，合计按各卡并发读取</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+<tr data-key="nvlink" data-group="互联" data-alias="卡间通信"><th scope="row"><a href="#fabric">NVLink 双向 ↗</a></th><td>900 GB/s</td><td>7200 GB/s</td><td>每卡收发合计，单向取一半</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="l2" data-group="存储" data-alias=""><th scope="row"><a href="#memory">L2 缓存 ↗</a></th><td>60 MB</td><td>—</td><td>单卡共享，实际命中率取决于工作集</td><td><a href="https://arxiv.org/pdf/2609.24270#page=2">论文表 1 ↗</a></td></tr>
+<tr data-key="arch" data-group="封装" data-alias=""><th scope="row"><a href="#arch">架构 ↗</a></th><td>Hopper</td><td>—</td><td>完整 GPU，未切分 MIG</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="die" data-group="封装" data-alias="die"><th scope="row"><a href="#arch">计算裸片 ↗</a></th><td>1 个</td><td>8 个</td><td>单片 GPU</td><td><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper 架构 ↗</a></td></tr>
+<tr data-key="cc" data-group="计算" data-alias="SM_90 compute capability"><th scope="row"><a href="#check">CUDA 计算能力 ↗</a></th><td>9.0</td><td>—</td><td>编译目标 sm_90</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="fp64" data-group="计算" data-alias=""><th scope="row"><a href="#compare">FP64 ↗</a></th><td>34 TFLOPS</td><td>272 TFLOPS</td><td>常规双精度浮点峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp32" data-group="计算" data-alias=""><th scope="row"><a href="#model">FP32 ↗</a></th><td>67 TFLOPS</td><td>536 TFLOPS</td><td>常规单精度浮点峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="tf32" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">TF32 ↗</a></th><td>494.5 TFLOPS</td><td>3956 TFLOPS</td><td>Tensor Core 稠密峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp8" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">FP8 ↗</a></th><td>1979 TFLOPS</td><td>15832 TFLOPS</td><td>Tensor Core 稠密峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp4" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">FP4 ↗</a></th><td>—</td><td>—</td><td>没有原生 FP4 Tensor Core 峰值</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="warp" data-group="计算" data-alias=""><th scope="row"><a href="#flow">Warp 大小 ↗</a></th><td>32 线程</td><td>—</td><td>一个线程束</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="resident" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留 Warp ↗</a></th><td>64 个</td><td>—</td><td>资源允许时的上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="threads" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留线程 ↗</a></th><td>2048 个</td><td>—</td><td>64 个 Warp × 32 线程</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="block" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 Block 线程 ↗</a></th><td>1024 个</td><td>—</td><td>线程块上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="blocks" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留 Block ↗</a></th><td>32 个</td><td>—</td><td>同时受寄存器和共享内存限制</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="regs" data-group="存储" data-alias="register"><th scope="row"><a href="#memory">每 SM 寄存器 ↗</a></th><td>65536 个</td><td>—</td><td>每个寄存器 32 位</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="regThread" data-group="存储" data-alias=""><th scope="row"><a href="#memory">每线程寄存器 ↗</a></th><td>255 个</td><td>—</td><td>编译器分配上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="shared" data-group="存储" data-alias="shared memory SMEM"><th scope="row"><a href="#memory">每 SM 共享内存 ↗</a></th><td>228 KB</td><td>—</td><td>最大配置</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="blockMem" data-group="存储" data-alias=""><th scope="row"><a href="#memory">每 Block 共享内存 ↗</a></th><td>227 KB</td><td>—</td><td>大容量动态分配需显式启用</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="bank" data-group="存储" data-alias=""><th scope="row"><a href="#flow">共享内存 Bank ↗</a></th><td>32 个</td><td>—</td><td>跨步读写要检查 Bank 冲突</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="mig" data-group="封装" data-alias="多实例 GPU"><th scope="row"><a href="#check">MIG 实例上限 ↗</a></th><td>7 个</td><td>—</td><td>实际切分取决于实例规格</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="power" data-group="封装" data-alias="TDP TGP"><th scope="row"><a href="#node">参考功耗上限 ↗</a></th><td>700 W</td><td>—</td><td>单卡配置值，整机另含 CPU 与散热等</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="direction" data-group="互联" data-alias="P2P"><th scope="row"><a href="#fabric">NVLink 单向 ↗</a></th><td>450 GB/s</td><td>—</td><td>收发对称时的推算上限</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="p2p" data-group="互联" data-alias=""><th scope="row"><a href="#fabric">128 MiB 单向传输 ↗</a></th><td>298.26 μs</td><td>—</td><td>仅算链路传输时间</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="ridge" data-group="推理" data-alias="Roofline 算术强度"><th scope="row"><a href="#model">BF16 分界点 ↗</a></th><td>206.15 FLOP/B</td><td>—</td><td>稠密峰值 ÷ 显存带宽</td><td><a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">估算方法 ↗</a></td></tr>
+<tr data-key="weight" data-group="推理" data-alias="模型容量"><th scope="row"><a href="#inference">70B 裸权重 ↗</a></th><td>140 GB</td><td>—</td><td>BF16，700 亿参数 × 2 字节</td><td><a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">估算方法 ↗</a></td></tr>
+<tr data-key="read" data-group="推理" data-alias="解码"><th scope="row"><a href="#inference">读取 70 GB 下限 ↗</a></th><td>14.58 ms</td><td>—</td><td>假设所有字节从 HBM 读取一次</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+    </tbody>
+   </table>
+   <div id="none" hidden>未找到匹配参数。<button id="resetFilter" type="button">清除筛选</button></div>
+  </div>
+  <button type="button" id="showMore" class="enhance">查看全部 31 项参数 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+  <p class="note">单卡为 H200 参考规格。八卡合计按同款 GPU 理论相加，显存仍分属各卡。“—”表示不适用或未列出。算力按稠密峰值计。H20 部分参数来自公开报道，B300 的显存规格因资料而异。详见<a href="#compare">折算说明</a>和<a href="#refs">资料来源</a>。</p>
+ </section>
+<section class="view" id="arch">
+ <div class="titleRow"><div class="title"><h2>架构全图</h2><span class="contextName">H200 · 封装、计算与互联</span></div><a href="#flow" class="related">核内数据流 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <figure>
+<div class="act enhance"><strong>H200 · 逻辑示意</strong><button type="button" id="archopen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 放大查看</button><a id="saveSvg" download="NVIDIA-H200.svg">下载 SVG</a><a id="archpng" download="NVIDIA-H200.png">下载 PNG</a></div>
+<div class="regions enhance" aria-label="查看架构局部"><span>定位到</span><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">卡间互联</button><button type="button" data-view="cube">计算单元</button><button type="button" data-view="vector">共享内存</button></div>
+<button type="button" class="archpic" id="archtrigger" aria-label="放大查看 H200 架构图"><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="NVIDIA H200 逻辑架构图" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif">
+  <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#527987"/></marker></defs>
+  <rect width="1200" height="1000" fill="white"/><rect width="1200" height="92" fill="#102f40"/>
+  <text x="38" y="56" font-size="32" fill="#fff" text-anchor="start" font-weight="700">NVIDIA H200  |  GPU 逻辑架构</text>
+  <text x="1160" y="54" font-size="22" fill="#a7e6d5" text-anchor="end" font-weight="600">Hopper　 /　 132 SM　 /　 141 GB HBM3e</text>
+  <text x="36" y="137" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">01　单卡封装与存储</text>
+  <rect x="35" y="158" width="1130" height="265" rx="12" fill="#f6fafa" stroke="#c5dce1" stroke-width="1.6"/>
+  <rect x="65" y="176" width="490" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="310" y="210" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">141 GB HBM3e</text><text x="310" y="239" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">4.8 TB/s 峰值带宽</text>
+  <path d="M558 218L640 218" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="645" y="176" width="490" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="890" y="210" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">60 MB L2 缓存</text><text x="890" y="239" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">全卡共享的缓存层</text>
+  <path d="M911 262L911 284" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="65" y="286" width="1070" height="112" rx="12" fill="#eef5fb" stroke="#265997" stroke-width="1.6"/><text x="600" y="330" font-size="25" fill="#265997" text-anchor="middle" font-weight="600">单计算裸片　·　132 个 SM</text><rect x="90" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="175.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="261" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="346.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="432" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="517.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="603" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="688.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="774" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="859.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="945" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="1030.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/>
+  <text x="36" y="473" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">02　展开一个流式多处理器（SM）</text>
+  <rect x="35" y="496" width="1130" height="236" rx="12" fill="#f6fafa" stroke="#c5dce1" stroke-width="1.6"/>
+  <rect x="65" y="517" width="310" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="220" y="551" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">Warp 调度</text><text x="220" y="580" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">每束 32 线程，最多驻留 64 束</text>
+  <rect x="445" y="517" width="310" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="600" y="551" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">寄存器文件</text><text x="600" y="580" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">65,536 × 32 位</text>
+  <rect x="825" y="517" width="310" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="980" y="551" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">共享内存</text><text x="980" y="580" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">每 SM 上限 228 KB</text>
+  <path d="M378 559L442 559" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><path d="M820 559L760 559" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/>
+  <path d="M515 603L405 630" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><path d="M685 603L795 630" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/>
+  <rect x="65" y="631" width="490" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="310" y="665" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">Tensor Core  ·  矩阵乘加</text><text x="310" y="694" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">BF16 全卡稠密峰值 989.5 TFLOPS</text>
+  <rect x="645" y="631" width="490" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="890" y="665" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">CUDA Core  ·  标量运算</text><text x="890" y="694" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">FP32 全卡峰值 67 TFLOPS</text>
+  <text x="36" y="787" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">03　跨卡通信路径</text>
+  <rect x="35" y="816" width="312" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="191" y="850" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">GPU 0</text><text x="191" y="879" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">H200 本地显存</text>
+  <path d="M352 858L438 858" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="443" y="816" width="314" height="84" rx="12" fill="#fff3e6" stroke="#964e19" stroke-width="1.6"/><text x="600" y="850" font-size="23" fill="#964e19" text-anchor="middle" font-weight="600">NVSwitch</text><text x="600" y="879" font-size="18" fill="#964e19" text-anchor="middle" font-weight="450">节点内交换</text>
+  <path d="M762 858L848 858" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="853" y="816" width="312" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="1009" y="850" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">GPU 1</text><text x="1009" y="879" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">H200 本地显存</text>
+  <text x="600" y="940" font-size="21" fill="#964e19" text-anchor="middle" font-weight="600">每卡 NVLink 双向 900 GB/s　·　按收发对称折算，单向 450 GB/s</text>
+  <text x="600" y="978" font-size="17" fill="#526c79" text-anchor="middle" font-weight="400">逻辑示意，方块数量不代表物理单元数。算力与带宽均为单卡理论值。</text>
+  </svg></button>
+<figcaption>图中箭头标出示例数据路径。1 个计算裸片组成一张 GPU，跨卡传输通过 NVLink。SM 上的驻留资源见<a href="#params" data-open-group="计算">计算参数</a>。</figcaption>
+</figure>
+<dialog id="archview" aria-label="NVIDIA H200 架构图大图">
+<div class="act"><strong>NVIDIA H200　逻辑架构全图</strong><button type="button" id="archout" aria-label="缩小">−</button><span id="archread" aria-live="polite"></span><button type="button" id="archin" aria-label="放大">＋</button><button type="button" id="archfit">适宽</button><button type="button" id="archclose">关闭</button></div>
+<div class="regions enhance"><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">互联</button><button type="button" data-view="cube">计算单元</button><button type="button" data-view="vector">共享内存</button></div>
+<div id="archpane" tabindex="0"><img id="archlarge" alt="NVIDIA H200 逻辑架构全图，可拖动查看各部分" width="1200" height="1000" draggable="false"></div>
+</dialog>
 </section>
-<section id="compare">
+<section class="view" id="compare">
+ <div class="titleRow"><div class="title"><h2>型号对比</h2><span class="contextName">H200 · 单卡理论峰值</span></div><a class="related" href="#params">参数查询 →</a></div>
+ <div class="sheet">
   <div class="gpuHeading">
-    <h2>四款 GPU 单卡对比</h2>
+    <h3>四款 GPU 单卡规格</h3>
     <button type="button" id="gpuCsv" hidden>导出 CSV</button>
   </div>
-  <p class="note">算力取理论峰值，Tensor Core 采用稠密口径。点选表头可查看对应型号的算例。<span class="gpuHint">左右滑动可查看其余列。</span></p>
+  <p class="note">算力取理论峰值，Tensor Core 采用稠密口径。点选表头可打开对应资料库。<span class="gpuHint">左右滑动可查看其余列。</span></p>
   <div class="wrap gpuScroll" role="region" aria-label="单卡规格对照表，可横向滚动" tabindex="0">
     <table id="gpuTable">
       <thead>
@@ -51,18 +220,18 @@
         </tr>
       </thead>
       <tbody>
-        <tr><th scope="row">架构</th><td>Hopper</td><td>Hopper</td><td>Blackwell</td><td>Blackwell Ultra</td></tr>
-        <tr><th scope="row">计算能力</th><td>9.0</td><td>9.0</td><td>10.0</td><td>10.3</td></tr>
-        <tr><th scope="row">SM 数量</th><td>78</td><td>132</td><td>148</td><td>148</td></tr>
-        <tr><th scope="row">L2 缓存 (MB)</th><td>60</td><td>60</td><td>126</td><td>126</td></tr>
-        <tr><th scope="row">显存类型</th><td>HBM3</td><td>HBM3e</td><td>HBM3e</td><td>HBM3e</td></tr>
+        <tr data-stat="arch"><th scope="row">架构</th><td>Hopper</td><td>Hopper</td><td>Blackwell</td><td>Blackwell Ultra</td></tr>
+        <tr data-stat="cc"><th scope="row">计算能力</th><td>9.0</td><td>9.0</td><td>10.0</td><td>10.3</td></tr>
+        <tr data-stat="sm"><th scope="row">SM 数量</th><td>78</td><td>132</td><td>148</td><td>148</td></tr>
+        <tr data-stat="l2"><th scope="row">L2 缓存 (MB)</th><td>60</td><td>60</td><td>126</td><td>126</td></tr>
+        <tr data-stat="type"><th scope="row">显存类型</th><td>HBM3</td><td>HBM3e</td><td>HBM3e</td><td>HBM3e</td></tr>
         <tr data-stat="memory"><th scope="row">显存容量 (GB)</th><td>96</td><td>141</td><td>180</td><td>288</td></tr>
         <tr data-stat="bandwidth"><th scope="row">显存带宽 (TB/s)</th><td>4.0</td><td>4.8</td><td>8.0</td><td>8.0</td></tr>
         <tr data-stat="nvlink"><th scope="row">NVLink 双向 (GB/s)</th><td>900</td><td>900</td><td>1800</td><td>1800</td></tr>
-        <tr><th scope="row">参考功耗上限 (W)</th><td>400</td><td>700</td><td>1000</td><td>1100</td></tr>
+        <tr data-stat="power"><th scope="row">参考功耗上限 (W)</th><td>400</td><td>700</td><td>1000</td><td>1100</td></tr>
       </tbody>
       <tbody>
-        <tr><th scope="row">FP64 (TFLOPS)</th><td>1</td><td>34</td><td>37</td><td>1.2</td></tr>
+        <tr data-stat="fp64"><th scope="row">FP64 (TFLOPS)</th><td>1</td><td>34</td><td>37</td><td>1.2</td></tr>
         <tr data-stat="fp32"><th scope="row">FP32 (TFLOPS)</th><td>44</td><td>67</td><td>75</td><td>75</td></tr>
         <tr data-stat="tf32"><th scope="row">TF32 (TFLOPS)</th><td>74</td><td>494.5</td><td>1125</td><td>1125</td></tr>
         <tr data-stat="bf16"><th scope="row">BF16 / FP16 (TFLOPS)</th><td>148</td><td>989.5</td><td>2250</td><td>2250</td></tr>
@@ -86,9 +255,137 @@
     <p>这四款 GPU 的整卡配置都支持最多 7 个 MIG 实例。按计算能力 9.0、10.0 和 10.3 的架构上限，每个 SM 最多驻留 64 个 warp，拥有 65,536 个 32 位寄存器，最多可划出 228 KB 共享内存。单个线程块最多使用其中 227 KB。</p>
     <p>例如，每个线程块占用 120 KB 共享内存时，两个块共需 240 KB，超过单个 SM 的容量。实际驻留数量还受寄存器、线程数和共享内存配置限制。</p>
   </details>
+ </div>
 </section>
-<section id="roofline">
-  <h2>算力和带宽，哪个先到上限？</h2>
+
+<section class="view" id="node">
+ <div class="titleRow"><div class="title"><h2>HGX 整机</h2><span class="contextName">H200 · 八卡节点的理论合计</span></div><a class="related" href="#fabric">卡间通信 →</a></div>
+ <div class="sheet"><div class="labtop"><h3>8 × NVIDIA H200</h3><span>每卡一个进程 · 8 个 rank</span></div>
+ <div class="rack"><div><b>GPU 0</b><small>141 GB</small></div><div><b>GPU 1</b><small>141 GB</small></div><div><b>GPU 2</b><small>141 GB</small></div><div><b>GPU 3</b><small>141 GB</small></div><div><b>GPU 4</b><small>141 GB</small></div><div><b>GPU 5</b><small>141 GB</small></div><div><b>GPU 6</b><small>141 GB</small></div><div><b>GPU 7</b><small>141 GB</small></div></div>
+ <div class="switchBlock">NVSwitch 交换网络　·　每卡 NVLink 双向 900 GB/s</div>
+ <div class="runStats"><div>GPU 数量<b>8 张</b></div><div>本地显存合计<b>1128 GB</b></div><div>HBM 并发峰值<b>38.4 TB/s</b></div><div>BF16 稠密峰值<b>7916 TFLOPS</b></div></div>
+ <p>八张卡各有 141 GB 本地显存。模型要使用多张卡的容量，需要把权重、KV 缓存或中间结果分布到对应设备。各卡访问本地数据才能接近上列并发带宽。</p>
+ <p class="note">按同型号、未切分 MIG 的八卡配置估算，图中省略交换芯片数量、CPU 和网卡。跨节点还需核对网卡、路由和交换网络。<a href="#compare">显存规格差异</a>　<a href="#refs">配置来源</a></p></div>
+</section>
+<section class="view" id="fabric">
+ <div class="titleRow"><div class="title"><h2>卡间通信</h2><span class="contextName">H200 · NVLink 与本地带宽</span></div><a class="related" href="#collectives">集合通信 →</a></div>
+ <div class="lab" id="network">
+  <div class="labtop"><h3>同一份数据要搬多久？</h3><div class="toggle" role="group" aria-label="传输大小"><button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="false">16 MiB</button><button type="button" data-size="128" aria-pressed="true">128 MiB</button><button type="button" data-size="1024" aria-pressed="false">1024 MiB</button></div></div>
+  <div class="gpuRoute"><b>GPU 0</b><span>→</span><b>NVSwitch</b><span>→</span><b>GPU 1</b></div>
+  <div class="compareHead"><span>访问路径</span><span>参考带宽</span><span>耗时下限</span></div>
+  <div class="xfer"><span>本地 HBM 读</span><span>4.8 TB/s</span><div class="track"><i></i></div><output></output></div>
+  <div class="xfer"><span>NVLink 单向</span><span>450 GB/s</span><div class="track"><i></i></div><output></output></div>
+  <p class="note">耗时下限 = 字节数 ÷ 带宽。单向按对称收发取双向的一半，条长表示带宽。忽略消息启动和协议开销，未计源端读取与目标端写入。1 MiB = 1,048,576 字节。</p>
+ </div>
+ <div class="sheet"><h3>先核对传输方向</h3><p>每卡双向 900 GB/s，八个端点合计 7200 GB/s。点对点单向估算取 450 GB/s。其他流量竞争同一链路时，实际可用带宽还会降低。</p><p><a href="#check">用 nvidia-smi 核对实机拓扑 →</a></p></div>
+</section>
+<section class="view" id="collectives">
+ <div class="titleRow"><div class="title"><h2>集合通信</h2><span class="contextName">H200 · NCCL · 四个 rank 的数据变化</span></div><a class="related" href="#fabric">链路耗时 →</a></div>
+ <div class="lab"><div class="labtop"><h3>同一组输入，四种结果</h3></div>
+ <div role="group" class="flowchoices" aria-label="集合通信操作"><button type="button" data-op="AllReduce" aria-pressed="true">AllReduce</button><button type="button" data-op="ReduceScatter" aria-pressed="false">ReduceScatter</button><button type="button" data-op="AllGather" aria-pressed="false">AllGather</button><button type="button" data-op="AllToAll" aria-pressed="false">AllToAll</button></div>
+ <div class="wrap"><table><thead><tr><th>Rank</th><th>本地输入</th><th>运算结果</th></tr></thead><tbody id="ranks"></tbody></table></div>
+ <p id="opNote" aria-live="polite"></p><p class="note">数字代表分片内容，归约运算选求和。示例仅描述输入和输出，通信算法由 NCCL 根据拓扑和消息规模选择。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 集合通信定义</a></p></div>
+</section>
+<section class="view" id="flow">
+ <div class="titleRow"><div class="title"><h2>核内数据流</h2><span class="contextName">H200 · 逐步查看典型计算路径</span></div><a class="related" href="#memory">存储层次 →</a></div>
+<div class="flowdeck"><div class="flowchoices enhance" role="group" aria-label="选择算子">
+<button type="button" data-path="0" aria-controls="path0" aria-pressed="true">矩阵乘法</button>
+<button type="button" data-path="1" aria-controls="path1" aria-pressed="false">归一化</button>
+<button type="button" data-path="2" aria-controls="path2" aria-pressed="false">注意力</button>
+<button type="button" data-path="3" aria-controls="path3" aria-pressed="false">专家分发</button>
+</div>
+<div id="path0" class="flowpath">
+ <h3>GEMM · 分块计算 C = A × B</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="沿 K 维把两个矩阵切成小块。读取全局内存时，先前访问过的缓存行可能命中 L2。" aria-pressed="true"><b>HBM / L2</b><small>输入 A、权重 B</small></button><span class="wire">载入</span>
+  <button type="button" class="stop c" data-step="1" data-explain="合作加载 A、B 的分块，让同一个线程块的多个线程复用数据。Hopper 和 Blackwell 可以用 TMA 异步搬运大块张量。" aria-pressed="false"><b>共享内存</b><small>片上分块</small></button><span class="wire">同步</span>
+  <button type="button" class="stop s" data-step="2" data-explain="等当前分块就绪，再执行矩阵乘加。沿 K 维累计，不必把每一轮的部分和写回显存。" aria-pressed="false"><b>Tensor Core</b><small>矩阵乘加</small></button><span class="wire">累加</span>
+  <button type="button" class="stop c" data-step="3" data-explain="将累加结果转换为输出类型，可在同一内核里完成缩放、加偏置或激活。" aria-pressed="false"><b>尾处理</b><small>缩放与偏置</small></button><span class="wire">写回</span>
+  <button type="button" class="stop s" data-step="4" data-explain="线程合并写回 C。检查写事务和边界掩码，确认尾块没有多余读写。" aria-pressed="false"><b>全局内存</b><small>输出 C</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path1" class="flowpath">
+ <h3>RMSNorm · 对一行向量做均方根归一化</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="以每个线程块处理一行为例，让相邻线程连续读取元素。" aria-pressed="true"><b>输入 X</b><small>读取一行</small></button><span class="wire">平方</span>
+  <button type="button" class="stop c" data-step="1" data-explain="每个线程先对自己负责的元素求平方和，常用 FP32 累加减少舍入误差。" aria-pressed="false"><b>寄存器</b><small>局部累加</small></button><span class="wire">归约</span>
+  <button type="button" class="stop s" data-step="2" data-explain="用 shuffle 指令在同一线程束内做树形求和，得到每个 Warp 的局部结果。" aria-pressed="false"><b>Warp</b><small>束内交换</small></button><span class="wire">共享</span>
+  <button type="button" class="stop c" data-step="3" data-explain="写入各束的部分和。块内同步后汇总，除以行宽、加上 ε，再求平方根倒数。" aria-pressed="false"><b>共享内存</b><small>跨束合并</small></button><span class="wire">缩放</span>
+  <button type="button" class="stop s" data-step="4" data-explain="每个元素乘以归一化系数和对应权重。若一行无法驻留片上，可能需要再次读取输入。" aria-pressed="false"><b>输出 Y</b><small>逐元素变换</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path2" class="flowpath">
+ <h3>分块注意力 · 一个查询块遍历多个键值块</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="保留一个查询块，依次读取键和值的小块，避免一次保存完整的注意力矩阵。" aria-pressed="true"><b>Q、K、V</b><small>切分序列</small></button><span class="wire">点积</span>
+  <button type="button" class="stop c" data-step="1" data-explain="计算缩放后的分数，按位置应用掩码。因果注意力需要屏蔽未来位置。" aria-pressed="false"><b>QKᵀ</b><small>局部分数</small></button><span class="wire">归约</span>
+  <button type="button" class="stop s" data-step="2" data-explain="维护每行当前最大值和指数和。若新块提高了最大值，同步缩放旧结果。" aria-pressed="false"><b>Softmax</b><small>在线更新</small></button><span class="wire">加权</span>
+  <button type="button" class="stop c" data-step="3" data-explain="计算当前概率块与 V 的乘积，把结果和前面各块的贡献累计起来。" aria-pressed="false"><b>P × V</b><small>累积输出</small></button><span class="wire">归一化</span>
+  <button type="button" class="stop s" data-step="4" data-explain="遍历完成后用最终归一化因子得到输出，只写回最终结果和必要的统计量。" aria-pressed="false"><b>输出 O</b><small>写回显存</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path3" class="flowpath">
+ <h3>MoE · 跨 GPU 将 token 送往专家并合并</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="路由器为每个 token 选择要参与计算的专家与权重。" aria-pressed="true"><b>路由</b><small>选取专家</small></button><span class="wire">分组</span>
+  <button type="button" class="stop c" data-step="1" data-explain="根据专家所在的 rank 分桶，记录 token 的原始位置和目标偏移。" aria-pressed="false"><b>打包</b><small>按目标整理</small></button><span class="wire">发送</span>
+  <button type="button" class="stop s" data-step="2" data-explain="把特征发往目标 GPU。实际路由常常不均匀，通信量取决于各桶大小。" aria-pressed="false"><b>Dispatch</b><small>卡间交换</small></button><span class="wire">计算</span>
+  <button type="button" class="stop c" data-step="3" data-explain="每个 rank 按专家处理收到的 token。过小的分组可能降低矩阵单元利用率。" aria-pressed="false"><b>专家计算</b><small>分组矩阵乘</small></button><span class="wire">返回</span>
+  <button type="button" class="stop s" data-step="4" data-explain="把专家结果送回原始设备，按路由权重合并并恢复输入次序。" aria-pressed="false"><b>Combine</b><small>合并输出</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+</div></section>
+<section class="view" id="memory">
+ <div class="titleRow"><div class="title"><h2>存储层次</h2><span class="contextName">H200 · 从全局内存到线程私有数据</span></div><a class="related" href="#inference">推理显存 →</a></div>
+ <div class="lab"><div class="labtop"><h3>单卡可见范围</h3><span>选择存储层查看用途</span></div>
+ <div class="gpuRoute" role="group" aria-label="选择存储层">
+ <button type="button" data-hint="全局内存的主要后备存储。大张量重复读取时，首先关注 4.8 TB/s 理论显存带宽与实测吞吐的差距。" aria-pressed="true">HBM<b>141 GB</b></button><span>→</span><button type="button" data-hint="整卡共享。缩小工作集或调整任务顺序可能提高命中率，用性能计数器核对实际流量。" aria-pressed="false">L2 缓存<b>60 MB</b></button><span>→</span><button type="button" data-hint="同一线程块的线程可以协作装载并复用一块数据。单块动态共享内存上限为 227 KB。" aria-pressed="false">共享内存<b>228 KB / SM</b></button><span>→</span><button type="button" data-hint="由 SM 上的活跃线程分配，每个寄存器为 32 位。寄存器压力会影响可同时驻留的线程数。" aria-pressed="false">寄存器<b>64 K / SM</b></button>
+ </div><p class="aside" id="memHint" aria-live="polite"></p>
+ <p class="note">箭头表示一种常见的分块访问流程。全局载入也可以直接送到寄存器。</p></div>
+ <div class="lab"><div class="labtop"><h3>分块会占用多少共享内存？</h3><span>BF16 输入 · A 和 B 均为正方形</span></div>
+ <div class="rangeHead"><label for="tile">分块边长</label><output id="tileRead"></output></div>
+ <input type="range" id="tile" min="32" max="256" step="32" value="128">
+ <div class="track"><i id="tileFill"></i></div><p id="tileNote" aria-live="polite"></p>
+ <p class="note">一份 A 加一份 B 占 2 × 边长² × 2 字节，双缓冲再乘 2。此处不计填充、同步元数据、输出和其他暂存空间。<a href="#params" data-open-group="存储">全部存储参数 →</a></p></div>
+</section>
+<section class="view" id="inference">
+ <div class="titleRow"><div class="title"><h2>推理显存</h2><span class="contextName">H200 · 模型权重与 KV 缓存</span></div><a class="related" href="#spec">单卡算例 →</a></div>
+ <div class="lab"><div class="labtop"><h3>单卡容量预算</h3><span>单条序列 · 未分片</span></div>
+ <div class="gpuControls">
+ <label>参数量（十亿）<input id="paramsB" value="70" min="0" max="10000" type="number" step="any" required></label>
+ <label>权重位宽<select id="bits"><option>16</option><option>8</option><option>4</option></select></label>
+ <label>序列长度<input type="number" id="tokens" min="1" max="10000000" value="32768" required></label>
+ </div>
+ <div class="runStats" aria-live="polite"><div>权重<b id="weight"></b></div><div>KV 缓存<b id="kv"></b></div><div>合计<b id="used"></b></div><div>单卡余量<b id="remaining"></b></div></div>
+ <div class="track"><i id="fill"></i></div><p class="aside" id="fit"></p>
+ <p>以 80 层、8 个 KV 头、头维度 128、BF16 KV 为例。每个 token 的缓存占 2 × 80 × 8 × 128 × 2 = 327,680 字节。按十进制 GB 计算，32,768 个 token 的缓存约占 10.74 GB，即 10 GiB。</p>
+ <p class="note">示例使用标称容量和理想紧密打包的裸权重。实际部署还需预留量化参数、激活、通信缓冲区和运行时开销。模型结构和精度改变后需重算。</p></div>
+</section>
+<section class="view" id="spec">
+ <div class="titleRow"><div class="title"><h2>单卡算例</h2><span class="contextName">H200 · Hopper</span></div><a class="related" href="#compare">型号对比 →</a></div>
+ <div class="sheet"><h2>Hopper <small>单卡规格 · H200 SXM</small></h2>
+  <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>4.8</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
+  </dl>
+  <h3>一条长序列要占多少 KV 缓存？</h3>
+  <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
+  <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p></div>
+</section>
+<section class="view" id="model">
+ <div class="titleRow"><div class="title"><h2>性能估算</h2><span class="contextName">H200 · Roofline · 稠密计算</span></div><a class="related" href="#inference">推理显存 →</a></div>
+ <div class="sheet" id="roofline">
+  <h3>算力和带宽，哪个先到上限？</h3>
   <p>算术强度是每读写 1 字节显存数据执行的浮点运算次数。给定强度后，取<strong>算力峰值</strong>和<strong>显存带宽 × 算术强度</strong>中的较小值，得到简化 Roofline 模型的吞吐上限。</p>
   <div class="gpuLab" hidden>
     <div class="gpuControls">
@@ -105,12 +402,30 @@
         <input id="gpuIntensity" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="128" required>
       </label>
     </div>
+    <div class="chartRow">
+      <div class="plot"><svg id="roof" viewBox="0 0 520 275" role="img" aria-label="吞吐上限与算术强度的关系"></svg></div>
+      <div class="calcStats" aria-live="polite"><div>当前型号<b>H200</b></div><div>分界点<b id="ridge"></b></div><div>吞吐上限<b id="rate"></b></div><div id="limit"></div></div>
+    </div>
     <div id="gpuResults" aria-live="polite" aria-atomic="true"></div>
   </div>
   <p class="note">例如，BF16 下的 H20 在 148 ÷ 4 = 37 FLOP/B 处达到分界点，H200 SXM 则约为 206.1 FLOP/B。估算只考虑计算和 HBM 访问，忽略通信、调度等开销。实际吞吐请用目标算子实测。</p>
+ </div>
 </section>
-<section id="refs">
-  <h2>数据来源</h2>
+
+<section class="view" id="check">
+ <div class="titleRow"><div class="title"><h2>实机核对</h2><span class="contextName">H200 · 设备与性能验证</span></div><a class="related" href="#refs">参考资料 →</a></div>
+<div class="sheet">
+<div class="checkbar enhance"><progress max="5" value="0" id="completed"></progress><span id="progressText" aria-live="polite">已核对 0 / 5</span><button type="button" id="resetSteps">重置</button></div>
+<ol>
+ <li><strong>识别设备。</strong> 运行 <code>nvidia-smi -L</code> 和 <code>nvidia-smi -q</code>，记录型号、驱动、可用显存、功率上限以及是否启用 MIG。核对设备是否为 H200。</li>
+ <li><strong>核对 SM 和存储资源。</strong> 使用 CUDA 的 <code>deviceQuery</code> 查看计算能力 9.0、SM 数量、每块共享内存和寄存器。检查编译目标与 <code>sm_90</code> 的兼容性。</li>
+ <li><strong>确认通信路径。</strong> 运行 <code>nvidia-smi topo -m</code>，对照 rank 和物理 GPU 编号。在同机测试点对点复制，并注明单向或双向。</li>
+ <li><strong>测试目标算子。</strong> 预热后用 CUDA 事件计时。报告矩阵形状、精度、累加方式、迭代次数和中位时延。GEMM 按 2MNK 除以运行时间换算吞吐。</li>
+ <li><strong>检查集合通信。</strong> 在目标进程数和消息大小下运行 <code>nccl-tests</code>，区分算法带宽与总线带宽。固定拓扑和版本后再比较。</li>
+</ol></div></section>
+<section class="view" id="refs">
+ <div class="titleRow"><div class="title"><h2>参考资料</h2><span class="contextName">H200 · 来源与适用范围</span></div><a class="related" href="#check">实机核对 →</a></div>
+  <div class="sheet references">
   <ul>
     <li><strong>GPU 架构与资源</strong>　NVIDIA <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 支持列表</a>列出型号、显存、计算能力和实例数。<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 编程指南</a>列出每个 SM 与线程块的资源上限。</li>
     <li><strong>H20</strong>　<a href="https://www.tomshardware.com/news/nvidias-latest-regulation-compliant-gpu-for-china-has-been-delayed-to-early-next-year">Tom’s Hardware 规格表</a>与<a href="https://www.ithome.com/0/868/512.htm">IT 之家报道</a>提供算力、带宽、功耗和 SM 数量。稠密口径参考 <a href="https://github.com/CarrotSwordsman/H20-LLM-Cookbook">H20 LLM Cookbook</a>，这些数值来自公开报道和社区整理。</li>
@@ -119,11 +434,38 @@
     <li><strong>B200 和 B300</strong>　NVIDIA <a href="https://www.nvidia.com/en-us/data-center/hgx/">HGX 平台规格及注 1、2</a>提供整板算力。对照联想 <a href="https://lenovopress.lenovo.com/lp2226.pdf#page=3">HGX B200 指南表 2</a>和 NVIDIA <a href="https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf#page=5">Blackwell Ultra 规格表第 5 页</a>核对功耗、显存及单卡浮点规格。</li>
     <li><strong>SM 和 L2</strong>　参考论文中的 <a href="https://arxiv.org/pdf/2609.24270#page=2">H200、B200 配置表</a>和 <a href="https://arxiv.org/pdf/2611.07535#page=3">B300 实验配置</a>。此处取设备启用的 SM 数量，<a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/">完整架构图</a>中的 160 个 SM 是 Blackwell Ultra 的设计上限。</li>
     <li><strong>估算方法</strong>　NVIDIA <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">GPU 性能指南</a>介绍算术强度和计算、访存上限。</li>
+    <li><strong>芯片和数据流</strong>　NVIDIA <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper 架构</a>、<a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/index.html">Blackwell 调优指南</a>和 <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html">CUDA 异步搬运</a>。图中部件用于定位逻辑关系，位置、数量和走线以对应 SKU 为准。</li>
+    <li><strong>算子与通信</strong>　<a href="https://arxiv.org/abs/1910.07467">RMSNorm</a>、<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>、<a href="https://nvidia.github.io/TensorRT-LLM/advanced/expert-parallelism.html">TensorRT-LLM 专家并行</a>、<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 集合通信</a>。</li>
+    <li><strong>核对工具</strong>　<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA SMI</a>、<a href="https://github.com/NVIDIA/cuda-samples">CUDA 示例</a>、<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">CUDA 最佳实践</a>与 <a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">NCCL 测试指标</a>。</li>
   </ul>
+  <p>本站未在这四款 GPU 上重新跑分。峰值来自公开资料，传输时间、八卡合计和显存预算均为条件估算。</p>
+  </div>
 </section>
-</article></main>
+
+ </div>
 </div>
-<div class="endbar"><div class="frame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><a class="return-library" href="../../../">返回资料库</a><a href="#top">回到顶部 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a></div></div>
-<script defer src="../../../assets/site.js"></script>
-<script defer src="../../../hardware/gpu/nvidia-h20/views.js"></script>
+</main>
+<dialog id="dictionary" aria-labelledby="dictTitle">
+ <div class="labtop"><h3 id="dictTitle">术语速查</h3><button type="button" id="closeTerms">关闭</button></div>
+ <input type="search" id="findTerm" placeholder="输入缩写或中文，如 SM、缓存" aria-label="搜索术语">
+ <dl>
+  <div><dt>SM</dt><dd>流式多处理器，负责调度线程束并执行指令。</dd></div>
+  <div><dt>Warp</dt><dd>由 32 个线程组成的线程束。</dd></div>
+  <div><dt>Block</dt><dd>CUDA 线程块，同一个块中的线程可通过共享内存协作。</dd></div>
+  <div><dt>Tensor Core</dt><dd>执行矩阵乘加的硬件单元，峰值随数据类型和稀疏条件变化。</dd></div>
+  <div><dt>TF32 / BF16</dt><dd>TF32 用于张量运算，BF16 是一种 16 位浮点格式。</dd></div>
+  <div><dt>HBM</dt><dd>高带宽显存，通常保存权重、激活和 KV 缓存。</dd></div>
+  <div><dt>L2 / SMEM</dt><dd>L2 是整卡共享的缓存。SMEM 指内核显式使用的共享内存。</dd></div>
+  <div><dt>TMA</dt><dd>张量内存加速器，可异步搬运多维张量的分块。</dd></div>
+  <div><dt>NVLink / NVSwitch</dt><dd>NVLink 连接 GPU，NVSwitch 在多卡之间转发数据。</dd></div>
+  <div><dt>HGX / SXM</dt><dd>HGX 是多 GPU 平台，SXM 是 GPU 模组形态。</dd></div>
+  <div><dt>MIG</dt><dd>多实例 GPU，可将支持的物理卡划分为多个独立实例。</dd></div>
+  <div><dt>NCCL / Rank</dt><dd>NCCL 是集合通信库，rank 是通信组内的成员编号。</dd></div>
+  <div><dt>FLOP / FLOPS</dt><dd>前者表示运算次数，后者表示每秒运算次数。一次乘加通常计 2 FLOP。</dd></div>
+  <div><dt>Roofline</dt><dd>用算力和内存带宽共同约束吞吐上限的性能模型。</dd></div>
+  <div><dt>KV Cache</dt><dd>在推理过程中缓存注意力的键和值，减少后续步骤的重复计算。</dd></div>
+  <div><dt>MoE / EP</dt><dd>混合专家模型按路由选择专家。专家并行可把不同专家分布到多个设备上。</dd></div>
+ </dl><p hidden id="noTerm">没有匹配的术语，请更换关键词。</p>
+</dialog>
+<script defer src="../../../assets/explorer.js"></script><script defer src="../../../hardware/gpu/nvidia-h20/views.js"></script>
 </body></html>
