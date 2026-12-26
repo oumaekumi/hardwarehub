@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {entries} from '../scripts/catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import model from '../hardware/npu/ascend-910c/script.js';
@@ -31,18 +31,20 @@ test('910C · Roofline 的曲线、时间与带宽分界使用相同的单裸片
 });
 
 test('910C · 总览和参数筛选所用的表格包含独立键与逐行来源',()=>{
-  const source=readFileSync(new URL('../hardware/npu/ascend-910c/article.html',import.meta.url),'utf8');
+  const source=entries.find(item=>item.path==='hardware/npu/ascend-910c').body;
   const rows=[...source.matchAll(/<tr data-key="([^"]+)" data-group="([^"]+)"[^>]*>(.*?)<\/tr>/gs)];
   const keys=new Set(rows.map(([,key])=>key));
   assert.equal(keys.size,rows.length);
-  for(const k of ['aic','aiv','hbm','band','ub','sio'])assert.ok(keys.has(k));
+  for(const k of ['aic','aiv','hbm','band','ub','sio','fpHi','fpLo','fpI','intI','sameRead','xWrite'])assert.ok(keys.has(k));
   for(const [,key,group,html] of rows){
     assert.match(html,/<a href="https:\/\//,key+' 缺少出处');
     assert.ok(source.includes('data-filter="'+group+'"'),group);
-    assert.match(html,/<a href="#[a-z]+">/,key+' 缺少视图');
+    const link=html.match(/<a href="#([a-z]+)"(?: data-detail="([^"]+)")?>/);
+    assert.ok(link&&source.includes('id="'+link[1]+'"'),key+' 缺少视图');
+    if(link[2])assert.match(link[2],link[1]==='spec'?/^grade=(800|752|560)$/:/^scope=[0-3](&amp;op=write)?$/);
   }
-  const views=[...source.matchAll(/<section (?:class="view" id="([^"]+)"|id="([^"]+)" class="view")>/g)];
-  assert.ok(views.length>=11);
+  const views=[...source.matchAll(/<section (?:class="view(?: a3View)?" id="([^"]+)"|id="([^"]+)" class="view")>/g)];
+  assert.ok(views.length>=14);
   for(const [,a,b] of views)assert.ok(source.includes('href="#'+(a||b)+'" data-keys='));
   assert.doesNotMatch(source,/？/);
 });

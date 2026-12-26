@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [NPU](https://oumaekumi.github.io/hardwarehub/hardware/npu/) | [昇腾 910C](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/) |
 | [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [GPU](https://oumaekumi.github.io/hardwarehub/hardware/gpu/) | 待收录 |
+| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [整机](https://oumaekumi.github.io/hardwarehub/hardware/systems/) | [Atlas A3](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/) |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CANN](https://oumaekumi.github.io/hardwarehub/software/cann/) | 待收录 |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CUDA](https://oumaekumi.github.io/hardwarehub/software/cuda/) | 待收录 |
 <!-- catalog:end -->
@@ -37,6 +38,18 @@
 两颗计算裸片走 SIO 通路，单向带宽 270 GB/s。规格取自 [CloudMatrix384 论文 v2 图 3](https://arxiv.org/pdf/2506.12708v2#page=11)，各型号以实机为准。
 
 </details>
+
+## Atlas A3 整机与互联
+
+[整机配置](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/)　·　[算力档位](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/#spec)　·　[卡间通信](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/#fabric)　·　[集合通信](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/#collectives)　·　[离线版](https://oumaekumi.github.io/hardwarehub/downloads/Atlas-A3.html)
+
+| 机型与产品规格 | 物理 NPU | 满配 FP16 峰值 | 每颗 NPU 折算 |
+| --- | ---: | ---: | ---: |
+| [Atlas 900 A3](https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod) | 384 | 307.2 / 288.7 PFLOPS | 800 / 约 752 TFLOPS |
+| [Atlas 800T A3](https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3) | 8 | 6.0 PFLOPS | 约 750 TFLOPS |
+| [Atlas 800I A3](https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3) | 8 | 4.48 PFLOPS | 560 TFLOPS |
+
+训练机名称中的 800T 是机型标识。[Ascend GHA Runners 设备清单](https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md)标注了 800T A3 的 752T 配置，按 8 颗合计为 6.016 PFLOPS。产品页仅列一位小数。三档算力用于比较公开配置，完整芯片料号以华为产品资料为准。
 
 ## 本地维护
 

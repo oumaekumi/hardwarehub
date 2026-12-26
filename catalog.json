@@ -3,7 +3,7 @@
     {
       "id": "hardware",
       "name": "硬件",
-      "summary": "从计算单元、存储层次到互联拓扑，按处理器类型查找型号与架构。",
+      "summary": "按处理器与整机查找芯片规格、节点拓扑、集群互联和性能数据。",
       "categories": [
         {
           "id": "npu",
@@ -12,7 +12,8 @@
           "icon": "chip",
           "summary": "沿着张量的数据流，理解矩阵核、向量核、片上缓存与跨设备互联。",
           "related": [
-            "software/cann"
+            "software/cann",
+            "hardware/systems"
           ],
           "links": [
             [
@@ -34,6 +35,30 @@
             [
               "NVIDIA 数据中心平台",
               "https://www.nvidia.com/en-us/data-center/"
+            ]
+          ]
+        },
+        {
+          "id": "systems",
+          "name": "整机",
+          "subtitle": "服务器与超节点",
+          "icon": "layers",
+          "summary": "按整机查询处理器配置、机柜结构、跨卡通信和超节点拓扑。",
+          "related": [
+            "hardware/npu"
+          ],
+          "links": [
+            [
+              "Atlas 900 A3 SuperPoD",
+              "https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod"
+            ],
+            [
+              "Atlas 800T A3",
+              "https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3"
+            ],
+            [
+              "Atlas 800I A3",
+              "https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3"
             ]
           ]
         }

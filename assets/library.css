@@ -152,3 +152,20 @@ footer span{font-weight:700}footer a{gap:6px}
 @media(max-width:370px){
  h1{font-size:31px}.tile{padding:12px}.tileinfo small{font-size:12px}.actions{gap:10px}
 }
+/* Keep the five category links together on wide screens. */
+@media(min-width:1140px){
+ .groups:has(>.group:nth-child(2):last-child):has(>.group:first-child .tile:nth-child(3)){grid-template-columns:3fr 2fr;gap:22px}
+ .groups .tiles{grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:12px}
+ .groups .tile{padding:17px 12px;gap:9px}
+ .groups .tile .symbol{width:34px;height:36px}
+ .groups .tile .symbol svg{width:22px;height:22px}
+ .groups .tileinfo small{font-size:12px}
+}
+@media(min-width:760px) and (max-width:1139px){
+ .groups{grid-template-columns:1fr}
+ .groups .tiles{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+}
+@media(max-width:759px){
+ .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+ .tiles .tile:last-child:nth-child(odd){display:flex;align-items:center}
+}

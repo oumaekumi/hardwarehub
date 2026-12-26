@@ -1,7 +1,7 @@
 {
   "title": "昇腾 910C",
   "subtitle": "架构与参数查询",
-  "summary": "并排查看整颗 NPU 与单个 Die 的规格。可检索算力、存储和互联参数，查看架构全图、数据通路和推理实测。",
+  "summary": "对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。",
   "vendor": "华为",
   "date": "2026-12-26",
   "published": true,
@@ -37,7 +37,26 @@
     "参数查询",
     "缓存",
     "Vector",
-    "Cube"
+    "Cube",
+    "Atlas 900 A3",
+    "Atlas 800T A3",
+    "Atlas 800I A3",
+    "800T",
+    "752T",
+    "560T",
+    "SuperPoD",
+    "卡间通信",
+    "互联",
+    "UB",
+    "RoCE",
+    "HCCL",
+    "AllReduce",
+    "AlltoAll",
+    "灵衢",
+    "超节点",
+    "整机",
+    "卡间带宽",
+    "训练"
   ],
   "shortcuts": [
     [
@@ -49,8 +68,12 @@
       "arch"
     ],
     [
-      "核内数据流",
-      "flow"
+      "Atlas A3 整机",
+      "atlas"
+    ],
+    [
+      "卡间通信",
+      "fabric"
     ],
     [
       "性能估算",
@@ -59,5 +82,6 @@
   ],
   "offline": "Ascend-910C.html",
   "legacyRoot": true,
-  "layout": "explorer"
+  "layout": "explorer",
+  "viewSource": "hardware/systems/atlas-a3"
 }

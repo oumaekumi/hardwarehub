@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>昇腾 910C · 架构与参数查询 · HardwareHub</title>
-<meta name="description" content="并排查看整颗 NPU 与单个 Die 的规格。可检索算力、存储和互联参数，查看架构全图、数据通路和推理实测。">
+<meta name="description" content="对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">
 <link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/">
 <style>
@@ -763,6 +763,277 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
  .trace .stop{display:flex!important}.wire:before{animation:none}
  .wrap table,.wrap table:not(.wide),#inference .wrap:last-of-type table{min-width:0}
 }
+</style><style>
+/* Atlas A3 standalone frame */
+body:has(.systemsBar){background:#f5f8fa;line-height:1.7}
+.systemsFrame{margin:auto;width:min(1190px,94%)}
+.systemsBar{background:white;border-bottom:1px solid var(--line)}
+.systemsBar :is(.systemsFrame,.systemsTools),.systemsTools a,.systemsTitle,.systemsTitle>div,#machineTabs,#machineTabs a{display:flex;align-items:center;gap:12px}
+.systemsBar .systemsFrame{min-height:66px;gap:26px}
+.systemsBar a,#machineTabs a{color:var(--ink);text-decoration:none}
+.systemsTrail,.systemsTools,.systemsTitle span{font-size:14px;color:var(--mut)}
+.systemsTrail i{font-style:normal;color:#8496a0;margin:0 5px}
+.systemsTools{margin-left:auto;font-weight:600}
+.systemsTools a{gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.systemsBar a:hover,#machineTabs a:hover{color:var(--teal)}
+.systemsTitle{justify-content:space-between;margin:27px 0 16px}
+.systemsTitle h1{margin:0;font-size:34px}
+.systemsTitle>div span{background:#dcf3eb;border-radius:6px;color:#00625b;padding:2px 8px;font-size:13px;font-weight:650}
+#machineTabs{gap:24px;border-bottom:1px solid #ccdbde;margin-bottom:22px}
+#machineTabs a{color:#486270;font-size:15px;font-weight:600;gap:7px;border-bottom:3px solid transparent;padding:10px 5px}
+#machineTabs [aria-current]{border-color:var(--teal);color:var(--teal)}
+.a3App{padding-bottom:60px}
+.a3App #work{outline:none}
+/* Shared panels on both reference pages */
+.a3View[hidden]{display:none!important}
+.a3View{margin:0;padding:0;border:0;line-height:1.7;font-size:15px;--gap:16px;--inset:clamp(16px,1.8vw,25px)}
+.a3View :is(h2,h3){margin:0;line-height:1.45;letter-spacing:-.02em}
+.a3View h2{font-size:clamp(23px,2vw,28px)}
+.a3View h3{font-size:18px}
+.a3View p{margin:12px 0 0}
+.a3Heading,.a3PanelHead,.gradeLink,.a3Visual>div:first-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.a3Heading{margin-bottom:16px}
+.a3Heading span,.a3PanelHead>span,.a3Fine,.a3View .source,.a3View .aside{color:var(--mut);font-size:14px}
+.a3Heading a,.a3PanelHead a,.gradeLink a{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;text-decoration:none;margin-left:auto}
+.a3View a:hover{text-decoration:underline}
+.a3PanelHead,.a3Visual>div:first-child{justify-content:space-between}
+.a3View>:is(.a3Panel,.a3System,.a3Sources,.a3Kpis){margin-top:var(--gap)}
+.a3Panel,.a3Kpis,.a3Visual,.a3View .a3Note{background:white;border-radius:14px;border:1px solid var(--line);padding:var(--inset);min-width:0}
+.a3View .a3Note{margin:var(--gap) 0;padding:0 var(--inset)}
+.a3Note summary{cursor:pointer;font-weight:630;padding:13px 0}
+.a3View .a3Note[open]{padding-bottom:18px}
+.a3Note p:first-of-type,.a3Note .aside{margin-top:0}
+.a3Sources{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mut);font-size:14px}
+.a3Sources:before{content:"资料来源";font-weight:600}
+.a3Sources a{text-decoration:none}
+.a3Sources a:after{content:" ↗";font-size:12px}
+.a3View button{font-weight:600;font-family:inherit;font-size:14px;min-width:0;line-height:1.55;border:1px solid #ccdcdf;border-radius:9px;color:#274759;background:white;padding:9px 14px;transition:background-color .15s,border-color .15s}
+.a3View button:hover{border-color:#007869;background:#f2faf8}
+.a3View button[aria-pressed=true]{background:#006c61;border-color:#006c61;color:white}
+.a3Controls{display:flex;flex-wrap:wrap;gap:8px}
+.a3Models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.a3Models button{padding:13px 19px;text-align:left;border-radius:12px;position:relative}
+.a3Models b,.a3Models span{display:block}
+.a3Models b{font-size:18px;letter-spacing:-.02em}
+.a3Models span{font-weight:450;font-size:14px;color:var(--mut)}
+.a3Models button[aria-pressed=true],.gradeList button[aria-pressed=true]{background:#e6f7f2;border-color:#008675;color:#00665d;box-shadow:inset 0 0 0 .5px #008675}
+.a3Models button[aria-pressed=true] span{color:#316b68}
+.a3Models button:after{content:"";position:absolute;right:17px;top:19px;box-sizing:border-box;width:14px;height:14px;border:1px solid #b6c9cd;border-radius:50%}
+.a3Models button[aria-pressed=true]:after{box-shadow:0 0 0 1.5px #007765;background:#007765;border:3px solid #e9faf6}
+.a3Kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.55fr;padding:17px 0}
+.a3Kpis>div{padding:0 var(--inset);border-left:1px solid var(--line)}
+.a3Kpis>div:first-child{border:0}
+.a3Kpis span,.a3Kpis strong{display:block}
+.a3Kpis span{font-size:14px;color:var(--mut)}
+.a3Kpis strong{font-size:clamp(19px,1.6vw,25px);line-height:1.4;letter-spacing:-.025em;margin-top:3px}
+.a3System{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(380px,1fr);gap:var(--gap)}
+.a3Visual{display:flex;flex-direction:column;background:#0d2937;color:white;border-color:transparent;overflow:hidden}
+.a3Visual #systemName{font-size:20px;color:white}
+#systemScale{color:#a0d9d5;font-size:14px}
+#hardwarePicture{position:relative;margin:auto 0;aspect-ratio:760/340}
+#hardwarePicture img{display:block;width:100%;height:auto}
+#hardwarePicture:is([data-piece-focus=buses],[data-piece-focus=cabinets]):after{content:"";position:absolute;top:10%;height:65%;width:69%;left:3%;border-radius:8px;border:1.5px solid #61d1b4;box-shadow:0 0 18px #45efd019}
+#hardwarePicture[data-piece-focus=buses]:after{left:71.7%;width:25%;border-color:#ebb962}
+#partPicker{margin-top:15px}
+#partPicker button{flex:1;background:#143947;border-color:#39606e;color:#bce0e6;padding:7px 3px}
+#partPicker button:is([aria-pressed=true],:hover){background:#a5f2e1;color:#093e42;border-color:#a5f2e1}
+#chassisText{color:#d2e3eb;font-size:14px;min-height:3.4em}
+.serverDrawing{display:grid;align-content:center;position:absolute;inset:0;gap:10px}
+.serverStrip,.serverStrip>div{display:flex;gap:6px;align-items:center;flex:1}
+.serverStrip b{color:#b3d3db;font-size:13px;width:38px}
+.serverStrip span{flex:1;border:1px solid #447283;background:#163a48;color:#b5d3dd;border-radius:5px;padding:10px 0;text-align:center;font-weight:600;font-size:14px}
+.serverStrip .ncell{padding:20px 0}
+.serverDrawing small{text-align:right;color:#9bbac6}
+#hardwarePicture:is([data-piece-focus=npu],[data-piece-focus=tray]) .ncell,#hardwarePicture[data-piece-focus=cpu] .ccell{background:#125253;color:#9affea;border-color:#4ad0b4}
+#hardwarePicture[data-piece-focus=ports] .jacks,.serverStrip .ubcell{border-color:#eca856;color:#ffcf91;background:#584334}
+.serverStrip .jacks{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 5px}
+.jacks i{height:7px;background:#c0dcd5}
+[data-piece-focus=ports] .jacks i{background:#ffc978}
+.a3View dl{margin:12px 0 0}
+.a3View dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #e6edef;font-size:14px}
+.a3View dl>div:last-child{border:0;padding-bottom:0}
+.a3View dt{color:var(--mut);flex:none}
+.a3View dd{white-space:normal;text-align:right;margin:0;font-weight:550}
+.a3Scale,.switchChain{display:flex;gap:12px;align-items:center;margin:16px 0}
+.a3Scale b,.switchChain div{flex:1;padding:14px 8px;background:#f0f6f7;color:#15445a;border-radius:8px;text-align:center}
+.a3Scale b:first-child,.switchChain div:first-child{background:#e3f6f0;color:#006153}
+.a3Scale i,.switchChain i,.opRow i{font:600 20px/1 system-ui;color:#7899a1}
+.switchChain b{display:block;font-size:17px}
+/* Throughput comparison */
+.gradeList{display:grid;gap:9px;margin:17px 0}
+.gradeList button{display:grid;grid-template-columns:74px 1fr 232px;gap:18px;align-items:center;padding:14px 18px;text-align:left}
+.gradeList button>span:last-child{font-weight:500}
+.gradeList strong{font-size:21px;line-height:1.25}
+.gradeTrack{background:#dde9ed;border-radius:4px;overflow:hidden;height:16px}
+.gradeTrack i{display:block;background:#619caa;height:100%;border-radius:4px}
+[aria-pressed=true] .gradeTrack i{background:#038576}
+.gradeFact{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;padding:20px;gap:22px;background:#10303e;color:#fff;border-radius:11px}
+.gradeFact small{display:block;color:#8ce5d1;font-size:14px;margin-bottom:4px}
+.gradeFact strong{color:white;font-size:clamp(17px,1.45vw,21px)}
+.gradeFact p{margin:0;font-size:14px;color:#d7e6ea}
+.gradeLink{margin-top:15px}
+#seeMachine{color:var(--teal)}
+.a3View .wrap{max-width:100%}
+.a3View .wide{min-width:740px}
+/* P2P */
+.a3Modes{margin-top:15px}
+.a3Modes button{flex:1;white-space:nowrap}
+.endpoints{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;gap:12px}
+.endpoints>div{display:grid;align-items:end;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:10px;padding:12px 15px;background:#f3f7f9;border-radius:10px}
+.endpoints b{align-self:center;font-size:14px;margin-right:5px}
+.endpoints label{display:block;min-width:0;color:var(--mut);font-size:13px}
+.endpoints select{display:block;width:100%;padding:5px 4px;margin-top:4px;border:1px solid #b9cdd3;border-radius:6px;font:inherit;font-size:15px;color:var(--ink);background:white;cursor:pointer}
+.wireBoard{background:#0d2b39;color:#e3f5ff;padding:22px;border-radius:12px}
+#wireText{color:#c7e1ea;font-size:14px;text-align:center;margin-top:15px}
+#wirePath{display:flex;justify-content:center;align-items:center;gap:9px;min-height:76px}
+#wirePath span,#wirePath strong{background:#13494f;border:1px solid #418a88;color:#a0f5e1;border-radius:9px;padding:11px 14px;text-align:center}
+#wirePath b,#wirePath small{display:block}
+#wirePath small{font-size:13px;color:#d5f6f2}
+#wirePath strong{background:#254756;border-color:#578399;color:#e0edf5}
+#wirePath i{position:relative;width:8%;max-width:90px;font:0/0 sans-serif;height:2px;background:#447880}
+#wirePath i:before{content:"";position:absolute;height:6px;width:6px;right:0;top:-3px;border:solid #62e4c8;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#wirePath i:after{content:"";position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:#91f7dd;box-shadow:0 0 9px #67f6d9;animation:a3Flow 2s infinite linear}
+@keyframes a3Flow{from{left:0;opacity:0}25%,80%{opacity:1}to{left:95%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#wirePath i:after{animation:none}}
+.transferHeading{margin-top:22px}
+.transferHeading .a3Modes,#collectives .a3Modes{margin-top:0}
+.transferHeading button{padding:6px 15px}
+#linkFacts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:13px}
+#linkFacts strong{font-size:clamp(17px,1.5vw,23px)}
+/* HCCL block inspector */
+.collectiveTitle{margin:25px 0 15px}
+#collectiveGrid{display:grid;gap:8px}
+#collectiveGrid>div{display:grid;grid-template-columns:48px 1fr 38px 1fr;gap:9px;align-items:center;text-align:center}
+.opRow>div{display:flex;gap:6px;min-width:0}
+.opRow span,.opRow button{display:block;flex:1;min-width:0;padding:11px 0;border-radius:7px;font:600 17px/1.5 var(--mono)}
+.opRow span{background:#eef3f6;border:1px solid transparent;color:#627882}
+.opRow span.isUsed{background:#ffeac9;border-color:#eab672;color:#874312}
+.opRow button{color:#08695e;border-color:#a4cfc5;background:#f2fcf9}
+.opHead,.opRow b{color:var(--mut);font-size:14px}
+#opTrace{margin-top:19px;padding:15px 18px;background:#10303e;color:#acfae7;border-radius:8px;font:600 15px/1.75 var(--mono)}
+.a3View .workloads>div{justify-content:flex-start;gap:25px;padding:12px 0}
+.a3View .workloads dt{color:var(--teal);font-weight:650;width:105px}
+.a3View .workloads dd{font-weight:450;text-align:left}
+@media(max-width:1120px){
+ .a3System{grid-template-columns:1.1fr 1fr}
+ .a3View{--inset:16px}
+ .a3Kpis strong{font-size:19px}
+ .serverStrip .ncell{padding:10px 0}
+ .serverStrip span{padding:6px 0;font-size:13px}
+ .serverDrawing{gap:7px}
+ .endpoints>div{gap:5px;padding:10px 8px}
+ #wirePath i{width:5%}
+}
+@media(max-width:800px),(min-width:901px) and (max-width:1010px){
+ .a3System,.gradeFact,.endpoints{grid-template-columns:minmax(0,1fr)}
+ .gradeFact{gap:10px}
+ .a3Kpis,#linkFacts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px}
+ .a3Kpis>div:nth-child(3){border:0}
+ .a3Models button{padding:12px}
+ .a3Models button:after,.systemsTrail{display:none}
+ .a3Models b{font-size:16px}
+ .a3Models span{font-size:13px}
+ .a3Visual{gap:10px}
+ #hardwarePicture{margin:auto;width:min(100%,560px)}
+ #partPicker,#chassisText{margin-top:0}
+ .gradeList button{grid-template-columns:57px 1fr 212px;gap:10px}
+ #wirePath strong{padding:9px}
+ #wirePath span{padding:9px 6px}
+ #wirePath{gap:6px}
+}
+@media(max-width:660px){
+ .systemsFrame{width:calc(100% - 28px)}
+ .systemsBar .systemsFrame{gap:5px;min-height:58px}
+ .systemsBar .logo{font-size:18px;gap:6px}
+ .systemsBar .logo img{width:28px;height:28px}
+ .systemsTools{gap:4px}
+ .systemsTools a{font-size:13px;padding:6px 7px}
+ .systemsTools .download span,.systemsTools a:not(.download) svg,.systemsTitle>span,#machineTabs svg{display:none}
+ .systemsTitle{margin:20px 0 9px}
+ .systemsTitle h1{font-size:28px}
+ #machineTabs{gap:0;justify-content:space-between;margin-bottom:17px}
+ #machineTabs a{font-size:14px;padding:10px 3px}
+ .a3View{--inset:14px;--gap:12px;font-size:14px}
+ .a3Heading{gap:4px;align-items:center;margin-bottom:12px}
+ .a3Heading h2{font-size:22px}
+ .a3Heading span{order:3;flex-basis:100%}
+ .a3Models{gap:6px}
+ .a3Models button{padding:9px 4px;text-align:center}
+ .a3Models b{font-size:14px;line-height:1.25}
+ .a3Models span{font-size:12px;line-height:1.55;margin-top:4px}
+ .a3Kpis{padding:12px 0;grid-template-columns: .8fr 1.3fr}
+ .a3Kpis>div{padding:0 11px}
+ .a3Kpis strong,#linkFacts strong{font-size:16px}
+ .a3Kpis span{font-size:13px}
+ .a3View h3,.a3Visual #systemName{font-size:17px}
+ .a3View dl>div{align-items:flex-start;gap:10px;font-size:13px}
+ .a3PanelHead,.a3Visual>div:first-child{gap:5px}
+ .a3View .workloads>div{display:block}
+ .a3Scale,.switchChain{flex-direction:column;gap:5px}
+ .a3Scale b,.switchChain div{width:100%;padding:8px}
+ .a3Scale i,.switchChain i{transform:rotate(90deg)}
+ .a3Scale{display:grid;grid-template-columns:1fr auto 1fr}
+ .a3Scale i:nth-child(4){display:none}
+ .a3Scale i{transform:none}
+ .a3Scale b{font-size:13px;padding:9px 0}
+ .gradeList button{grid-template-columns:56px 1fr;gap:4px 8px;padding:10px 12px}
+ .gradeList button>span:last-child{grid-column:1/-1;font-size:13px}
+ .gradeList strong{font-size:18px}
+ .gradeTrack{height:12px}
+ .gradeFact{padding:15px}
+ .gradeLink{gap:10px}
+ #seeMachine{font-size:13px}
+ .a3Modes:not(.transferHeading .a3Modes){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .a3Modes button{padding:8px 2px;font-size:13px}
+ .endpoints{gap:6px}
+ .endpoints>div{grid-template-columns:40px 1.15fr 1.1fr 1fr 1fr;gap:4px;padding:9px 5px}
+ .endpoints select{padding:5px 0;font-size:14px}
+ .endpoints b{font-size:12px;margin:0}
+ .endpoints label{font-size:12px}
+ .wireBoard{padding:15px 11px}
+ #wirePath{flex-direction:column;gap:5px}
+ #wirePath span,#wirePath strong{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 9px;font-size:13px}
+ #wirePath strong{min-width:88px;padding:3px 9px}
+ #wirePath i{transform:rotate(90deg);width:12px;margin:5px 0}
+ #wireText{font-size:13px;text-align:left}
+ #collectiveGrid>div{grid-template-columns:31px 1fr 15px 1fr;gap:4px}
+ .opRow>div{gap:2px}
+ .opHead,.opRow b{font-size:12px}
+ .opRow i{font-size:16px}
+ .opRow span,.opRow button{padding:10px 0;border-radius:5px;font-size:14px}
+ #opTrace{padding:12px;font-size:14px}
+ #hardwarePicture{min-height:172px}
+ #hardwarePicture:is([data-piece-focus=buses],[data-piece-focus=cabinets]){min-height:0}
+ .serverStrip,.serverStrip>div{gap:3px}
+ .serverStrip span{font-size:11px}
+ .serverStrip b{width:26px;font-size:11px}
+ .serverStrip .jacks{gap:2px;padding:5px 2px}
+}
+@media(max-width:410px){
+ .a3Models b{font-size:13px}
+ .a3Models span{font-size:11px}
+ .a3Kpis strong{font-size:14px}
+ .a3View{--inset:12px}
+ .systemsTools a{padding:5px}
+}
+#hardwarePicture[data-piece-focus=ports] .roce{border-color:#4ad0b4;background:#125253}
+#hardwarePicture[data-piece-focus=ports] .roce i{background:#91f7dd}
+.bigger .a3View,.bigger .a3View :is(dd,p,.a3Fine){font-size:17px}
+@media(max-width:660px){
+ .a3View .wrap:has(.wide){border:0;overflow:visible}
+ .a3View .wrap .wide{min-width:0;width:100%;display:block}
+ .a3View .wide thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .a3View .wide tbody,.a3View .wide tr{display:block}
+ .a3View .wide tr{border:1px solid var(--line);margin:10px 0;border-radius:8px;overflow:hidden}
+ .a3View .wide tr td{position:static;display:flex;justify-content:space-between;gap:5px;padding:6px 9px;font-size:13px}
+ .a3View .wide tr td:first-child{justify-content:flex-start;background:#edf5f6;border:0}
+ .a3View .wide td[data-label]:before{content:attr(data-label);color:var(--mut)}
+}
+@media(max-width:360px){
+ .a3Models button{padding:9px 1px}
+ .a3Models b{font-size:12px}
+ .a3Models span{max-width:70px;margin:5px auto 0;text-wrap:balance}
+}
 </style>
 </head>
 <body id="top">
@@ -791,12 +1062,16 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
    <a href="#chip" data-keys="昇腾 910C Ascend 双裸片 封装"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>规格总览</span></a>
    <a href="#params" data-keys="筛选 对照表 CSV 导出"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM3 9h18M3 14.5h18M9 9v11"/></svg><span>参数查询</span></a>
    <a href="#arch" data-keys="达芬奇 拓扑 设备 TS AI CPU DVPP SDMA 逻辑图 PNG SVG 下载"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>架构全图</span></a>
+   <div class="navGroup">整机与通信</div>
+   <a href="#atlas" data-keys="服务器 机柜 10U 训练 推理 384卡 8卡 800T 752T 560T Atlas 900 A3 800T A3 800I A3 形态 供电 DDR 鲲鹏"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Atlas A3 整机</span></a>
+   <a href="#spec" data-keys="910C 800T 752T 560T 800I 900 A3 800T A3 FP16 算力 对照 型号 INT8 BF16 FP32 FP8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>算力档位</span></a>
+   <a href="#fabric" data-keys="卡间带宽 拓扑 跨机 机内 机间 HCCS SIO 超节点 RoCE 互联 交换 UB 时延 传输 RDMA"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>卡间通信</span></a>
+   <a href="#collectives" data-keys="HCCL AllReduce AllGather ReduceScatter AlltoAll 张量并行 TP EP DP 多卡 集合通信"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>集合通信</span></a>
    <div class="navGroup">架构与互联</div>
    <a href="#flow" data-keys="矩阵乘法 Cube Vector MTE FixPipe RMSNorm 分发 MoE AIC AIV"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>核内数据流</span></a>
    <a href="#memory" data-keys="内存 显存 权重 容量 分块 片上缓存 HBM L2 L1 UB"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>存储层次</span></a>
    <a href="#network" data-keys="传输时延 通信 RDMA SIO 灵衢 HCCS 跨节点"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>互联带宽</span></a>
    <div class="navGroup">算力与推理</div>
-   <a href="#spec" data-keys="型号 FP16 BF16 FP32 INT8 800T 800I Atlas 900 A3 FP8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>算力对照</span></a>
    <a href="#model" data-keys="Roofline 计算器 矩阵乘法 线性层 算术强度 瓶颈"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 17l5-8 4 4 6-8M16 5h5v5"/></svg><span>性能估算</span></a>
    <a href="#inference" data-keys="DeepSeek R1 MLA MoE token 延迟 吞吐 解码 预填充"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg><span>推理实测</span></a>
    <div class="navGroup">工具与来源</div>
@@ -808,7 +1083,7 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
  <div class="workspace" id="work" tabindex="-1">
  <section id="chip" class="view">
    <div class="titleRow">
-    <div class="title"><h1>昇腾 910C</h1><span class="chipTag">NPU</span><span class="contextName">CloudMatrix384 参考配置</span></div>
+    <div class="title"><h1>昇腾 910C</h1><span class="chipTag">NPU</span><span class="contextName">CloudMatrix384 参考配置</span><a class="related" href="#atlas">Atlas A3 整机 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
       <div class="toggle seg enhance" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="npu" aria-pressed="true">整颗 NPU</button><button type="button" data-unit="die" aria-pressed="false">单个 Die</button></div>
    </div>
    <div id="metrics" aria-live="polite">
@@ -850,7 +1125,7 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
   </div>
  </section>
  <section id="params" class="view">
-  <div class="toolbar"><h2>参数查询</h2><span id="shown" role="status">31 项</span>
+  <div class="toolbar"><h2>参数查询</h2><span id="shown" role="status">39 项</span>
    <div class="tableTools enhance"><label><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input type="search" id="filter" placeholder="筛选名称、数值或单位" aria-label="在参数中筛选" maxlength="90" autocomplete="off"></label>
    <button type="button" id="csv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button></div>
   </div>
@@ -864,27 +1139,35 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
   <tr data-key="hbm" data-group="存储" data-alias="显存 内存 权重 高带宽内存"><th scope="row"><a href="#memory">HBM 容量 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>128 GB</td><td>64 GB</td><td>本地容量分属两个裸片</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="band" data-group="存储" data-alias="3200 1600 GB/s 内存带宽 显存"><th scope="row"><a href="#network">HBM 峰值带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>3.2 TB/s</td><td>1.6 TB/s</td><td>整颗值为两侧并发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="ub" data-group="互联" data-alias="UB Unified Bus HCCS 互联"><th scope="row"><a href="#network">灵衢单向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>392 GB/s</td><td>196 GB/s</td><td>超节点内 · 发送方向</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="sio" data-group="互联" data-alias="D2D 跨裸片 互连"><th scope="row"><a href="#network">SIO 单向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>270 GB/s</td><td>—</td><td>封装内两裸片之间，单向</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sio" data-group="互联" data-alias="D2D 跨裸片 互连"><th scope="row"><a href="#fabric" data-detail="scope=0">SIO 单向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>270 GB/s</td><td>—</td><td>封装内两裸片之间，单向</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="cube" data-group="计算" data-alias="矩阵 算力 浮点 计算峰值 半精度"><th scope="row"><a href="#model">FP16 Cube 峰值 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 708 TFLOPS</td><td>≈ 354 TFLOPS</td><td>752T 配置 · 工程估算</td><td><a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/" target="_blank" rel="noopener">硬件指南 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="devices" data-group="封装" data-alias="Device HCCL 卡数 进程 rank"><th scope="row"><a href="#arch">逻辑设备 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>2 个</td><td>1 个</td><td>A3 rank table 定义</td><td><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">HCCL <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="dies" data-group="封装" data-alias="Die 芯片 封装"><th scope="row"><a href="#arch">计算裸片 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>2 个</td><td>1 个</td><td>双裸片封装</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="stacks" data-group="封装" data-alias="HBM stack 显存 内存"><th scope="row"><a href="#memory">HBM 堆栈 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>8 栈</td><td>4 栈</td><td>每栈 16 GB</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="formats" data-group="计算" data-alias="量化 数据格式 数值格式 算力"><th scope="row"><a href="#spec">主要计算精度 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">FP16 · BF16 · INT8</td><td>论文列出的数据类型</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="vec" data-group="计算" data-alias="向量 算力 浮点"><th scope="row"><a href="#spec">FP16 Vector 峰值 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 44 TFLOPS</td><td>≈ 22 TFLOPS</td><td>752T 配置 · 工程估算</td><td><a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/" target="_blank" rel="noopener">硬件指南 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="fpHi" data-group="计算" data-alias="算力 800T 产品 折算"><th scope="row"><a href="#spec">FP16 峰值 · 高配 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>800 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 307.2 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="fpLo" data-group="计算" data-alias="算力 752T 产品 折算"><th scope="row"><a href="#spec">FP16 峰值 · 另一配置 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 752 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 288.7 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="fpHi" data-group="计算" data-alias="算力 800T 产品 折算"><th scope="row"><a href="#spec" data-detail="grade=800">FP16 峰值 · 高配 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>800 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 307.2 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="fpLo" data-group="计算" data-alias="算力 752T 产品 折算"><th scope="row"><a href="#spec" data-detail="grade=752">FP16 峰值 · 另一配置 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 752 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 288.7 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="fpI" data-group="计算" data-alias="算力 560T 800I 推理 产品 折算"><th scope="row"><a href="#spec" data-detail="grade=560">FP16 峰值 · 推理机型 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>560 TFLOPS</td><td>—</td><td>Atlas 800I A3 · 4.48 PFLOPS ÷ 8</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="intI" data-group="计算" data-alias="算力 560T 800I 推理 产品 折算"><th scope="row"><a href="#spec" data-detail="grade=560">INT8 峰值 · 推理机型 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>1,120 TOPS</td><td>—</td><td>Atlas 800I A3 · 8.96 POPS ÷ 8</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="l2" data-group="存储" data-alias="缓存 二级 缓冲"><th scope="row"><a href="#memory">L2 Cache <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>192 MiB</td><td>Ascend910_9382 示例 · 核间共享</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="l1" data-group="存储" data-alias="缓存 缓冲 矩阵核"><th scope="row"><a href="#memory">L1 Buffer <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">512 KiB / AIC</td><td>910_93 示例 · 可复用矩阵块</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="l0ab" data-group="存储" data-alias="缓冲区 矩阵核"><th scope="row"><a href="#memory">L0A / L0B <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">各 64 KiB / AIC</td><td>910_93 示例 · 左右操作数</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="l0c" data-group="存储" data-alias="缓存 累加 矩阵核"><th scope="row"><a href="#memory">L0C <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">128 KiB / AIC</td><td>910_93 示例 · 累加结果</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="localub" data-group="存储" data-alias="UB 缓存 向量核"><th scope="row"><a href="#memory">Unified Buffer <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">192 KiB / AIV</td><td>910_93 示例 · 向量核本地缓冲</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="sioboth" data-group="互联" data-alias="D2D 跨裸片"><th scope="row"><a href="#network">SIO 双向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>540 GB/s</td><td>—</td><td>封装内 · 收发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sioboth" data-group="互联" data-alias="D2D 跨裸片"><th scope="row"><a href="#fabric" data-detail="scope=0">SIO 双向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>540 GB/s</td><td>—</td><td>封装内 · 收发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="uboth" data-group="互联" data-alias="UB Unified Bus HCCS"><th scope="row"><a href="#network">灵衢双向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>784 GB/s</td><td>392 GB/s</td><td>超节点内 · 收发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="rdma" data-group="互联" data-alias="网卡 带宽 RoCE Gbps"><th scope="row"><a href="#network">RDMA 单向线速 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>400 Gb/s</td><td>200 Gb/s</td><td>跨超节点 · 按比特计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="rdmaB" data-group="互联" data-alias="跨超节点 带宽"><th scope="row"><a href="#network">RDMA 字节速率 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>50 GB/s</td><td>25 GB/s</td><td>单向线速 ÷ 8，未扣协议开销</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="rdma" data-group="互联" data-alias="网卡 带宽 RoCE Gbps"><th scope="row"><a href="#fabric" data-detail="scope=3">RDMA 单向线速 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>400 Gb/s</td><td>200 Gb/s</td><td>跨超节点 · 按比特计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="rdmaB" data-group="互联" data-alias="跨超节点 带宽"><th scope="row"><a href="#fabric" data-detail="scope=3">RDMA 字节速率 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>50 GB/s</td><td>25 GB/s</td><td>单向线速 ÷ 8，未扣协议开销</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="ubports" data-group="互联" data-alias="UB Unified Bus 端口"><th scope="row"><a href="#network">灵衢链路 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>14 条</td><td>7 条</td><td>每条 224 Gb/s</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="read" data-group="互联" data-alias="互联 灵衢 通信 带宽"><th scope="row"><a href="#network">跨节点读取 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>164 GB/s</td><td>同一超节点读取另一颗 NPU · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
-  <tr data-key="lat" data-group="互联" data-alias="延迟 latency 灵衢"><th scope="row"><a href="#network">跨节点读时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1.9 μs</td><td>读取同一超节点另一颗 NPU 的 512 B</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sameRead" data-group="互联" data-alias="互联 灵衢 卡间通信 带宽"><th scope="row"><a href="#fabric" data-detail="scope=1">同节点读取 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>167 GB/s</td><td>同机跨卡 · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sameLat" data-group="互联" data-alias="互联 灵衢 卡间通信 延迟 latency"><th scope="row"><a href="#fabric" data-detail="scope=1">同节点读时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1.2 μs</td><td>同机跨卡 · 512 B · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sameWrite" data-group="互联" data-alias="互联 灵衢 卡间通信 带宽"><th scope="row"><a href="#fabric" data-detail="scope=1&amp;op=write">同节点写入 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>137 GB/s</td><td>同机跨卡 · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sameWLat" data-group="互联" data-alias="互联 灵衢 卡间通信 延迟 latency"><th scope="row"><a href="#fabric" data-detail="scope=1&amp;op=write">同节点写时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1.3 μs</td><td>同机跨卡 · 512 B · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="read" data-group="互联" data-alias="互联 灵衢 通信 带宽"><th scope="row"><a href="#fabric" data-detail="scope=2">跨节点读取 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>164 GB/s</td><td>同一超节点读取另一颗 NPU · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="lat" data-group="互联" data-alias="延迟 latency 灵衢"><th scope="row"><a href="#fabric" data-detail="scope=2">跨节点读时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1.9 μs</td><td>读取同一超节点另一颗 NPU 的 512 B</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="xWrite" data-group="互联" data-alias="互联 灵衢 卡间通信 带宽"><th scope="row"><a href="#fabric" data-detail="scope=2&amp;op=write">跨节点写入 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>135 GB/s</td><td>同一超节点跨机 · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="xWLat" data-group="互联" data-alias="互联 灵衢 卡间通信 延迟 latency"><th scope="row"><a href="#fabric" data-detail="scope=2&amp;op=write">跨节点写时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>2.1 μs</td><td>同一超节点跨机 · 512 B · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="dense" data-group="推理" data-alias="GEMM 量化 算力算子"><th scope="row"><a href="#inference">INT8 矩阵利用率 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>77.4%–82.7%</td><td>5 组形状 · 单裸片实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=49" target="_blank" rel="noopener">表 10 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="mla" data-group="推理" data-alias="注意力 推理 1346 DeepSeek"><th scope="row"><a href="#inference">访存密集型 MLA <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1,346 GB/s</td><td>HBM 带宽利用率 84.1%</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=48" target="_blank" rel="noopener">表 9 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
   <tr data-key="prefill" data-group="推理" data-alias="推理 Prefill 5655"><th scope="row"><a href="#inference">预填充吞吐 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>5,655 token/s</td><td>—</td><td>DeepSeek-R1 · 4,096 输入 · 默认</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=40" target="_blank" rel="noopener">表 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
@@ -894,7 +1177,7 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
    </table>
    <div id="none" hidden>未找到匹配参数。<button id="resetFilter" type="button">清除筛选</button></div>
   </div>
-  <button type="button" id="showMore" class="enhance">查看全部 31 项参数 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+  <button type="button" id="showMore" class="enhance">查看全部 39 项参数 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
   <p class="note">“—”表示该范围不适用或来源未单列。按核统计的容量跨列显示。图表编号对应 <a href="https://arxiv.org/pdf/2506.12708v2#page=11">CloudMatrix384 v2</a>。点击参数名称可打开相关视图。</p>
  </section>
 <section class="view" id="arch">
@@ -1039,7 +1322,7 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
 <div class="aside"><strong>128 × 128 分块算例</strong>　若 M = N = 128、K 分块为 128，两个 FP16 输入块各占 32 KiB。给 L0A、L0B 分别开双缓冲，各占 64 KiB。一个 FP32 输出块占 L0C 的 64 KiB。这样可让 Cube 计算当前块时，MTE1 预取下一块。容量刚好装下只是第一步，还要检查数据布局、对齐、同步及其他临时空间。</div></details>
 </section>
 <section class="view" id="network">
- <div class="titleRow"><div class="title"><h2>互联带宽</h2><span class="contextName">带宽、单段传输与访问时延</span></div><a href="#arch" class="related">架构全图 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="titleRow"><div class="title"><h2>互联带宽</h2><span class="contextName">带宽、单段传输与访问时延</span></div><a href="#fabric" class="related">卡间通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="lab transfer enhance">
  <div class="labtop"><h3>链路带宽与传输时间</h3><div class="toggle" role="group" aria-label="选择传输量，单位 MiB">
   <button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="true">16 MiB</button><button type="button" data-size="128" aria-pressed="false">128 MiB</button>
@@ -1072,29 +1355,113 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
 </details>
 <details class="notes"><summary>节点拓扑与时延差异</summary><p>CloudMatrix384 包含 48 个计算节点，每节点有 8 颗 910C、4 颗鲲鹏 CPU 和 7 颗一级交换芯片。同节点跨模组走 HCCS 一级交换，跨节点再经过二级交换，跨超节点则可以走独立的 RDMA 网络。这里的一级、二级指交换层级，与片上缓存 L1、L2 无关。</p><p>同一超节点内跨节点读取另一颗 NPU 时，带宽下降约 1.8%，但单次小块读取时延增加 0.7 μs，约为 58%。因此，评估大量小消息时应测端到端时延和同步等待。只看大块传输带宽很容易低估代价。</p></details>
 </section>
-<section class="view" id="spec">
- <div class="titleRow"><div class="title"><h2>算力对照</h2><span class="contextName">Atlas A3 系列 · 整机折算</span></div><a href="#model" class="related">性能估算 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
-<figure class="specBars"><div class="labtop"><h3>单颗 FP16 峰值</h3><span>单位 · TFLOPS</span></div>
- <div><span>900 A3 高配</span><div class="track"><i style="width:100%"></i></div><b>800 T</b></div>
- <div><span>900 A3 另一配置</span><div class="track"><i style="width:94%"></i></div><b>≈ 752 T</b></div>
- <div><span>800T A3</span><div class="track"><i style="width:93.75%"></i></div><b>≈ 750 T</b></div>
- <div><span>800I A3</span><div class="track"><i style="width:70%"></i></div><b>560 T</b></div>
- <figcaption>整机 FP16 峰值除以物理 NPU 数量，单位为 TFLOPS。800 系列仅作整机配置对照。</figcaption>
-</figure>
-<div class="sheet"><h3>整机规格与精度</h3>
+<section class="view a3View" id="atlas">
+ <div class="a3Heading"><h2>Atlas A3 整机</h2><span>产品规格 · 最大配置</span><a id="machineGrade" href="#spec">算力档位 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Models a3Controls" role="group" aria-label="选择整机型号">
+<button type="button" data-machine="900" aria-pressed="true"><b>Atlas 900 A3</b><span>384 卡 · 训练超节点</span></button>
+<button type="button" data-machine="800t" aria-pressed="false"><b>Atlas 800T A3</b><span>8 卡 · 训练服务器</span></button>
+<button type="button" data-machine="800i" aria-pressed="false"><b>Atlas 800I A3</b><span>8 卡 · 推理服务器</span></button>
+ </div>
+ <div class="a3Kpis" aria-live="polite">
+  <div><span>物理 NPU</span><strong>384 颗</strong></div>
+  <div><span>逻辑 Device</span><strong>768 个</strong></div>
+  <div><span>鲲鹏 920</span><strong>192 颗</strong></div>
+  <div><span>整机 FP16 峰值</span><strong>307.2 / 288.7 PFLOPS</strong></div>
+ </div>
+ <div class="a3System">
+  <div class="a3Visual">
+   <div><h3 id="systemName">Atlas 900 A3 SuperPoD</h3><span id="systemScale">16 柜 · 47U</span></div>
+   <div id="hardwarePicture"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMzQwIiB3aWR0aD0iNzYwIiBoZWlnaHQ9IjM0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InJhY2stdGl0bGUiPgogPHRpdGxlIGlkPSJyYWNrLXRpdGxlIj5BdGxhcyA5MDAgQTPvvIwxMiDkuKrorqHnrpfmn5zkuI4gNCDkuKrmgLvnur/orr7lpIfmn5zliIbnu4TnpLrmhI88L3RpdGxlPgogPGRlZnM+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJmaWVsZCI+PHN0b3Agc3RvcC1jb2xvcj0iIzE3NDY1NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBkMjkzNyIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJlZGdlIj48c3RvcCBzdG9wLWNvbG9yPSIjMzE1MTYyIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzE5Mzc0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMWUyYiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMjRWMEgyNCIgc3Ryb2tlPSIjYWNkN2RmIiBvcGFjaXR5PSIuMDg1IiBmaWxsPSJub25lIi8+PC9wYXR0ZXJuPgogIDxwYXR0ZXJuIGlkPSJtZXNoIiB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjgiIGZpbGw9IiM3MjlhYTciIG9wYWNpdHk9Ii40NSIvPjwvcGF0dGVybj4KICA8ZyBpZD0iYmF5Ij48cmVjdCB4PSI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMzYiIHJ4PSIxIiBmaWxsPSIjMDYxZDJiIiBzdHJva2U9IiM0NzYxNmQiLz4KICAgPHJlY3QgeD0iNiIgeT0iMyIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIzIiBmaWxsPSJ1cmwoI21lc2gpIi8+CiAgIDxwYXRoIGQ9Ik03IDI5aDE4bS0xOCAzaDE4TTcgMmgyMSIgc3Ryb2tlPSIjNjI4NDkyIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgPHBhdGggZD0iTTcgNmg0bTEgMGg1bTIgMGg0bTUgMjZ2LTQiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuOSIvPgogIDwvZz4KICA8ZyBpZD0ic3dpdGNoIj48cmVjdCB4PSI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMTciIHJ4PSIxLjUiIGZpbGw9IiMwYTFmMjkiIHN0cm9rZT0iIzYyNzY4MyIvPgogICA8cGF0aCBkPSJNNiA1aDI2TTYgOWgyNiIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS1kYXNoYXJyYXk9IjIuMyAxLjYiIHN0cm9rZS13aWR0aD0iMi4yIiBvcGFjaXR5PSIuODUiLz4KICAgPHBhdGggZD0iTTYgMTNoMjAiIHN0cm9rZT0iIzY4N2E3YSIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMTMiIHI9IjEiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogIDwvZz4KICA8ZyBpZD0ic2hlbGwiPgogICA8cGF0aCBkPSJNMCAwIDEwLTlINDhMMzggMFoiIGZpbGw9IiM0NzY1NzIiIHN0cm9rZT0iIzczOTA5YyIvPgogICA8cGF0aCBkPSJNMzggMCA0OC05VjE3OUwzOCAxODlaIiBmaWxsPSIjMGIxZjJiIiBzdHJva2U9IiMzYTVkNmUiLz4KICAgPHJlY3Qgd2lkdGg9IjM4IiBoZWlnaHQ9IjE4OSIgZmlsbD0idXJsKCNlZGdlKSIgc3Ryb2tlPSIjNmM5M2EyIi8+CiAgIDxwYXRoIGQ9Ik0zIDVoMzIiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgPHBhdGggZD0iTTQgMTBoMzBtLTMwIDNoMjFNNCAxNzNoMzBtLTMwIDNoMzBNNCAxODFoMzAiIHN0cm9rZT0iIzY4OGE5OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgIDxwYXRoIGQ9Ik00IDE5Mmg1bTIwIDBoNSIgc3Ryb2tlPSIjMDYxNDFmIiBzdHJva2Utd2lkdGg9IjYiLz4KICAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxMyIgcj0iMS40IiBmaWxsPSJjdXJyZW50Q29sb3IiLz4KICA8L2c+CiAgPGcgaWQ9ImNvbXB1dGUiIGNvbG9yPSIjNWRlYmNlIj48dXNlIGhyZWY9IiNzaGVsbCIvPjx1c2UgaHJlZj0iI2JheSIgeT0iMTgiLz48dXNlIGhyZWY9IiNiYXkiIHk9IjU2Ii8+PHVzZSBocmVmPSIjYmF5IiB5PSI5NCIvPjx1c2UgaHJlZj0iI2JheSIgeT0iMTMyIi8+PC9nPgogIDxnIGlkPSJidXMiIGNvbG9yPSIjZmFiYjY5Ij48dXNlIGhyZWY9IiNzaGVsbCIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iMTgiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9IjM3Ii8+PHVzZSBocmVmPSIjc3dpdGNoIiB5PSI1NiIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iNzUiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9Ijk0Ii8+PHVzZSBocmVmPSIjc3dpdGNoIiB5PSIxMTMiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9IjEzMiIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iMTUxIi8+PC9nPgogPC9kZWZzPgogPHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSIzNDAiIGZpbGw9InVybCgjZmllbGQpIi8+PHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSIzNDAiIGZpbGw9InVybCgjZ3JpZCkiLz4KIDxwYXRoIGQ9Ik0zNCAyNTBoNjkybDE0LTE0SDQ4eiIgZmlsbD0iIzAzMTUyMSIgb3BhY2l0eT0iLjgiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0LDUzKSI+CiAgPHVzZSBocmVmPSIjY29tcHV0ZSIgeD0iMCIvPgogIDx1c2UgaHJlZj0iI2NvbXB1dGUiIHg9IjQyIi8+CiAgPHVzZSBocmVmPSIjY29tcHV0ZSIgeD0iODQiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIxMjYiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIxNjgiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyMTAiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyNTIiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyOTQiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIzMzYiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIzNzgiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSI0MjAiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSI0NjIiLz4KICA8dXNlIGhyZWY9IiNidXMiIHg9IjUyMSIvPgogIDx1c2UgaHJlZj0iI2J1cyIgeD0iNTYzIi8+CiAgPHVzZSBocmVmPSIjYnVzIiB4PSI2MDUiLz4KICA8dXNlIGhyZWY9IiNidXMiIHg9IjY0NyIvPgogPC9nPgogPGcgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICA8cGF0aCBkPSJNMzQgMjY0djloNTAwdi05TTI4NCAyNzN2NyIgc3Ryb2tlPSIjNTdkM2JhIi8+PHBhdGggZD0iTTU1NSAyNjR2OWgxNjR2LTlNNjM3IDI3M3Y3IiBzdHJva2U9IiNlZGJiNzIiLz4KIDwvZz4KIDxnIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgTWljcm9zb2Z0IFlhSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICA8dGV4dCB4PSIyODQiIHk9IjMwOCIgZmlsbD0iIzg5ZjdkYyI+MTIgw5cg6K6h566X5p+cPC90ZXh0Pjx0ZXh0IHg9IjYzNyIgeT0iMzA4IiBmaWxsPSIjZmVkMjk1Ij40IMOXIOaAu+e6v+iuvuWkh+afnDwvdGV4dD4KIDwvZz4KPC9zdmc+Cg==" alt="12 个计算柜与 4 个总线设备柜的分组示意图" width="760" height="340"></div>
+   <div id="partPicker" class="a3Controls" role="group" aria-label="选择硬件部件"></div>
+   <p id="chassisText" aria-live="polite">12 个计算柜容纳 48 个计算节点，4 个总线设备柜承担二级交换。</p>
+  </div>
+  <div class="a3Panel a3Inventory">
+   <div class="a3PanelHead"><h3>整机清单</h3><a id="specLink" href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">产品页 ↗</a></div>
+   <dl id="systemList"><div><dt>片上内存</dt><dd>384 × 128 GB</dd></div><div><dt>互联带宽</dt><dd>每颗 784 GB/s 双向</dd></div></dl>
+  </div>
+ </div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>物理卡与逻辑设备</h3><span>HCCL · 每 Device 一条 rank 记录</span></div>
+  <div id="deviceScale" class="a3Scale"></div>
+  <p class="a3Fine" id="systemCaption">在 Atlas A3 的 HCCL 资源描述中，一颗物理 NPU 含两个 Device。实际作业的 rank 数量由参与设备决定。</p>
+ </div>
+ <div class="a3Sources"><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">900 A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3" target="_blank" rel="noopener">800T A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3" target="_blank" rel="noopener">800I A3 规格</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 设备定义</a><a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">910C 与 Atlas 900</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">CloudMatrix384 节点</a></div>
+</section>
+<section class="view a3View" id="spec">
+ <div class="a3Heading"><h2>算力档位</h2><span>单颗物理 NPU · FP16 理论峰值</span><a href="#atlas">Atlas A3 整机 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>910C 常见算力标注</h3><span>T 表示 FP16 TFLOPS</span></div>
+  <div class="gradeList a3Controls" role="group" aria-label="选择 FP16 档位">
+<button type="button" data-grade="800" aria-pressed="true"><strong>800T</strong><span class="gradeTrack"><i style="width:100%"></i></span><span>Atlas 900 A3 · 307.2 PFLOPS</span></button>
+<button type="button" data-grade="752" aria-pressed="false"><strong>752T</strong><span class="gradeTrack"><i style="width:94%"></i></span><span>Atlas 900 A3 · 288.7 PFLOPS</span></button>
+<button type="button" data-grade="560" aria-pressed="false"><strong>560T</strong><span class="gradeTrack"><i style="width:70%"></i></span><span>Atlas 800I A3 · 4.48 PFLOPS</span></button>
+  </div>
+  <div class="gradeFact" aria-live="polite"><div><small id="gradeBasis">按满配折算</small><strong id="gradeMath">307.2 × 1,000 ÷ 384 = 800 TFLOPS</strong></div><p id="gradeText"></p></div>
+  <div class="gradeLink"><button type="button" id="seeMachine">查看对应整机 →</button><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" id="gradeSource" target="_blank" rel="noopener">核对原始规格 ↗</a></div>
+ </div>
+ <div class="a3Panel">
+  <h3>机型名称与芯片标注</h3>
+  <p><strong>Atlas 800T A3</strong> 中的 800T 是服务器型号。<a href="https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md" target="_blank" rel="noopener">Ascend GHA Runners 设备清单</a>将 800T A3 训练机和 800I A3 推理机分别标为 910C 752T、910C 560T。<a href="https://www.hiascend.com/developer/techArticles/20261128-5" target="_blank" rel="noopener">昇腾社区测试案例</a>也区分 752T 与 560T 配置。</p>
+  <p class="a3Fine">以上三档用于对照公开配置，未找到华为将它们列为全部 910C 芯片料号的清单。不同产品的核数、主频与互联配置需查设备信息。单颗总峰值不能直接用作单 Die 的矩阵乘峰值。</p>
+ </div>
+ <div class="a3Panel"><h3>整机规格与精度</h3>
 <div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
 <thead><tr><th>华为产品与资料</th><th class="num">物理 NPU</th><th class="num">整机 FP16 峰值</th><th class="num">折合每颗 FP16</th><th class="num">整机 INT8</th></tr></thead>
 <tbody>
-<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">Atlas 900 A3</a> 高配</td><td class="num">384</td><td class="num">307.2 PFLOPS</td><td class="num">800 TFLOPS</td><td class="num">未列</td></tr>
-<tr><td>Atlas 900 A3 另一配置</td><td class="num">384</td><td class="num">288.7 PFLOPS</td><td class="num">约 752 TFLOPS</td><td class="num">未列</td></tr>
-<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">Atlas 800T A3</a> 训练机型</td><td class="num">8</td><td class="num">6.0 PFLOPS</td><td class="num">约 750 TFLOPS</td><td class="num">12.0 POPS</td></tr>
-<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num">8</td><td class="num">4.48 PFLOPS</td><td class="num">560 TFLOPS</td><td class="num">8.96 POPS</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">Atlas 900 A3</a> 高配</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">307.2 PFLOPS</td><td class="num" data-label="折合每颗 FP16">800 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td>Atlas 900 A3 另一配置</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">288.7 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 752 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">Atlas 800T A3</a> 训练机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">6.0 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 750 TFLOPS</td><td class="num" data-label="整机 INT8">12.0 POPS</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">4.48 PFLOPS</td><td class="num" data-label="折合每颗 FP16">560 TFLOPS</td><td class="num" data-label="整机 INT8">8.96 POPS</td></tr>
 </tbody></table></div>
-<p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页标为“昇腾 910”，这里作为 A3 整机配置对照。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
+<p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页将芯片标为“昇腾 910”。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
 </div>
-<details class="notes"><summary>Cube 与 Vector 分项估算</summary><p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
+<details class="a3Note"><summary>Cube 与 Vector 分项估算</summary><p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
 <p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p></details>
-<details class="notes"><summary>其他实测平台的核数与精度</summary><div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与总览中的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div></details>
+<details class="a3Note"><summary>其他实测平台的核数与精度</summary><div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与 CloudMatrix384 的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div></details>
+</section>
+<section class="view a3View" id="fabric">
+ <div class="a3Heading"><h2>卡间通信</h2><span>CloudMatrix384 · 链路与点对点实测</span><a href="#collectives">集合通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>通信路径</h3><span>端点为逻辑 Device，编号仅作示例</span></div>
+  <div class="a3Modes a3Controls" role="group" aria-label="通信范围">
+<button type="button" data-route="0" aria-pressed="false">同卡跨 Die</button>
+<button type="button" data-route="1" aria-pressed="true">同机跨卡</button>
+<button type="button" data-route="2" aria-pressed="false">同超节点跨机</button>
+<button type="button" data-route="3" aria-pressed="false">跨超节点</button>
+  </div>
+  <div class="endpoints"><div><b>发起端</b><label>超节点<select aria-label="发起端超节点" data-end="0-0" data-n="2"></select></label><label>节点<select aria-label="发起端节点" data-end="0-1" data-n="48"></select></label><label>卡<select aria-label="发起端卡" data-end="0-2" data-n="8"></select></label><label>Die<select aria-label="发起端Die" data-end="0-3" data-n="2"></select></label></div><div><b>对端</b><label>超节点<select aria-label="对端超节点" data-end="1-0" data-n="2"></select></label><label>节点<select aria-label="对端节点" data-end="1-1" data-n="48"></select></label><label>卡<select aria-label="对端卡" data-end="1-2" data-n="8"></select></label><label>Die<select aria-label="对端Die" data-end="1-3" data-n="2"></select></label></div></div>
+  <div class="wireBoard" aria-live="polite"><div id="wirePath"></div><p id="wireText">同一计算节点的不同物理卡经过一级交换。</p></div>
+  <div class="a3PanelHead transferHeading"><h3>链路与实测</h3><div class="a3Modes a3Controls" role="group" aria-label="选择点对点操作"><button type="button" data-operation="read" aria-pressed="true">读对端</button>
+<button type="button" data-operation="write" aria-pressed="false">写对端</button></div></div>
+  <div id="linkFacts" class="a3Kpis" aria-live="polite"></div>
+  <p class="a3Fine">按单个裸片、单向统计。带宽实测与 512 B 访问时延来自论文表 1 的不同测试。通信范围相同也可能因协议、消息大小与并发度而变化。没有可比结果的路径保留空缺。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>灵衢交换结构</h3>
+  <div class="switchChain"><div><b>8 × 910C</b>每颗单向 392 GB/s</div><i>→</i><div><b>7 颗一级交换芯片</b>每颗上行 448 GB/s</div><i>→</i><div><b>7 个二级子平面</b>每平面 16 颗交换芯片</div></div>
+  <p>每台节点的 7 颗一级交换芯片分别连接一个二级子平面，每颗一级芯片用 16 条上行链路接入对应子平面。单节点 NPU 侧单向合计 8 × 392 = 3,136 GB/s，与 7 × 448 GB/s 上行相等。每颗 NPU 另有独立 400 Gb/s RDMA 接口。</p>
+  <p class="a3Fine">本图采用论文中的满配超节点。华为 MindCluster 组网文档用 HCCS-L1、HCCS-L2 描述模组间与节点间互联。L1、L2 在本页指交换层级。逻辑超节点划分或典型组网可能改走 RoCE，请按部署拓扑核对。</p>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html" target="_blank" rel="noopener">MindCluster 组网</a><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">点对点实测表 1</a><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">封装与链路图 3</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">计算节点图 4</a><a href="https://arxiv.org/pdf/2506.12708v2#page=13" target="_blank" rel="noopener">二级网络图 5</a></div>
+</section>
+<section class="view a3View" id="collectives">
+ <div class="a3Heading"><h2>集合通信</h2><span>HCCL · 四个 rank 的输入输出示意</span><a href="#fabric">卡间通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3Modes a3Controls" role="group" aria-label="选择集合通信原语"><button type="button" data-prim="AllReduce" aria-pressed="true">AllReduce</button>
+<button type="button" data-prim="AllGather" aria-pressed="false">AllGather</button>
+<button type="button" data-prim="ReduceScatter" aria-pressed="false">ReduceScatter</button>
+<button type="button" data-prim="AlltoAll" aria-pressed="false">AlltoAll</button></div>
+  <div class="a3PanelHead collectiveTitle"><h3 id="opName">AllReduce · 求和并同步</h3><span>选择输出块，追踪它依赖的输入</span></div>
+  <div id="collectiveGrid"></div>
+  <div id="opTrace" aria-live="polite"></div>
+  <p id="opNote"></p>
+  <p class="a3Fine">示例使用四个 rank 和等长分块，归约运算为求和。高亮表示数据依赖，实际分轮、路由及并发度由 HCCL 算法与拓扑决定。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>并行场景</h3>
+  <dl class="workloads"><div><dt>数据并行 DP</dt><dd>多副本同步梯度时可使用 AllReduce。按优化器状态分片时可用 ReduceScatter 分发归约结果。</dd></div><div><dt>张量并行 TP</dt><dd>根据切分方向，用 AllGather 拼接不同 rank 上的激活，或用 AllReduce 合并各自的部分和。</dd></div><div><dt>专家并行 EP</dt><dd>将 token 发往目标专家，结果再返回原 rank。均匀交换可用 AlltoAll，数量不等时可用 AlltoAllV。</dd></div></dl>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000007.html" target="_blank" rel="noopener">华为集合通信原语</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/developmentguide/hccl/hcclug/hcclug_000001.html" target="_blank" rel="noopener">HCCL 算法与链路</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 rank table</a></div>
 </section>
 <section class="view" id="model">
  <div class="titleRow"><div class="title"><h2>性能估算</h2><span class="contextName">FP16 线性层 · K = N = 8,192</span></div><a href="#inference" class="related">推理实测 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
@@ -1185,7 +1552,7 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
 </div>
 </section>
 <section class="view" id="refs">
- <div class="titleRow"><div class="title"><h2>参考资料</h2><span class="contextName">来源索引与适用范围</span></div><a href="#params" class="related">参数查询 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="titleRow"><div class="title"><h2>参考资料</h2><span class="contextName">来源索引与适用范围</span></div><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/" class="related">Atlas A3 独立页 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="sheet references">
 <ul>
 <li><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">华为 Atlas 900 A3 SuperPoD</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">800T A3</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">800I A3</a>，用于查整机峰值、互联及内存。</li>
@@ -1219,6 +1586,233 @@ html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
  </dl><p hidden id="noTerm">没有匹配的术语，请更换关键词。</p>
 </dialog>
 <script>
+// Shared by the Atlas A3 reference and the Ascend 910C explorer.
+(()=>{
+'use strict';
+function routeOf(from,to){
+  if(from[0]!==to[0])return 3;
+  if(from[1]!==to[1])return 2;
+  if(from[2]!==to[2])return 1;
+  return from[3]===to[3]?-1:0;
+}
+const presets=[[[0,0,0,0],[0,0,0,1]],[[0,0,0,0],[0,0,3,0]],[[0,0,0,0],[0,7,1,1]],[[0,0,0,0],[1,0,0,0]]];
+// Table 1 of CloudMatrix384 v2. A dash in the interface means the paper did not measure that route.
+const p2p={1:{read:[167,1.2],write:[137,1.3]},2:{read:[164,1.9],write:[135,2.1]}};
+const productRoot='https://e.huawei.com/cn/products/computing/ascend/atlas-';
+const profiles={
+  '900':{name:'Atlas 900 A3 SuperPoD',path:'900-a3-superpod',count:384,cpu:192,fp:'307.2 / 288.7',form:'16 柜 · 47U'},
+  '800t':{name:'Atlas 800T A3',path:'800t-a3',count:8,cpu:4,fp:'6.0',int:'12.0',form:'10U · 风冷训练'},
+  '800i':{name:'Atlas 800I A3',path:'800i-a3',count:8,cpu:4,fp:'4.48',int:'8.96',form:'10U · 风冷推理'}
+};
+const grades={
+  '800':['900','按满配折算','307.2 × 1,000 ÷ 384 = 800 TFLOPS','Atlas 900 A3 的较高峰值配置。800T 表示单颗 FP16 折算值，与训练服务器名称 800T A3 分开检索。'],
+  '752':['900','整机折算 · 公开机型标注','288.7 × 1,000 ÷ 384 ≈ 751.82 TFLOPS','四舍五入约为 752T。运行环境清单也标注了 800T A3 的 752T 配置。8 × 752 TFLOPS 为 6.016 PFLOPS，与产品页显示到一位小数的 6.0 PFLOPS 相容。'],
+  '560':['800i','按推理服务器折算','4.48 × 1,000 ÷ 8 = 560 TFLOPS','Atlas 800I A3 的 8 卡配置。8.96 POPS 的 INT8 整机峰值折合每颗 1,120 TOPS。实际组网能力需单独核对。']
+};
+const range=n=>Array.from({length:n},(_,i)=>i);
+const ranks=range(4);
+function inputBlock(op,rank,block){
+  return op==='AllGather'?rank+1:rank*10+block+1;
+}
+function outputBlock(op,rank,block){
+  const column=op==='ReduceScatter'?rank:block;
+  const inputs=op==='AlltoAll'?[[block,rank]]:op==='AllGather'?[[block,0]]:ranks.map(r=>[r,column]);
+  const value=inputs.reduce((sum,[r,c])=>sum+inputBlock(op,r,c),0);
+  return {inputs,value};
+}
+if(typeof document==='undefined'&&typeof module!=='undefined'){
+  module.exports={routeOf,presets,p2p,profiles,grades,outputBlock};
+  return;
+}
+const $=id=>document.getElementById(id);
+const all=selector=>[...document.querySelectorAll(selector)];
+const text=(id,value)=>$(id).textContent=value;
+const mark=(type,id)=>all('[data-'+type+']').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[type]===String(id))));
+function selected(type,fn){
+  all('[data-'+type+']').forEach(el=>el.onclick=()=>fn(el.dataset[type]));
+}
+function updateHash(page,params){
+  if(location.hash.split('?')[0]!=='#'+page && !(page==='atlas'&&!location.hash&&$('machineTabs')))return;
+  try{history.replaceState(null,'','#'+page+'?'+new URLSearchParams(params))}catch{/* Local readers can disable history writes. */}
+}
+const diagram=$('hardwarePicture').innerHTML;
+const parts={
+  cabinets:['计算柜','12 个计算柜共 48 个计算节点。每节点有 8 颗 910C、4 颗鲲鹏 CPU，机柜排列仅作数量示意。'],
+  buses:['总线设备柜','4 个总线设备柜承担二级交换。7 个二级子平面分别连接节点内对应的一级交换芯片。'],
+  tray:['单个节点','8 颗 910C 对应 16 个 Device，节点内有 7 颗一级交换芯片。此处按 CloudMatrix384 参考实现展示。'],
+  npu:['NPU','8 颗物理 NPU，共 16 个逻辑设备。分组图仅表示数量与功能，不代表物理插槽位置。'],
+  cpu:['CPU 与内存','4 颗鲲鹏 920，32 个 DDR5 插槽，单条最高 64 GB。主机内存与 NPU 片上内存各自统计。'],
+  ports:['网络端口','图中每组 8 个 400GE 端口。橙色 7 组共 56 个总线端口，绿色 1 组为 8 个 RoCE 端口。']
+};
+function nodeDrawing(){
+  const cells=(n,label,cls)=>range(n).map(i=>`<span class="${cls}">${label} ${i}</span>`).join('');
+  return `<div class="serverDrawing">
+    <div class="serverStrip"><b>NPU</b><div>${cells(8,'N','ncell')}</div></div>
+    <div class="serverStrip"><b>CPU</b><div>${cells(4,'鲲鹏','ccell')}</div></div>
+    <div class="serverStrip"><b>I/O</b><div>${range(8).map(i=>'<span class="jacks'+(i===7?' roce':'')+'">'+range(8).map(()=>'<i></i>').join('')+'</span>').join('')}</div></div>
+    <small>功能分组示意 · 不表示实际布线</small>
+   </div>`;
+}
+function devicePanel(key){
+  const rack=['cabinets','buses'].includes(key);
+  $('hardwarePicture').innerHTML=rack?diagram:nodeDrawing();
+  $('hardwarePicture').dataset.pieceFocus=key;
+  if(key==='tray'){
+    const strip=$('hardwarePicture').querySelector('.serverStrip:nth-child(3)');
+    strip.querySelector('b').textContent='UB';
+    strip.querySelector('div').innerHTML=range(7).map(i=>'<span class="ubcell">L1</span>').join('');
+  }
+  mark('piece',key);
+  text('chassisText',parts[key][1]);
+}
+function machine(key,save=true){
+  const m=profiles[key];
+  if(!Object.hasOwn(profiles,key))return;
+  mark('machine',key);
+  const rack=key==='900';
+  const facts=rack?[
+    ['形态','12 计算柜 + 4 总线设备柜'],['主机内存','最高 1,536 条 DDR5 · 64/96 GB'],['本地存储','最多 480 块 2.5 英寸盘'],['供电','双路三相 380 V AC'],['散热','计算柜液冷 · 总线设备柜风冷'],['单柜高×宽×深','2,250 × 600 × 1,150 mm¹']
+  ]:[
+    ['形态','10U 机架式 · 风冷'],['主机内存','32 个 DDR5 插槽 · 最高 64 GB/条'],['网络','8 × 400GE RoCE + 56 × 400GE 总线'],['本地存储','最多 2 × SATA + 8 × NVMe'],['扩展','最多 5 个 PCIe 5.0 槽'],['供电','220 V AC 或 336/240 V DC'],['高×宽×深','442 × 447 × 920 mm']
+  ];
+  facts.splice(1,0,['片上内存',m.count+' × 128 GB · 每颗 3.2 TB/s'],['灵衢互联','每颗双向 784 GB/s']);
+  if(!rack)facts.splice(1,0,['INT8 整机峰值',m.int+' POPS']);
+  const kpis=[m.count+' 颗',2*m.count+' 个',m.cpu+' 颗',m.fp+' PFLOPS'];
+  all('#atlas .a3Kpis strong').forEach((node,i)=>node.textContent=kpis[i]);
+  text('systemName',m.name);text('systemScale',m.form);
+  $('specLink').href=productRoot+m.path;
+  $('machineGrade').href='#spec?grade='+({'900':'800','800t':'752','800i':'560'})[key];
+  $('systemList').innerHTML=facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+
+    `<div><dt>DDR5 速率</dt><dd>最高 5,200 MT/s</dd></div>`;
+  const choices=rack?['cabinets','buses','tray']:['npu','cpu','ports'];
+  $('partPicker').innerHTML=choices.map(k=>`<button type="button" data-piece="${k}">${parts[k][0]}</button>`).join('');
+  selected('piece',devicePanel);
+  devicePanel(choices[0]);
+  const scale=rack?['48 个节点','384 颗 NPU','768 个 Device','768 个 rank']:['1 台服务器','8 颗 NPU','16 个 Device','16 个 rank'];
+  $('deviceScale').innerHTML=scale.map((v,i)=>`<b>${v}</b>`).join('<i>→</i>');
+  text('systemCaption',(rack?'¹ 机柜尺寸不含前后门。节点划分按 CloudMatrix384 论文。':'以上为单机满配，产品页标明同型号多机最多可组成 384 卡超节点。')+'这里按所有 Device 各参与一个 rank 计算，实际作业以 rank table 与可见设备为准。');
+  if(save)updateHash('atlas',{machine:key});
+}
+function grade(value,save=true){
+  if(!Object.hasOwn(grades,value))return;
+  const [id,label,math,note]=grades[value];
+  mark('grade',value);
+  text('gradeBasis',label);text('gradeMath',math);text('gradeText',note);
+  $('gradeSource').href=productRoot+profiles[id].path;
+  text('seeMachine','查看 '+profiles[id].name+' →');
+  $('seeMachine').onclick=()=>location.hash='atlas?machine='+id;
+  if(save)updateHash('spec',{grade:value});
+}
+
+const routes=[
+  ['SIO',270,['SIO'],'封装内两颗裸片直连。270 GB/s 是这条链路的单向带宽。'],
+  ['灵衢 · L1',196,['L1'],'同节点跨卡经一级交换。每个裸片的 7 条 224 Gb/s 链路合计 196 GB/s。'],
+  ['灵衢 · L2',196,['L1','L2','L1'],'同超节点跨机先经过本机一级交换，再经二级子平面抵达目标节点的一级交换。'],
+  ['RoCE',25,['RDMA','RoCE','RDMA'],'跨超节点按每个裸片 200 Gb/s 的 RDMA 接口估算。25 GB/s 为单向线速，未扣协议开销。']
+];
+const endpoints=all('[data-end]');
+let operation='read';
+function showRoute(save=true){
+  const values=endpoints.map(el=>Number(el.value));
+  const from=values.slice(0,4), to=values.slice(4);
+  const id=routeOf(from,to);
+  const [name,rate,hops,detail]=routes[id]||['本地',0,[],'两个端点指向同一逻辑设备。更改任意一项可查看跨设备路径。'];
+  mark('route',id);mark('operation',operation);
+  const read=operation==='read';
+  function device([pod,node,card,die],label){
+    return `<span><b>${label} · D${die}</b><small>${pod?'B':'A'} / 节点 ${node} / 卡 ${card}</small></span>`;
+  }
+  const a=device(from,'发起端'),b=device(to,'对端');
+  const path=[a,...hops.map(h=>'<strong>'+h+'</strong>'),b];
+  if(read)path.reverse();
+  $('wirePath').innerHTML=id<0?a:path.join('<i aria-hidden="true">→</i>');
+  text('wireText',(id<0?'':read?'读取数据由对端返回发起端。':'写入数据由发起端传向对端。')+detail);
+  const data=p2p[id]?.[operation],verb=read?'读':'写';
+  const facts=[['通信方式',name],['单向理论值',rate?rate+' GB/s':'不适用'],['实测'+verb+'带宽',data?data[0]+' GB/s':'—'],['512 B '+verb+'时延',data?data[1]+' μs':'—']];
+  $('linkFacts').innerHTML=facts.map(([label,val])=>`<div><span>${label}</span><strong>${val}</strong></div>`).join('');
+  if(save)updateHash('fabric',{ends:values.join('-'),op:operation});
+}
+function setRoute(values,save=true){
+  if(values.length!==8||values.some((v,i)=>!Number.isInteger(v)||v<0||v>=Number(endpoints[i].dataset.n)))return;
+  endpoints.forEach((el,i)=>el.value=String(values[i]));
+  showRoute(save);
+}
+endpoints.forEach((el,i)=>{
+  el.innerHTML=range(+el.dataset.n).map(n=>`<option value="${n}">${i%4===0?'AB'[n]:n}</option>`).join('');
+  el.onchange=()=>showRoute();
+});
+const ops={
+  AllReduce:['求和并同步','每个 rank 都收到完整的逐列求和结果。'],
+  AllGather:['收集并拼接','每个 rank 贡献一块，按 rank 顺序拼接。所有 rank 均得到完整结果。'],
+  ReduceScatter:['求和后分片','各列求和后，第 r 列的结果只发给 rank r。'],
+  AlltoAll:['按目标交换','每个 rank 将自己的第 r 块交给 rank r。接收端按发送方顺序排列。']
+};
+function collective(op,save=true){
+  if(!Object.hasOwn(ops,op))return;
+  mark('prim',op);
+  text('opName',op+' · '+ops[op][0]);text('opNote',ops[op][1]);
+  const input=op==='AllGather'?[0]:ranks, output=op==='ReduceScatter'?[0]:ranks;
+  const grid=$('collectiveGrid');
+  grid.innerHTML='<div class="opHead"><span>Rank</span><span>输入</span><i></i><span>输出</span></div>'+ranks.map(r=>{
+    const ins=input.map(c=>`<span data-cell="${r}-${c}">${inputBlock(op,r,c)}</span>`);
+    const outs=output.map(c=>{
+      const {value}=outputBlock(op,r,c);
+      return `<button type="button" data-result="${r}-${c}" aria-label="Rank ${r} 输出块 ${c}，值 ${value}">${value}</button>`;
+    });
+    return `<div class="opRow"><b>R${r}</b><div>${ins.join('')}</div><i>→</i><div>${outs.join('')}</div></div>`;
+  }).join('');
+  function trace(id){
+    const [r,c]=id.split('-').map(Number);
+    const {value,inputs}=outputBlock(op,r,c);
+    mark('result',id);
+    all('[data-cell]').forEach(el=>el.classList.toggle('isUsed',inputs.some(pair=>pair.join('-')===el.dataset.cell)));
+    const expr=inputs.map(([row,col])=>'R'+row+'['+col+'] ('+inputBlock(op,row,col)+')').join(' + ');
+    text('opTrace',`R${r} 的输出块 ${c}　←　${expr} = ${value}`);
+  }
+  selected('result',trace);
+  trace('1-'+(output.length===1?0:2));
+  if(save)updateHash('collectives',{op});
+}
+selected('machine',machine);
+selected('grade',grade);
+selected('route',id=>setRoute(presets[id].flat()));
+selected('operation',mode=>{operation=mode;showRoute()});
+selected('prim',collective);
+machine('900',false);
+grade('800',false);
+setRoute(presets[1].flat(),false);
+collective('AllReduce',false);
+function openPage(){
+  const [id,query]=location.hash.slice(1).split('?');
+  const args=new URLSearchParams(query);
+  const tabs=$('machineTabs');
+  const page=tabs&&!$(id)?.matches('.a3View')?'atlas':id;
+  if(tabs){
+    all('.a3View').forEach(view=>view.hidden=view.id!==page);
+    all('#machineTabs a').forEach(a=>{
+      if(a.hash==='#'+page){
+        a.setAttribute('aria-current','page');
+        document.title='Atlas A3 · '+a.textContent.trim()+' · HardwareHub';
+      }else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+  }
+  if(page==='atlas'&&args.has('machine'))machine(args.get('machine'),false);
+  if(page==='spec'&&args.has('grade'))grade(args.get('grade'),false);
+  if(page==='fabric'&&args.has('scope')&&/^[0-3]$/.test(args.get('scope'))){
+    operation=args.get('op')==='write'?'write':'read';
+    setRoute(presets[args.get('scope')].flat(),false);
+  }
+  if(page==='fabric'&&args.has('ends')){
+    operation=args.get('op')==='write'?'write':'read';
+    setRoute(args.get('ends').split('-').map(Number),false);
+  }
+  if(page==='collectives'&&args.has('op'))collective(args.get('op'),false);
+}
+window.addEventListener('hashchange',openPage);
+openPage();
+})();
+</script><script>
 // Ascend 910C. All distances are logical diagram coordinates, not a die floorplan.
 (() => {
 'use strict';
@@ -1731,7 +2325,7 @@ function searchBox(records,navigate){
       if(direct.length===1&&!views.some(v=>normalize(v.label)===normalize(q)))items.push(...direct,...views);
       else items.push(...views,...direct);
       items.push(...find(dictionary).slice(0,2));
-    }else items=[readouts[2],readouts[5],sheets[3],sheets[7]];
+    }else items=[readouts[2],readouts[5],sheets.find(s=>s.dest==='flow'),sheets.find(s=>s.dest==='model')];
     list.replaceChildren();
     selected=-1;
     field.removeAttribute('aria-activedescendant');
@@ -1823,6 +2417,7 @@ function explorer(){
     e.preventDefault();
     if(a.dataset.openGroup)navigate('params?group='+encodeURIComponent(a.dataset.openGroup));
     else if(a.dataset.openQuery)navigate('params?q='+encodeURIComponent(a.dataset.openQuery));
+    else if(a.dataset.detail)navigate(dest+'?'+a.dataset.detail);
     else navigate(dest);
   });
   window.addEventListener('hashchange',()=>render());

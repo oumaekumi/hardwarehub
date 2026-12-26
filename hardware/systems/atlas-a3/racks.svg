@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="rack-title">
+ <title id="rack-title">Atlas 900 A3，12 个计算柜与 4 个总线设备柜分组示意</title>
+ <defs>
+  <radialGradient id="field"><stop stop-color="#174654"/><stop offset="1" stop-color="#0d2937"/></radialGradient>
+  <linearGradient id="edge"><stop stop-color="#315162"/><stop offset=".5" stop-color="#193747"/><stop offset="1" stop-color="#0b1e2b"/></linearGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#acd7df" opacity=".085" fill="none"/></pattern>
+  <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#729aa7" opacity=".45"/></pattern>
+  <g id="bay"><rect x="4" width="30" height="36" rx="1" fill="#061d2b" stroke="#47616d"/>
+   <rect x="6" y="3" width="26" height="23" fill="url(#mesh)"/>
+   <path d="M7 29h18m-18 3h18M7 2h21" stroke="#628492" stroke-width="1"/>
+   <path d="M7 6h4m1 0h5m2 0h4m5 26v-4" stroke="currentColor" stroke-width="1.9"/>
+  </g>
+  <g id="switch"><rect x="4" width="30" height="17" rx="1.5" fill="#0a1f29" stroke="#627683"/>
+   <path d="M6 5h26M6 9h26" stroke="currentColor" stroke-dasharray="2.3 1.6" stroke-width="2.2" opacity=".85"/>
+   <path d="M6 13h20" stroke="#687a7a"/><circle cx="31" cy="13" r="1" fill="currentColor"/>
+  </g>
+  <g id="shell">
+   <path d="M0 0 10-9H48L38 0Z" fill="#476572" stroke="#73909c"/>
+   <path d="M38 0 48-9V179L38 189Z" fill="#0b1f2b" stroke="#3a5d6e"/>
+   <rect width="38" height="189" fill="url(#edge)" stroke="#6c93a2"/>
+   <path d="M3 5h32" stroke="currentColor" stroke-width="3"/>
+   <path d="M4 10h30m-30 3h21M4 173h30m-30 3h30M4 181h30" stroke="#688a98" stroke-width="2"/>
+   <path d="M4 192h5m20 0h5" stroke="#06141f" stroke-width="6"/>
+   <circle cx="32" cy="13" r="1.4" fill="currentColor"/>
+  </g>
+  <g id="compute" color="#5debce"><use href="#shell"/><use href="#bay" y="18"/><use href="#bay" y="56"/><use href="#bay" y="94"/><use href="#bay" y="132"/></g>
+  <g id="bus" color="#fabb69"><use href="#shell"/><use href="#switch" y="18"/><use href="#switch" y="37"/><use href="#switch" y="56"/><use href="#switch" y="75"/><use href="#switch" y="94"/><use href="#switch" y="113"/><use href="#switch" y="132"/><use href="#switch" y="151"/></g>
+ </defs>
+ <rect width="760" height="340" fill="url(#field)"/><rect width="760" height="340" fill="url(#grid)"/>
+ <path d="M34 250h692l14-14H48z" fill="#031521" opacity=".8"/>
+ <g transform="translate(34,53)">
+  <use href="#compute" x="0"/>
+  <use href="#compute" x="42"/>
+  <use href="#compute" x="84"/>
+  <use href="#compute" x="126"/>
+  <use href="#compute" x="168"/>
+  <use href="#compute" x="210"/>
+  <use href="#compute" x="252"/>
+  <use href="#compute" x="294"/>
+  <use href="#compute" x="336"/>
+  <use href="#compute" x="378"/>
+  <use href="#compute" x="420"/>
+  <use href="#compute" x="462"/>
+  <use href="#bus" x="521"/>
+  <use href="#bus" x="563"/>
+  <use href="#bus" x="605"/>
+  <use href="#bus" x="647"/>
+ </g>
+ <g stroke-width="2" fill="none">
+  <path d="M34 264v9h500v-9M284 273v7" stroke="#57d3ba"/><path d="M555 264v9h164v-9M637 273v7" stroke="#edbb72"/>
+ </g>
+ <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="21" font-weight="600" text-anchor="middle">
+  <text x="284" y="308" fill="#89f7dc">12 × 计算柜</text><text x="637" y="308" fill="#fed295">4 × 总线设备柜</text>
+ </g>
+</svg>

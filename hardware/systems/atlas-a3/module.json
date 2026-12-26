@@ -1,0 +1,56 @@
+{
+  "title": "Atlas A3",
+  "subtitle": "整机配置与卡间通信",
+  "summary": "对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。",
+  "vendor": "华为",
+  "date": "2026-12-26",
+  "published": true,
+  "cover": "hardware/systems/atlas-a3/racks.svg",
+  "tags": [
+    "Atlas A3",
+    "Atlas 900 A3",
+    "Atlas 800T A3",
+    "Atlas 800I A3",
+    "800T",
+    "752T",
+    "560T",
+    "910C",
+    "CloudMatrix384",
+    "SuperPoD",
+    "卡间通信",
+    "互联",
+    "HCCS",
+    "SIO",
+    "UB",
+    "RoCE",
+    "HCCL",
+    "AllReduce",
+    "AlltoAll",
+    "灵衢",
+    "算力",
+    "超节点",
+    "整机",
+    "卡间带宽",
+    "FP16",
+    "RDMA",
+    "训练",
+    "推理"
+  ],
+  "shortcuts": [
+    [
+      "算力档位",
+      "spec"
+    ],
+    [
+      "卡间通信",
+      "fabric"
+    ],
+    [
+      "集合通信",
+      "collectives"
+    ]
+  ],
+  "offline": "Atlas-A3.html",
+  "layout": "explorer",
+  "viewSource": "hardware/systems/atlas-a3"
+}

@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas A3 · 整机配置与卡间通信 · HardwareHub</title>
+<meta name="description" content="对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/">
+<style>
+/* HardwareHub · hardware field guides */
+:root{--ink:#102e39;--mut:#536a75;--line:#dce6e8;--teal:#006e65;--mint:#e1f5ed;--orange:#ab4816;--paper:#fff;--mono:Consolas,monospace;--top:68px;scroll-padding-top:calc(var(--top) + 22px)}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:16px/1.88 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol,dl,dt,dd,figure{margin:0}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-color:#83b9b5}
+a:hover{color:#00453d;text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:is(button,a,summary):focus-visible{outline:3px solid #df822f;outline-offset:4px}
+a,button{touch-action:manipulation}
+svg{flex:none;vertical-align:middle}
+.skip{position:fixed;top:-100px;left:15px;z-index:30;background:white;padding:10px}
+.skip:focus{top:8px}
+.frame{margin:auto;width:min(1180px,90%)}
+.mast{position:sticky;top:0;z-index:10;background:#fffffff5;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.mastin,.links,.shortcuts,.heroactions,.logo,.endbar .frame,.endbar a,.links a,.heroactions a,.navtitle{display:flex;align-items:center}
+.mastin{height:var(--top);gap:55px}
+.mast a,.endbar a{color:var(--ink);text-decoration:none}
+.logo{font:720 21px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.7px;gap:9px}
+.shortcuts{gap:32px;font-size:15px;font-weight:500}
+.links{margin-left:auto;gap:24px;font:600 15px "Segoe UI",system-ui}
+.links a{gap:5px}
+.links .download{border:1px solid #c4d5d7;border-radius:8px;padding:8px 13px;gap:7px}
+.links .download:hover,.outline:hover{background:#e6f4f1}
+.shortcuts a:hover,.links a:hover,.endbar a:hover{color:var(--teal)}
+.progressline{position:absolute;bottom:-1px;height:2px;transform:scaleX(0);transform-origin:left;width:100%;background:#009880}
+.opening{position:relative;background:linear-gradient(110deg,#f5f9f9 15%,#eef7f6 64%,#e7f5f1);overflow:hidden}
+.opening:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#0b766709 1px,transparent 1px),linear-gradient(90deg,#0b766709 1px,transparent 1px);background-size:31px 31px;mask-image:linear-gradient(110deg,transparent 25%,black 85%);pointer-events:none}
+.cover{position:relative;display:grid;grid-template-columns:46% 54%;align-items:center;padding:53px 0 55px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#116f66;line-height:1.4}
+.kicker span{display:block;width:25px;height:3px;background:#108670}
+h1{font-size:clamp(46px,5.2vw,72px);letter-spacing:-.046em;line-height:1.15;margin:16px 0 9px;font-weight:740}
+h1 span{color:#087669;letter-spacing:-.04em}
+.subtitle{font-size:clamp(23px,2.1vw,30px);font-weight:600;line-height:1.42;letter-spacing:-.025em}
+.lede{margin-top:16px;max-width:475px;color:#435d69;font-size:16px;line-height:1.8}
+.heroactions{gap:12px;margin-top:25px;flex-wrap:wrap}
+.heroactions a{border-radius:8px;padding:11px 18px;gap:13px;font-size:15px;line-height:1.55;font-weight:600;text-decoration:none}
+.solid{background:var(--teal);color:white;border:1px solid var(--teal)}
+.solid:hover{background:#00564d;color:white}
+.outline{color:var(--ink);border:1px solid #bdcfd1;background:#ffffffb8}
+dt{font-size:14px;color:var(--mut)}
+dd{font-size:14px;font-weight:550;margin-top:7px;white-space:nowrap}
+dd b{font:650 30px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.035em}
+dd i{font-style:normal;color:#b2c3c8;margin:0 4px}
+.layout{display:grid;grid-template-columns:202px minmax(0,1fr);gap:clamp(36px,5.4vw,78px);padding:44px 0 70px;align-items:start}
+.contents{position:sticky;top:calc(var(--top) + 32px);max-height:calc(100dvh - 112px);overflow:auto}
+.navtitle{font-size:14px;gap:9px;margin:0 0 14px 13px;font-weight:600}
+#toc{display:grid;gap:3px}
+#toc a{display:flex;align-items:center;font-size:15px;color:var(--mut);gap:14px;text-decoration:none;padding:8px 14px;border-radius:7px;line-height:1.7}
+#toc span{font:14px var(--mono);color:#67808c}
+#toc a:hover{background:#f1f6f6}
+#toc a[aria-current]{background:var(--mint);color:var(--teal);font-weight:650}
+#toc a[aria-current] span{color:inherit}
+.notemeta{font-size:12px;color:#536978;margin:22px 10px 0;padding-top:16px;border-top:1px solid var(--line)}
+article{min-width:0;max-width:900px}
+section{padding-bottom:42px;margin-bottom:39px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,2.2vw,31px);letter-spacing:-.03em;line-height:1.38;margin-bottom:15px;text-wrap:balance}
+h2 span{display:block;color:var(--teal);font-size:14px;letter-spacing:.03em;font-weight:650;margin-bottom:10px}
+h3{font-size:20px;line-height:1.55;margin:26px 0 9px}
+p,li{color:#2f4855}
+strong{color:var(--ink);font-weight:650}
+p+p,p+ul,ul+p,ol+p{margin-top:13px}
+ul,ol{padding-left:1.45em}
+li+li{margin-top:10px}
+li::marker{color:var(--teal);font-weight:600}
+figure{margin:22px 0}
+figcaption,.source,.note{font-size:14px;color:var(--mut);line-height:1.78}
+figcaption,.source{margin-top:12px}
+.figid{color:var(--teal);margin-right:10px;font-weight:650}
+.aside{background:#eff8f5;border-left:3px solid #169780;padding:14px 20px;font-size:15px;color:#25464c;margin:20px 0 0;border-radius:0 9px 9px 0}
+.wrap{overflow-x:auto;margin:20px 0 12px;border:1px solid var(--line);border-radius:11px;scrollbar-width:thin}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;text-align:left}
+td,th{padding:12px 14px;vertical-align:top}
+td{border-top:1px solid var(--line);color:#354f5c}
+td:first-child{font-weight:600;color:var(--ink)}
+th{background:#f1f6f7;color:#405763;font-size:14px;font-weight:600}
+tr:hover td{background:#f7fafb}
+.num{text-align:right;white-space:nowrap}
+.wide{min-width:685px}
+.panel{background:#f5f9fa;border-radius:12px;padding:22px;margin:20px 0}
+code{font: .94em/1.6 var(--mono);background:#edf2f4;padding:.12em .28em;border-radius:4px}
+button{border:1px solid #99b9c0;color:var(--ink);background:#fff;font:600 15px/1.7 var(--mono);padding:6px 15px;border-radius:6px;cursor:pointer;min-width:52px}
+button[aria-pressed=true]{background:#075f62;border-color:#075f62;color:white}
+button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
+#refs{font-size:15px}
+#refs p{font-size:14px;color:var(--mut);margin-top:25px}
+.endbar{border-top:1px solid var(--line);padding:25px 0;background:#f7fafa}
+.endbar .frame{justify-content:space-between}
+.endbar a{text-decoration:none;gap:8px;font-size:14px}
+.endbar .logo{font-size:18px}
+
+@media(max-width:1130px){
+ .mastin{gap:35px}.shortcuts{gap:20px}
+ .layout{grid-template-columns:170px minmax(0,1fr);gap:30px}
+ .cover{grid-template-columns:49% 51%}.lede{max-width:420px}dd b{font-size:25px}dd{font-size:13px}
+}
+@media(max-width:1020px){
+ .layout{display:block;padding-top:0}
+ .contents{position:sticky;top:var(--top);z-index:5;background:white;max-height:none;margin:0 0 28px;overflow:visible}
+ .navtitle,.notemeta,.shortcuts{display:none}
+ #toc{display:flex;overflow:auto;border-bottom:1px solid var(--line);padding:8px 0;scrollbar-width:none}
+ #toc a{white-space:nowrap;padding:7px 12px;font-size:14px;gap:8px}
+ #toc span{font-size:13px}
+ :root{scroll-padding-top:calc(var(--top) + 75px)}
+ .lede{font-size:15px}
+ .cover{padding:40px 0}
+}
+@media(max-width:860px){
+ .heroactions a{padding:10px 13px;font-size:14px}
+ .links{gap:16px}
+}
+@media(max-width:720px){
+ :root{--top:58px}
+ .mastin{gap:8px}
+ .cover{display:flex;flex-direction:column;align-items:stretch;padding:30px 0 0}
+ h1{font-size:46px;margin:12px 0 6px}
+ .kicker{font-size:12px}
+ .lede{margin-top:11px;line-height:1.7;max-width:480px}
+ .heroactions{margin-top:17px}
+ .logo{font-size:18px;gap:6px}.logo img{width:29px;height:29px}
+ .links{font-size:14px;gap:12px}.links a{gap:3px}.links .download{padding:7px 9px;font-size:13px}
+ dt{font-size:13px}dd{margin-top:4px;font-size:13px}dd b{font-size:23px}
+ h2{font-size:23px}h3{font-size:18px}section{padding-bottom:32px;margin-bottom:32px}
+ article{font-size:15px}
+ .aside{padding:13px 15px;font-size:14px}
+ figcaption,.note,.source{font-size:13px}
+ th,td{font-size:14px;padding:9px}
+ .wide{min-width:610px}
+ .wrap table:not(.wide){min-width:475px}
+}
+@media(max-width:385px){
+ .links .download span{display:none}
+ .heroactions{gap:8px}.heroactions a{padding:10px 12px;gap:5px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .frame{width:100%}
+ .mast,.skip,.contents,.heroactions,.endbar,button[aria-pressed="false"]{display:none!important}
+ .layout{display:block;padding:15px 0}
+ article{font-size:10pt;line-height:1.6}
+ .cover{display:grid;grid-template-columns:1fr 1fr;padding:15px}
+ h1{font-size:36px}h2{font-size:19pt}h3{font-size:14pt}h2,h3{break-after:avoid}
+ figure,tr,.aside{break-inside:avoid}
+ table,.wrap table:not(.wide){min-width:0}
+ .wrap{overflow:visible}.wrap td,.wrap th{font-size:9pt;padding:6px}
+ a{text-decoration:none}
+}
+.kicker a{color:inherit;text-decoration:none}.kicker a:hover{text-decoration:underline}.kicker i{font-style:normal;color:#779490}
+.plain{max-width:820px;padding:60px 0}.plain h1{font-size:clamp(32px,5vw,52px)}.plain .lede{max-width:none;margin-bottom:34px}
+.plain p,.plain li,.plain h1,.plain h2{overflow-wrap:anywhere}.plain h2{margin-top:34px}.plain img{max-width:100%;height:auto}
+.endbar .return-library{color:var(--teal);font-weight:600}
+@media(max-width:600px){.endbar .logo{display:none}}
+</style>
+<style>
+/* Atlas A3 standalone frame */
+body:has(.systemsBar){background:#f5f8fa;line-height:1.7}
+.systemsFrame{margin:auto;width:min(1190px,94%)}
+.systemsBar{background:white;border-bottom:1px solid var(--line)}
+.systemsBar :is(.systemsFrame,.systemsTools),.systemsTools a,.systemsTitle,.systemsTitle>div,#machineTabs,#machineTabs a{display:flex;align-items:center;gap:12px}
+.systemsBar .systemsFrame{min-height:66px;gap:26px}
+.systemsBar a,#machineTabs a{color:var(--ink);text-decoration:none}
+.systemsTrail,.systemsTools,.systemsTitle span{font-size:14px;color:var(--mut)}
+.systemsTrail i{font-style:normal;color:#8496a0;margin:0 5px}
+.systemsTools{margin-left:auto;font-weight:600}
+.systemsTools a{gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.systemsBar a:hover,#machineTabs a:hover{color:var(--teal)}
+.systemsTitle{justify-content:space-between;margin:27px 0 16px}
+.systemsTitle h1{margin:0;font-size:34px}
+.systemsTitle>div span{background:#dcf3eb;border-radius:6px;color:#00625b;padding:2px 8px;font-size:13px;font-weight:650}
+#machineTabs{gap:24px;border-bottom:1px solid #ccdbde;margin-bottom:22px}
+#machineTabs a{color:#486270;font-size:15px;font-weight:600;gap:7px;border-bottom:3px solid transparent;padding:10px 5px}
+#machineTabs [aria-current]{border-color:var(--teal);color:var(--teal)}
+.a3App{padding-bottom:60px}
+.a3App #work{outline:none}
+/* Shared panels on both reference pages */
+.a3View[hidden]{display:none!important}
+.a3View{margin:0;padding:0;border:0;line-height:1.7;font-size:15px;--gap:16px;--inset:clamp(16px,1.8vw,25px)}
+.a3View :is(h2,h3){margin:0;line-height:1.45;letter-spacing:-.02em}
+.a3View h2{font-size:clamp(23px,2vw,28px)}
+.a3View h3{font-size:18px}
+.a3View p{margin:12px 0 0}
+.a3Heading,.a3PanelHead,.gradeLink,.a3Visual>div:first-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.a3Heading{margin-bottom:16px}
+.a3Heading span,.a3PanelHead>span,.a3Fine,.a3View .source,.a3View .aside{color:var(--mut);font-size:14px}
+.a3Heading a,.a3PanelHead a,.gradeLink a{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;text-decoration:none;margin-left:auto}
+.a3View a:hover{text-decoration:underline}
+.a3PanelHead,.a3Visual>div:first-child{justify-content:space-between}
+.a3View>:is(.a3Panel,.a3System,.a3Sources,.a3Kpis){margin-top:var(--gap)}
+.a3Panel,.a3Kpis,.a3Visual,.a3View .a3Note{background:white;border-radius:14px;border:1px solid var(--line);padding:var(--inset);min-width:0}
+.a3View .a3Note{margin:var(--gap) 0;padding:0 var(--inset)}
+.a3Note summary{cursor:pointer;font-weight:630;padding:13px 0}
+.a3View .a3Note[open]{padding-bottom:18px}
+.a3Note p:first-of-type,.a3Note .aside{margin-top:0}
+.a3Sources{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mut);font-size:14px}
+.a3Sources:before{content:"资料来源";font-weight:600}
+.a3Sources a{text-decoration:none}
+.a3Sources a:after{content:" ↗";font-size:12px}
+.a3View button{font-weight:600;font-family:inherit;font-size:14px;min-width:0;line-height:1.55;border:1px solid #ccdcdf;border-radius:9px;color:#274759;background:white;padding:9px 14px;transition:background-color .15s,border-color .15s}
+.a3View button:hover{border-color:#007869;background:#f2faf8}
+.a3View button[aria-pressed=true]{background:#006c61;border-color:#006c61;color:white}
+.a3Controls{display:flex;flex-wrap:wrap;gap:8px}
+.a3Models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.a3Models button{padding:13px 19px;text-align:left;border-radius:12px;position:relative}
+.a3Models b,.a3Models span{display:block}
+.a3Models b{font-size:18px;letter-spacing:-.02em}
+.a3Models span{font-weight:450;font-size:14px;color:var(--mut)}
+.a3Models button[aria-pressed=true],.gradeList button[aria-pressed=true]{background:#e6f7f2;border-color:#008675;color:#00665d;box-shadow:inset 0 0 0 .5px #008675}
+.a3Models button[aria-pressed=true] span{color:#316b68}
+.a3Models button:after{content:"";position:absolute;right:17px;top:19px;box-sizing:border-box;width:14px;height:14px;border:1px solid #b6c9cd;border-radius:50%}
+.a3Models button[aria-pressed=true]:after{box-shadow:0 0 0 1.5px #007765;background:#007765;border:3px solid #e9faf6}
+.a3Kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.55fr;padding:17px 0}
+.a3Kpis>div{padding:0 var(--inset);border-left:1px solid var(--line)}
+.a3Kpis>div:first-child{border:0}
+.a3Kpis span,.a3Kpis strong{display:block}
+.a3Kpis span{font-size:14px;color:var(--mut)}
+.a3Kpis strong{font-size:clamp(19px,1.6vw,25px);line-height:1.4;letter-spacing:-.025em;margin-top:3px}
+.a3System{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(380px,1fr);gap:var(--gap)}
+.a3Visual{display:flex;flex-direction:column;background:#0d2937;color:white;border-color:transparent;overflow:hidden}
+.a3Visual #systemName{font-size:20px;color:white}
+#systemScale{color:#a0d9d5;font-size:14px}
+#hardwarePicture{position:relative;margin:auto 0;aspect-ratio:760/340}
+#hardwarePicture img{display:block;width:100%;height:auto}
+#hardwarePicture:is([data-piece-focus=buses],[data-piece-focus=cabinets]):after{content:"";position:absolute;top:10%;height:65%;width:69%;left:3%;border-radius:8px;border:1.5px solid #61d1b4;box-shadow:0 0 18px #45efd019}
+#hardwarePicture[data-piece-focus=buses]:after{left:71.7%;width:25%;border-color:#ebb962}
+#partPicker{margin-top:15px}
+#partPicker button{flex:1;background:#143947;border-color:#39606e;color:#bce0e6;padding:7px 3px}
+#partPicker button:is([aria-pressed=true],:hover){background:#a5f2e1;color:#093e42;border-color:#a5f2e1}
+#chassisText{color:#d2e3eb;font-size:14px;min-height:3.4em}
+.serverDrawing{display:grid;align-content:center;position:absolute;inset:0;gap:10px}
+.serverStrip,.serverStrip>div{display:flex;gap:6px;align-items:center;flex:1}
+.serverStrip b{color:#b3d3db;font-size:13px;width:38px}
+.serverStrip span{flex:1;border:1px solid #447283;background:#163a48;color:#b5d3dd;border-radius:5px;padding:10px 0;text-align:center;font-weight:600;font-size:14px}
+.serverStrip .ncell{padding:20px 0}
+.serverDrawing small{text-align:right;color:#9bbac6}
+#hardwarePicture:is([data-piece-focus=npu],[data-piece-focus=tray]) .ncell,#hardwarePicture[data-piece-focus=cpu] .ccell{background:#125253;color:#9affea;border-color:#4ad0b4}
+#hardwarePicture[data-piece-focus=ports] .jacks,.serverStrip .ubcell{border-color:#eca856;color:#ffcf91;background:#584334}
+.serverStrip .jacks{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 5px}
+.jacks i{height:7px;background:#c0dcd5}
+[data-piece-focus=ports] .jacks i{background:#ffc978}
+.a3View dl{margin:12px 0 0}
+.a3View dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #e6edef;font-size:14px}
+.a3View dl>div:last-child{border:0;padding-bottom:0}
+.a3View dt{color:var(--mut);flex:none}
+.a3View dd{white-space:normal;text-align:right;margin:0;font-weight:550}
+.a3Scale,.switchChain{display:flex;gap:12px;align-items:center;margin:16px 0}
+.a3Scale b,.switchChain div{flex:1;padding:14px 8px;background:#f0f6f7;color:#15445a;border-radius:8px;text-align:center}
+.a3Scale b:first-child,.switchChain div:first-child{background:#e3f6f0;color:#006153}
+.a3Scale i,.switchChain i,.opRow i{font:600 20px/1 system-ui;color:#7899a1}
+.switchChain b{display:block;font-size:17px}
+/* Throughput comparison */
+.gradeList{display:grid;gap:9px;margin:17px 0}
+.gradeList button{display:grid;grid-template-columns:74px 1fr 232px;gap:18px;align-items:center;padding:14px 18px;text-align:left}
+.gradeList button>span:last-child{font-weight:500}
+.gradeList strong{font-size:21px;line-height:1.25}
+.gradeTrack{background:#dde9ed;border-radius:4px;overflow:hidden;height:16px}
+.gradeTrack i{display:block;background:#619caa;height:100%;border-radius:4px}
+[aria-pressed=true] .gradeTrack i{background:#038576}
+.gradeFact{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;padding:20px;gap:22px;background:#10303e;color:#fff;border-radius:11px}
+.gradeFact small{display:block;color:#8ce5d1;font-size:14px;margin-bottom:4px}
+.gradeFact strong{color:white;font-size:clamp(17px,1.45vw,21px)}
+.gradeFact p{margin:0;font-size:14px;color:#d7e6ea}
+.gradeLink{margin-top:15px}
+#seeMachine{color:var(--teal)}
+.a3View .wrap{max-width:100%}
+.a3View .wide{min-width:740px}
+/* P2P */
+.a3Modes{margin-top:15px}
+.a3Modes button{flex:1;white-space:nowrap}
+.endpoints{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;gap:12px}
+.endpoints>div{display:grid;align-items:end;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:10px;padding:12px 15px;background:#f3f7f9;border-radius:10px}
+.endpoints b{align-self:center;font-size:14px;margin-right:5px}
+.endpoints label{display:block;min-width:0;color:var(--mut);font-size:13px}
+.endpoints select{display:block;width:100%;padding:5px 4px;margin-top:4px;border:1px solid #b9cdd3;border-radius:6px;font:inherit;font-size:15px;color:var(--ink);background:white;cursor:pointer}
+.wireBoard{background:#0d2b39;color:#e3f5ff;padding:22px;border-radius:12px}
+#wireText{color:#c7e1ea;font-size:14px;text-align:center;margin-top:15px}
+#wirePath{display:flex;justify-content:center;align-items:center;gap:9px;min-height:76px}
+#wirePath span,#wirePath strong{background:#13494f;border:1px solid #418a88;color:#a0f5e1;border-radius:9px;padding:11px 14px;text-align:center}
+#wirePath b,#wirePath small{display:block}
+#wirePath small{font-size:13px;color:#d5f6f2}
+#wirePath strong{background:#254756;border-color:#578399;color:#e0edf5}
+#wirePath i{position:relative;width:8%;max-width:90px;font:0/0 sans-serif;height:2px;background:#447880}
+#wirePath i:before{content:"";position:absolute;height:6px;width:6px;right:0;top:-3px;border:solid #62e4c8;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#wirePath i:after{content:"";position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:#91f7dd;box-shadow:0 0 9px #67f6d9;animation:a3Flow 2s infinite linear}
+@keyframes a3Flow{from{left:0;opacity:0}25%,80%{opacity:1}to{left:95%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#wirePath i:after{animation:none}}
+.transferHeading{margin-top:22px}
+.transferHeading .a3Modes,#collectives .a3Modes{margin-top:0}
+.transferHeading button{padding:6px 15px}
+#linkFacts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:13px}
+#linkFacts strong{font-size:clamp(17px,1.5vw,23px)}
+/* HCCL block inspector */
+.collectiveTitle{margin:25px 0 15px}
+#collectiveGrid{display:grid;gap:8px}
+#collectiveGrid>div{display:grid;grid-template-columns:48px 1fr 38px 1fr;gap:9px;align-items:center;text-align:center}
+.opRow>div{display:flex;gap:6px;min-width:0}
+.opRow span,.opRow button{display:block;flex:1;min-width:0;padding:11px 0;border-radius:7px;font:600 17px/1.5 var(--mono)}
+.opRow span{background:#eef3f6;border:1px solid transparent;color:#627882}
+.opRow span.isUsed{background:#ffeac9;border-color:#eab672;color:#874312}
+.opRow button{color:#08695e;border-color:#a4cfc5;background:#f2fcf9}
+.opHead,.opRow b{color:var(--mut);font-size:14px}
+#opTrace{margin-top:19px;padding:15px 18px;background:#10303e;color:#acfae7;border-radius:8px;font:600 15px/1.75 var(--mono)}
+.a3View .workloads>div{justify-content:flex-start;gap:25px;padding:12px 0}
+.a3View .workloads dt{color:var(--teal);font-weight:650;width:105px}
+.a3View .workloads dd{font-weight:450;text-align:left}
+@media(max-width:1120px){
+ .a3System{grid-template-columns:1.1fr 1fr}
+ .a3View{--inset:16px}
+ .a3Kpis strong{font-size:19px}
+ .serverStrip .ncell{padding:10px 0}
+ .serverStrip span{padding:6px 0;font-size:13px}
+ .serverDrawing{gap:7px}
+ .endpoints>div{gap:5px;padding:10px 8px}
+ #wirePath i{width:5%}
+}
+@media(max-width:800px),(min-width:901px) and (max-width:1010px){
+ .a3System,.gradeFact,.endpoints{grid-template-columns:minmax(0,1fr)}
+ .gradeFact{gap:10px}
+ .a3Kpis,#linkFacts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px}
+ .a3Kpis>div:nth-child(3){border:0}
+ .a3Models button{padding:12px}
+ .a3Models button:after,.systemsTrail{display:none}
+ .a3Models b{font-size:16px}
+ .a3Models span{font-size:13px}
+ .a3Visual{gap:10px}
+ #hardwarePicture{margin:auto;width:min(100%,560px)}
+ #partPicker,#chassisText{margin-top:0}
+ .gradeList button{grid-template-columns:57px 1fr 212px;gap:10px}
+ #wirePath strong{padding:9px}
+ #wirePath span{padding:9px 6px}
+ #wirePath{gap:6px}
+}
+@media(max-width:660px){
+ .systemsFrame{width:calc(100% - 28px)}
+ .systemsBar .systemsFrame{gap:5px;min-height:58px}
+ .systemsBar .logo{font-size:18px;gap:6px}
+ .systemsBar .logo img{width:28px;height:28px}
+ .systemsTools{gap:4px}
+ .systemsTools a{font-size:13px;padding:6px 7px}
+ .systemsTools .download span,.systemsTools a:not(.download) svg,.systemsTitle>span,#machineTabs svg{display:none}
+ .systemsTitle{margin:20px 0 9px}
+ .systemsTitle h1{font-size:28px}
+ #machineTabs{gap:0;justify-content:space-between;margin-bottom:17px}
+ #machineTabs a{font-size:14px;padding:10px 3px}
+ .a3View{--inset:14px;--gap:12px;font-size:14px}
+ .a3Heading{gap:4px;align-items:center;margin-bottom:12px}
+ .a3Heading h2{font-size:22px}
+ .a3Heading span{order:3;flex-basis:100%}
+ .a3Models{gap:6px}
+ .a3Models button{padding:9px 4px;text-align:center}
+ .a3Models b{font-size:14px;line-height:1.25}
+ .a3Models span{font-size:12px;line-height:1.55;margin-top:4px}
+ .a3Kpis{padding:12px 0;grid-template-columns: .8fr 1.3fr}
+ .a3Kpis>div{padding:0 11px}
+ .a3Kpis strong,#linkFacts strong{font-size:16px}
+ .a3Kpis span{font-size:13px}
+ .a3View h3,.a3Visual #systemName{font-size:17px}
+ .a3View dl>div{align-items:flex-start;gap:10px;font-size:13px}
+ .a3PanelHead,.a3Visual>div:first-child{gap:5px}
+ .a3View .workloads>div{display:block}
+ .a3Scale,.switchChain{flex-direction:column;gap:5px}
+ .a3Scale b,.switchChain div{width:100%;padding:8px}
+ .a3Scale i,.switchChain i{transform:rotate(90deg)}
+ .a3Scale{display:grid;grid-template-columns:1fr auto 1fr}
+ .a3Scale i:nth-child(4){display:none}
+ .a3Scale i{transform:none}
+ .a3Scale b{font-size:13px;padding:9px 0}
+ .gradeList button{grid-template-columns:56px 1fr;gap:4px 8px;padding:10px 12px}
+ .gradeList button>span:last-child{grid-column:1/-1;font-size:13px}
+ .gradeList strong{font-size:18px}
+ .gradeTrack{height:12px}
+ .gradeFact{padding:15px}
+ .gradeLink{gap:10px}
+ #seeMachine{font-size:13px}
+ .a3Modes:not(.transferHeading .a3Modes){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .a3Modes button{padding:8px 2px;font-size:13px}
+ .endpoints{gap:6px}
+ .endpoints>div{grid-template-columns:40px 1.15fr 1.1fr 1fr 1fr;gap:4px;padding:9px 5px}
+ .endpoints select{padding:5px 0;font-size:14px}
+ .endpoints b{font-size:12px;margin:0}
+ .endpoints label{font-size:12px}
+ .wireBoard{padding:15px 11px}
+ #wirePath{flex-direction:column;gap:5px}
+ #wirePath span,#wirePath strong{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 9px;font-size:13px}
+ #wirePath strong{min-width:88px;padding:3px 9px}
+ #wirePath i{transform:rotate(90deg);width:12px;margin:5px 0}
+ #wireText{font-size:13px;text-align:left}
+ #collectiveGrid>div{grid-template-columns:31px 1fr 15px 1fr;gap:4px}
+ .opRow>div{gap:2px}
+ .opHead,.opRow b{font-size:12px}
+ .opRow i{font-size:16px}
+ .opRow span,.opRow button{padding:10px 0;border-radius:5px;font-size:14px}
+ #opTrace{padding:12px;font-size:14px}
+ #hardwarePicture{min-height:172px}
+ #hardwarePicture:is([data-piece-focus=buses],[data-piece-focus=cabinets]){min-height:0}
+ .serverStrip,.serverStrip>div{gap:3px}
+ .serverStrip span{font-size:11px}
+ .serverStrip b{width:26px;font-size:11px}
+ .serverStrip .jacks{gap:2px;padding:5px 2px}
+}
+@media(max-width:410px){
+ .a3Models b{font-size:13px}
+ .a3Models span{font-size:11px}
+ .a3Kpis strong{font-size:14px}
+ .a3View{--inset:12px}
+ .systemsTools a{padding:5px}
+}
+#hardwarePicture[data-piece-focus=ports] .roce{border-color:#4ad0b4;background:#125253}
+#hardwarePicture[data-piece-focus=ports] .roce i{background:#91f7dd}
+.bigger .a3View,.bigger .a3View :is(dd,p,.a3Fine){font-size:17px}
+@media(max-width:660px){
+ .a3View .wrap:has(.wide){border:0;overflow:visible}
+ .a3View .wrap .wide{min-width:0;width:100%;display:block}
+ .a3View .wide thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .a3View .wide tbody,.a3View .wide tr{display:block}
+ .a3View .wide tr{border:1px solid var(--line);margin:10px 0;border-radius:8px;overflow:hidden}
+ .a3View .wide tr td{position:static;display:flex;justify-content:space-between;gap:5px;padding:6px 9px;font-size:13px}
+ .a3View .wide tr td:first-child{justify-content:flex-start;background:#edf5f6;border:0}
+ .a3View .wide td[data-label]:before{content:attr(data-label);color:var(--mut)}
+}
+@media(max-width:360px){
+ .a3Models button{padding:9px 1px}
+ .a3Models b{font-size:12px}
+ .a3Models span{max-width:70px;margin:5px auto 0;text-wrap:balance}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#work">跳到正文</a>
+<header class="systemsBar"><div class="systemsFrame"><a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a><div class="systemsTrail"><a href="https://oumaekumi.github.io/hardwarehub/hardware/">硬件</a> <i>/</i> <a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/">整机</a> <i>/</i> Atlas A3</div><div class="systemsTools"><a href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>昇腾 910C</span></a></div></div></header>
+<main>
+ <div class="systemsFrame a3App">
+  <div class="systemsTitle"><div><h1>Atlas A3</h1><span>整机与互联</span></div><span>华为 · 昇腾 910C</span></div>
+  <nav id="machineTabs" aria-label="Atlas A3 整机资料">
+   <a href="#atlas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>整机配置</a>
+   <a href="#spec"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg>算力档位</a>
+   <a href="#fabric"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg>卡间通信</a>
+   <a href="#collectives"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg>集合通信</a>
+  </nav>
+  <div id="work" tabindex="-1">
+<section class="view a3View" id="atlas">
+ <div class="a3Heading"><h2>Atlas A3 整机</h2><span>产品规格 · 最大配置</span><a id="machineGrade" href="#spec">算力档位 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Models a3Controls" role="group" aria-label="选择整机型号">
+<button type="button" data-machine="900" aria-pressed="true"><b>Atlas 900 A3</b><span>384 卡 · 训练超节点</span></button>
+<button type="button" data-machine="800t" aria-pressed="false"><b>Atlas 800T A3</b><span>8 卡 · 训练服务器</span></button>
+<button type="button" data-machine="800i" aria-pressed="false"><b>Atlas 800I A3</b><span>8 卡 · 推理服务器</span></button>
+ </div>
+ <div class="a3Kpis" aria-live="polite">
+  <div><span>物理 NPU</span><strong>384 颗</strong></div>
+  <div><span>逻辑 Device</span><strong>768 个</strong></div>
+  <div><span>鲲鹏 920</span><strong>192 颗</strong></div>
+  <div><span>整机 FP16 峰值</span><strong>307.2 / 288.7 PFLOPS</strong></div>
+ </div>
+ <div class="a3System">
+  <div class="a3Visual">
+   <div><h3 id="systemName">Atlas 900 A3 SuperPoD</h3><span id="systemScale">16 柜 · 47U</span></div>
+   <div id="hardwarePicture"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMzQwIiB3aWR0aD0iNzYwIiBoZWlnaHQ9IjM0MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InJhY2stdGl0bGUiPgogPHRpdGxlIGlkPSJyYWNrLXRpdGxlIj5BdGxhcyA5MDAgQTPvvIwxMiDkuKrorqHnrpfmn5zkuI4gNCDkuKrmgLvnur/orr7lpIfmn5zliIbnu4TnpLrmhI88L3RpdGxlPgogPGRlZnM+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJmaWVsZCI+PHN0b3Agc3RvcC1jb2xvcj0iIzE3NDY1NCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBkMjkzNyIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJlZGdlIj48c3RvcCBzdG9wLWNvbG9yPSIjMzE1MTYyIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzE5Mzc0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMWUyYiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMjRWMEgyNCIgc3Ryb2tlPSIjYWNkN2RmIiBvcGFjaXR5PSIuMDg1IiBmaWxsPSJub25lIi8+PC9wYXR0ZXJuPgogIDxwYXR0ZXJuIGlkPSJtZXNoIiB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iLjgiIGZpbGw9IiM3MjlhYTciIG9wYWNpdHk9Ii40NSIvPjwvcGF0dGVybj4KICA8ZyBpZD0iYmF5Ij48cmVjdCB4PSI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMzYiIHJ4PSIxIiBmaWxsPSIjMDYxZDJiIiBzdHJva2U9IiM0NzYxNmQiLz4KICAgPHJlY3QgeD0iNiIgeT0iMyIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIzIiBmaWxsPSJ1cmwoI21lc2gpIi8+CiAgIDxwYXRoIGQ9Ik03IDI5aDE4bS0xOCAzaDE4TTcgMmgyMSIgc3Ryb2tlPSIjNjI4NDkyIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgPHBhdGggZD0iTTcgNmg0bTEgMGg1bTIgMGg0bTUgMjZ2LTQiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuOSIvPgogIDwvZz4KICA8ZyBpZD0ic3dpdGNoIj48cmVjdCB4PSI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMTciIHJ4PSIxLjUiIGZpbGw9IiMwYTFmMjkiIHN0cm9rZT0iIzYyNzY4MyIvPgogICA8cGF0aCBkPSJNNiA1aDI2TTYgOWgyNiIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS1kYXNoYXJyYXk9IjIuMyAxLjYiIHN0cm9rZS13aWR0aD0iMi4yIiBvcGFjaXR5PSIuODUiLz4KICAgPHBhdGggZD0iTTYgMTNoMjAiIHN0cm9rZT0iIzY4N2E3YSIvPjxjaXJjbGUgY3g9IjMxIiBjeT0iMTMiIHI9IjEiIGZpbGw9ImN1cnJlbnRDb2xvciIvPgogIDwvZz4KICA8ZyBpZD0ic2hlbGwiPgogICA8cGF0aCBkPSJNMCAwIDEwLTlINDhMMzggMFoiIGZpbGw9IiM0NzY1NzIiIHN0cm9rZT0iIzczOTA5YyIvPgogICA8cGF0aCBkPSJNMzggMCA0OC05VjE3OUwzOCAxODlaIiBmaWxsPSIjMGIxZjJiIiBzdHJva2U9IiMzYTVkNmUiLz4KICAgPHJlY3Qgd2lkdGg9IjM4IiBoZWlnaHQ9IjE4OSIgZmlsbD0idXJsKCNlZGdlKSIgc3Ryb2tlPSIjNmM5M2EyIi8+CiAgIDxwYXRoIGQ9Ik0zIDVoMzIiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgPHBhdGggZD0iTTQgMTBoMzBtLTMwIDNoMjFNNCAxNzNoMzBtLTMwIDNoMzBNNCAxODFoMzAiIHN0cm9rZT0iIzY4OGE5OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgIDxwYXRoIGQ9Ik00IDE5Mmg1bTIwIDBoNSIgc3Ryb2tlPSIjMDYxNDFmIiBzdHJva2Utd2lkdGg9IjYiLz4KICAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxMyIgcj0iMS40IiBmaWxsPSJjdXJyZW50Q29sb3IiLz4KICA8L2c+CiAgPGcgaWQ9ImNvbXB1dGUiIGNvbG9yPSIjNWRlYmNlIj48dXNlIGhyZWY9IiNzaGVsbCIvPjx1c2UgaHJlZj0iI2JheSIgeT0iMTgiLz48dXNlIGhyZWY9IiNiYXkiIHk9IjU2Ii8+PHVzZSBocmVmPSIjYmF5IiB5PSI5NCIvPjx1c2UgaHJlZj0iI2JheSIgeT0iMTMyIi8+PC9nPgogIDxnIGlkPSJidXMiIGNvbG9yPSIjZmFiYjY5Ij48dXNlIGhyZWY9IiNzaGVsbCIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iMTgiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9IjM3Ii8+PHVzZSBocmVmPSIjc3dpdGNoIiB5PSI1NiIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iNzUiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9Ijk0Ii8+PHVzZSBocmVmPSIjc3dpdGNoIiB5PSIxMTMiLz48dXNlIGhyZWY9IiNzd2l0Y2giIHk9IjEzMiIvPjx1c2UgaHJlZj0iI3N3aXRjaCIgeT0iMTUxIi8+PC9nPgogPC9kZWZzPgogPHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSIzNDAiIGZpbGw9InVybCgjZmllbGQpIi8+PHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSIzNDAiIGZpbGw9InVybCgjZ3JpZCkiLz4KIDxwYXRoIGQ9Ik0zNCAyNTBoNjkybDE0LTE0SDQ4eiIgZmlsbD0iIzAzMTUyMSIgb3BhY2l0eT0iLjgiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0LDUzKSI+CiAgPHVzZSBocmVmPSIjY29tcHV0ZSIgeD0iMCIvPgogIDx1c2UgaHJlZj0iI2NvbXB1dGUiIHg9IjQyIi8+CiAgPHVzZSBocmVmPSIjY29tcHV0ZSIgeD0iODQiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIxMjYiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIxNjgiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyMTAiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyNTIiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIyOTQiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIzMzYiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSIzNzgiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSI0MjAiLz4KICA8dXNlIGhyZWY9IiNjb21wdXRlIiB4PSI0NjIiLz4KICA8dXNlIGhyZWY9IiNidXMiIHg9IjUyMSIvPgogIDx1c2UgaHJlZj0iI2J1cyIgeD0iNTYzIi8+CiAgPHVzZSBocmVmPSIjYnVzIiB4PSI2MDUiLz4KICA8dXNlIGhyZWY9IiNidXMiIHg9IjY0NyIvPgogPC9nPgogPGcgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICA8cGF0aCBkPSJNMzQgMjY0djloNTAwdi05TTI4NCAyNzN2NyIgc3Ryb2tlPSIjNTdkM2JhIi8+PHBhdGggZD0iTTU1NSAyNjR2OWgxNjR2LTlNNjM3IDI3M3Y3IiBzdHJva2U9IiNlZGJiNzIiLz4KIDwvZz4KIDxnIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgTWljcm9zb2Z0IFlhSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICA8dGV4dCB4PSIyODQiIHk9IjMwOCIgZmlsbD0iIzg5ZjdkYyI+MTIgw5cg6K6h566X5p+cPC90ZXh0Pjx0ZXh0IHg9IjYzNyIgeT0iMzA4IiBmaWxsPSIjZmVkMjk1Ij40IMOXIOaAu+e6v+iuvuWkh+afnDwvdGV4dD4KIDwvZz4KPC9zdmc+Cg==" alt="12 个计算柜与 4 个总线设备柜的分组示意图" width="760" height="340"></div>
+   <div id="partPicker" class="a3Controls" role="group" aria-label="选择硬件部件"></div>
+   <p id="chassisText" aria-live="polite">12 个计算柜容纳 48 个计算节点，4 个总线设备柜承担二级交换。</p>
+  </div>
+  <div class="a3Panel a3Inventory">
+   <div class="a3PanelHead"><h3>整机清单</h3><a id="specLink" href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">产品页 ↗</a></div>
+   <dl id="systemList"><div><dt>片上内存</dt><dd>384 × 128 GB</dd></div><div><dt>互联带宽</dt><dd>每颗 784 GB/s 双向</dd></div></dl>
+  </div>
+ </div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>物理卡与逻辑设备</h3><span>HCCL · 每 Device 一条 rank 记录</span></div>
+  <div id="deviceScale" class="a3Scale"></div>
+  <p class="a3Fine" id="systemCaption">在 Atlas A3 的 HCCL 资源描述中，一颗物理 NPU 含两个 Device。实际作业的 rank 数量由参与设备决定。</p>
+ </div>
+ <div class="a3Sources"><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">900 A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3" target="_blank" rel="noopener">800T A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3" target="_blank" rel="noopener">800I A3 规格</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 设备定义</a><a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">910C 与 Atlas 900</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">CloudMatrix384 节点</a></div>
+</section>
+<section class="view a3View" id="spec">
+ <div class="a3Heading"><h2>算力档位</h2><span>单颗物理 NPU · FP16 理论峰值</span><a href="#atlas">Atlas A3 整机 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>910C 常见算力标注</h3><span>T 表示 FP16 TFLOPS</span></div>
+  <div class="gradeList a3Controls" role="group" aria-label="选择 FP16 档位">
+<button type="button" data-grade="800" aria-pressed="true"><strong>800T</strong><span class="gradeTrack"><i style="width:100%"></i></span><span>Atlas 900 A3 · 307.2 PFLOPS</span></button>
+<button type="button" data-grade="752" aria-pressed="false"><strong>752T</strong><span class="gradeTrack"><i style="width:94%"></i></span><span>Atlas 900 A3 · 288.7 PFLOPS</span></button>
+<button type="button" data-grade="560" aria-pressed="false"><strong>560T</strong><span class="gradeTrack"><i style="width:70%"></i></span><span>Atlas 800I A3 · 4.48 PFLOPS</span></button>
+  </div>
+  <div class="gradeFact" aria-live="polite"><div><small id="gradeBasis">按满配折算</small><strong id="gradeMath">307.2 × 1,000 ÷ 384 = 800 TFLOPS</strong></div><p id="gradeText"></p></div>
+  <div class="gradeLink"><button type="button" id="seeMachine">查看对应整机 →</button><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" id="gradeSource" target="_blank" rel="noopener">核对原始规格 ↗</a></div>
+ </div>
+ <div class="a3Panel">
+  <h3>机型名称与芯片标注</h3>
+  <p><strong>Atlas 800T A3</strong> 中的 800T 是服务器型号。<a href="https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md" target="_blank" rel="noopener">Ascend GHA Runners 设备清单</a>将 800T A3 训练机和 800I A3 推理机分别标为 910C 752T、910C 560T。<a href="https://www.hiascend.com/developer/techArticles/20261128-5" target="_blank" rel="noopener">昇腾社区测试案例</a>也区分 752T 与 560T 配置。</p>
+  <p class="a3Fine">以上三档用于对照公开配置，未找到华为将它们列为全部 910C 芯片料号的清单。不同产品的核数、主频与互联配置需查设备信息。单颗总峰值不能直接用作单 Die 的矩阵乘峰值。</p>
+ </div>
+ <div class="a3Panel"><h3>整机规格与精度</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
+<thead><tr><th>华为产品与资料</th><th class="num">物理 NPU</th><th class="num">整机 FP16 峰值</th><th class="num">折合每颗 FP16</th><th class="num">整机 INT8</th></tr></thead>
+<tbody>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">Atlas 900 A3</a> 高配</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">307.2 PFLOPS</td><td class="num" data-label="折合每颗 FP16">800 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td>Atlas 900 A3 另一配置</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">288.7 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 752 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">Atlas 800T A3</a> 训练机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">6.0 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 750 TFLOPS</td><td class="num" data-label="整机 INT8">12.0 POPS</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">4.48 PFLOPS</td><td class="num" data-label="折合每颗 FP16">560 TFLOPS</td><td class="num" data-label="整机 INT8">8.96 POPS</td></tr>
+</tbody></table></div>
+<p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页将芯片标为“昇腾 910”。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
+</div>
+<details class="a3Note"><summary>Cube 与 Vector 分项估算</summary><p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
+<p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p></details>
+<details class="a3Note"><summary>其他实测平台的核数与精度</summary><div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与 CloudMatrix384 的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div></details>
+</section>
+<section class="view a3View" id="fabric">
+ <div class="a3Heading"><h2>卡间通信</h2><span>CloudMatrix384 · 链路与点对点实测</span><a href="#collectives">集合通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>通信路径</h3><span>端点为逻辑 Device，编号仅作示例</span></div>
+  <div class="a3Modes a3Controls" role="group" aria-label="通信范围">
+<button type="button" data-route="0" aria-pressed="false">同卡跨 Die</button>
+<button type="button" data-route="1" aria-pressed="true">同机跨卡</button>
+<button type="button" data-route="2" aria-pressed="false">同超节点跨机</button>
+<button type="button" data-route="3" aria-pressed="false">跨超节点</button>
+  </div>
+  <div class="endpoints"><div><b>发起端</b><label>超节点<select aria-label="发起端超节点" data-end="0-0" data-n="2"></select></label><label>节点<select aria-label="发起端节点" data-end="0-1" data-n="48"></select></label><label>卡<select aria-label="发起端卡" data-end="0-2" data-n="8"></select></label><label>Die<select aria-label="发起端Die" data-end="0-3" data-n="2"></select></label></div><div><b>对端</b><label>超节点<select aria-label="对端超节点" data-end="1-0" data-n="2"></select></label><label>节点<select aria-label="对端节点" data-end="1-1" data-n="48"></select></label><label>卡<select aria-label="对端卡" data-end="1-2" data-n="8"></select></label><label>Die<select aria-label="对端Die" data-end="1-3" data-n="2"></select></label></div></div>
+  <div class="wireBoard" aria-live="polite"><div id="wirePath"></div><p id="wireText">同一计算节点的不同物理卡经过一级交换。</p></div>
+  <div class="a3PanelHead transferHeading"><h3>链路与实测</h3><div class="a3Modes a3Controls" role="group" aria-label="选择点对点操作"><button type="button" data-operation="read" aria-pressed="true">读对端</button>
+<button type="button" data-operation="write" aria-pressed="false">写对端</button></div></div>
+  <div id="linkFacts" class="a3Kpis" aria-live="polite"></div>
+  <p class="a3Fine">按单个裸片、单向统计。带宽实测与 512 B 访问时延来自论文表 1 的不同测试。通信范围相同也可能因协议、消息大小与并发度而变化。没有可比结果的路径保留空缺。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>灵衢交换结构</h3>
+  <div class="switchChain"><div><b>8 × 910C</b>每颗单向 392 GB/s</div><i>→</i><div><b>7 颗一级交换芯片</b>每颗上行 448 GB/s</div><i>→</i><div><b>7 个二级子平面</b>每平面 16 颗交换芯片</div></div>
+  <p>每台节点的 7 颗一级交换芯片分别连接一个二级子平面，每颗一级芯片用 16 条上行链路接入对应子平面。单节点 NPU 侧单向合计 8 × 392 = 3,136 GB/s，与 7 × 448 GB/s 上行相等。每颗 NPU 另有独立 400 Gb/s RDMA 接口。</p>
+  <p class="a3Fine">本图采用论文中的满配超节点。华为 MindCluster 组网文档用 HCCS-L1、HCCS-L2 描述模组间与节点间互联。L1、L2 在本页指交换层级。逻辑超节点划分或典型组网可能改走 RoCE，请按部署拓扑核对。</p>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html" target="_blank" rel="noopener">MindCluster 组网</a><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">点对点实测表 1</a><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">封装与链路图 3</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">计算节点图 4</a><a href="https://arxiv.org/pdf/2506.12708v2#page=13" target="_blank" rel="noopener">二级网络图 5</a></div>
+</section>
+<section class="view a3View" id="collectives">
+ <div class="a3Heading"><h2>集合通信</h2><span>HCCL · 四个 rank 的输入输出示意</span><a href="#fabric">卡间通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3Modes a3Controls" role="group" aria-label="选择集合通信原语"><button type="button" data-prim="AllReduce" aria-pressed="true">AllReduce</button>
+<button type="button" data-prim="AllGather" aria-pressed="false">AllGather</button>
+<button type="button" data-prim="ReduceScatter" aria-pressed="false">ReduceScatter</button>
+<button type="button" data-prim="AlltoAll" aria-pressed="false">AlltoAll</button></div>
+  <div class="a3PanelHead collectiveTitle"><h3 id="opName">AllReduce · 求和并同步</h3><span>选择输出块，追踪它依赖的输入</span></div>
+  <div id="collectiveGrid"></div>
+  <div id="opTrace" aria-live="polite"></div>
+  <p id="opNote"></p>
+  <p class="a3Fine">示例使用四个 rank 和等长分块，归约运算为求和。高亮表示数据依赖，实际分轮、路由及并发度由 HCCL 算法与拓扑决定。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>并行场景</h3>
+  <dl class="workloads"><div><dt>数据并行 DP</dt><dd>多副本同步梯度时可使用 AllReduce。按优化器状态分片时可用 ReduceScatter 分发归约结果。</dd></div><div><dt>张量并行 TP</dt><dd>根据切分方向，用 AllGather 拼接不同 rank 上的激活，或用 AllReduce 合并各自的部分和。</dd></div><div><dt>专家并行 EP</dt><dd>将 token 发往目标专家，结果再返回原 rank。均匀交换可用 AlltoAll，数量不等时可用 AlltoAllV。</dd></div></dl>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000007.html" target="_blank" rel="noopener">华为集合通信原语</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/developmentguide/hccl/hcclug/hcclug_000001.html" target="_blank" rel="noopener">HCCL 算法与链路</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 rank table</a></div>
+</section>
+  </div>
+ </div>
+</main>
+<script>
+// Shared by the Atlas A3 reference and the Ascend 910C explorer.
+(()=>{
+'use strict';
+function routeOf(from,to){
+  if(from[0]!==to[0])return 3;
+  if(from[1]!==to[1])return 2;
+  if(from[2]!==to[2])return 1;
+  return from[3]===to[3]?-1:0;
+}
+const presets=[[[0,0,0,0],[0,0,0,1]],[[0,0,0,0],[0,0,3,0]],[[0,0,0,0],[0,7,1,1]],[[0,0,0,0],[1,0,0,0]]];
+// Table 1 of CloudMatrix384 v2. A dash in the interface means the paper did not measure that route.
+const p2p={1:{read:[167,1.2],write:[137,1.3]},2:{read:[164,1.9],write:[135,2.1]}};
+const productRoot='https://e.huawei.com/cn/products/computing/ascend/atlas-';
+const profiles={
+  '900':{name:'Atlas 900 A3 SuperPoD',path:'900-a3-superpod',count:384,cpu:192,fp:'307.2 / 288.7',form:'16 柜 · 47U'},
+  '800t':{name:'Atlas 800T A3',path:'800t-a3',count:8,cpu:4,fp:'6.0',int:'12.0',form:'10U · 风冷训练'},
+  '800i':{name:'Atlas 800I A3',path:'800i-a3',count:8,cpu:4,fp:'4.48',int:'8.96',form:'10U · 风冷推理'}
+};
+const grades={
+  '800':['900','按满配折算','307.2 × 1,000 ÷ 384 = 800 TFLOPS','Atlas 900 A3 的较高峰值配置。800T 表示单颗 FP16 折算值，与训练服务器名称 800T A3 分开检索。'],
+  '752':['900','整机折算 · 公开机型标注','288.7 × 1,000 ÷ 384 ≈ 751.82 TFLOPS','四舍五入约为 752T。运行环境清单也标注了 800T A3 的 752T 配置。8 × 752 TFLOPS 为 6.016 PFLOPS，与产品页显示到一位小数的 6.0 PFLOPS 相容。'],
+  '560':['800i','按推理服务器折算','4.48 × 1,000 ÷ 8 = 560 TFLOPS','Atlas 800I A3 的 8 卡配置。8.96 POPS 的 INT8 整机峰值折合每颗 1,120 TOPS。实际组网能力需单独核对。']
+};
+const range=n=>Array.from({length:n},(_,i)=>i);
+const ranks=range(4);
+function inputBlock(op,rank,block){
+  return op==='AllGather'?rank+1:rank*10+block+1;
+}
+function outputBlock(op,rank,block){
+  const column=op==='ReduceScatter'?rank:block;
+  const inputs=op==='AlltoAll'?[[block,rank]]:op==='AllGather'?[[block,0]]:ranks.map(r=>[r,column]);
+  const value=inputs.reduce((sum,[r,c])=>sum+inputBlock(op,r,c),0);
+  return {inputs,value};
+}
+if(typeof document==='undefined'&&typeof module!=='undefined'){
+  module.exports={routeOf,presets,p2p,profiles,grades,outputBlock};
+  return;
+}
+const $=id=>document.getElementById(id);
+const all=selector=>[...document.querySelectorAll(selector)];
+const text=(id,value)=>$(id).textContent=value;
+const mark=(type,id)=>all('[data-'+type+']').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[type]===String(id))));
+function selected(type,fn){
+  all('[data-'+type+']').forEach(el=>el.onclick=()=>fn(el.dataset[type]));
+}
+function updateHash(page,params){
+  if(location.hash.split('?')[0]!=='#'+page && !(page==='atlas'&&!location.hash&&$('machineTabs')))return;
+  try{history.replaceState(null,'','#'+page+'?'+new URLSearchParams(params))}catch{/* Local readers can disable history writes. */}
+}
+const diagram=$('hardwarePicture').innerHTML;
+const parts={
+  cabinets:['计算柜','12 个计算柜共 48 个计算节点。每节点有 8 颗 910C、4 颗鲲鹏 CPU，机柜排列仅作数量示意。'],
+  buses:['总线设备柜','4 个总线设备柜承担二级交换。7 个二级子平面分别连接节点内对应的一级交换芯片。'],
+  tray:['单个节点','8 颗 910C 对应 16 个 Device，节点内有 7 颗一级交换芯片。此处按 CloudMatrix384 参考实现展示。'],
+  npu:['NPU','8 颗物理 NPU，共 16 个逻辑设备。分组图仅表示数量与功能，不代表物理插槽位置。'],
+  cpu:['CPU 与内存','4 颗鲲鹏 920，32 个 DDR5 插槽，单条最高 64 GB。主机内存与 NPU 片上内存各自统计。'],
+  ports:['网络端口','图中每组 8 个 400GE 端口。橙色 7 组共 56 个总线端口，绿色 1 组为 8 个 RoCE 端口。']
+};
+function nodeDrawing(){
+  const cells=(n,label,cls)=>range(n).map(i=>`<span class="${cls}">${label} ${i}</span>`).join('');
+  return `<div class="serverDrawing">
+    <div class="serverStrip"><b>NPU</b><div>${cells(8,'N','ncell')}</div></div>
+    <div class="serverStrip"><b>CPU</b><div>${cells(4,'鲲鹏','ccell')}</div></div>
+    <div class="serverStrip"><b>I/O</b><div>${range(8).map(i=>'<span class="jacks'+(i===7?' roce':'')+'">'+range(8).map(()=>'<i></i>').join('')+'</span>').join('')}</div></div>
+    <small>功能分组示意 · 不表示实际布线</small>
+   </div>`;
+}
+function devicePanel(key){
+  const rack=['cabinets','buses'].includes(key);
+  $('hardwarePicture').innerHTML=rack?diagram:nodeDrawing();
+  $('hardwarePicture').dataset.pieceFocus=key;
+  if(key==='tray'){
+    const strip=$('hardwarePicture').querySelector('.serverStrip:nth-child(3)');
+    strip.querySelector('b').textContent='UB';
+    strip.querySelector('div').innerHTML=range(7).map(i=>'<span class="ubcell">L1</span>').join('');
+  }
+  mark('piece',key);
+  text('chassisText',parts[key][1]);
+}
+function machine(key,save=true){
+  const m=profiles[key];
+  if(!Object.hasOwn(profiles,key))return;
+  mark('machine',key);
+  const rack=key==='900';
+  const facts=rack?[
+    ['形态','12 计算柜 + 4 总线设备柜'],['主机内存','最高 1,536 条 DDR5 · 64/96 GB'],['本地存储','最多 480 块 2.5 英寸盘'],['供电','双路三相 380 V AC'],['散热','计算柜液冷 · 总线设备柜风冷'],['单柜高×宽×深','2,250 × 600 × 1,150 mm¹']
+  ]:[
+    ['形态','10U 机架式 · 风冷'],['主机内存','32 个 DDR5 插槽 · 最高 64 GB/条'],['网络','8 × 400GE RoCE + 56 × 400GE 总线'],['本地存储','最多 2 × SATA + 8 × NVMe'],['扩展','最多 5 个 PCIe 5.0 槽'],['供电','220 V AC 或 336/240 V DC'],['高×宽×深','442 × 447 × 920 mm']
+  ];
+  facts.splice(1,0,['片上内存',m.count+' × 128 GB · 每颗 3.2 TB/s'],['灵衢互联','每颗双向 784 GB/s']);
+  if(!rack)facts.splice(1,0,['INT8 整机峰值',m.int+' POPS']);
+  const kpis=[m.count+' 颗',2*m.count+' 个',m.cpu+' 颗',m.fp+' PFLOPS'];
+  all('#atlas .a3Kpis strong').forEach((node,i)=>node.textContent=kpis[i]);
+  text('systemName',m.name);text('systemScale',m.form);
+  $('specLink').href=productRoot+m.path;
+  $('machineGrade').href='#spec?grade='+({'900':'800','800t':'752','800i':'560'})[key];
+  $('systemList').innerHTML=facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+
+    `<div><dt>DDR5 速率</dt><dd>最高 5,200 MT/s</dd></div>`;
+  const choices=rack?['cabinets','buses','tray']:['npu','cpu','ports'];
+  $('partPicker').innerHTML=choices.map(k=>`<button type="button" data-piece="${k}">${parts[k][0]}</button>`).join('');
+  selected('piece',devicePanel);
+  devicePanel(choices[0]);
+  const scale=rack?['48 个节点','384 颗 NPU','768 个 Device','768 个 rank']:['1 台服务器','8 颗 NPU','16 个 Device','16 个 rank'];
+  $('deviceScale').innerHTML=scale.map((v,i)=>`<b>${v}</b>`).join('<i>→</i>');
+  text('systemCaption',(rack?'¹ 机柜尺寸不含前后门。节点划分按 CloudMatrix384 论文。':'以上为单机满配，产品页标明同型号多机最多可组成 384 卡超节点。')+'这里按所有 Device 各参与一个 rank 计算，实际作业以 rank table 与可见设备为准。');
+  if(save)updateHash('atlas',{machine:key});
+}
+function grade(value,save=true){
+  if(!Object.hasOwn(grades,value))return;
+  const [id,label,math,note]=grades[value];
+  mark('grade',value);
+  text('gradeBasis',label);text('gradeMath',math);text('gradeText',note);
+  $('gradeSource').href=productRoot+profiles[id].path;
+  text('seeMachine','查看 '+profiles[id].name+' →');
+  $('seeMachine').onclick=()=>location.hash='atlas?machine='+id;
+  if(save)updateHash('spec',{grade:value});
+}
+
+const routes=[
+  ['SIO',270,['SIO'],'封装内两颗裸片直连。270 GB/s 是这条链路的单向带宽。'],
+  ['灵衢 · L1',196,['L1'],'同节点跨卡经一级交换。每个裸片的 7 条 224 Gb/s 链路合计 196 GB/s。'],
+  ['灵衢 · L2',196,['L1','L2','L1'],'同超节点跨机先经过本机一级交换，再经二级子平面抵达目标节点的一级交换。'],
+  ['RoCE',25,['RDMA','RoCE','RDMA'],'跨超节点按每个裸片 200 Gb/s 的 RDMA 接口估算。25 GB/s 为单向线速，未扣协议开销。']
+];
+const endpoints=all('[data-end]');
+let operation='read';
+function showRoute(save=true){
+  const values=endpoints.map(el=>Number(el.value));
+  const from=values.slice(0,4), to=values.slice(4);
+  const id=routeOf(from,to);
+  const [name,rate,hops,detail]=routes[id]||['本地',0,[],'两个端点指向同一逻辑设备。更改任意一项可查看跨设备路径。'];
+  mark('route',id);mark('operation',operation);
+  const read=operation==='read';
+  function device([pod,node,card,die],label){
+    return `<span><b>${label} · D${die}</b><small>${pod?'B':'A'} / 节点 ${node} / 卡 ${card}</small></span>`;
+  }
+  const a=device(from,'发起端'),b=device(to,'对端');
+  const path=[a,...hops.map(h=>'<strong>'+h+'</strong>'),b];
+  if(read)path.reverse();
+  $('wirePath').innerHTML=id<0?a:path.join('<i aria-hidden="true">→</i>');
+  text('wireText',(id<0?'':read?'读取数据由对端返回发起端。':'写入数据由发起端传向对端。')+detail);
+  const data=p2p[id]?.[operation],verb=read?'读':'写';
+  const facts=[['通信方式',name],['单向理论值',rate?rate+' GB/s':'不适用'],['实测'+verb+'带宽',data?data[0]+' GB/s':'—'],['512 B '+verb+'时延',data?data[1]+' μs':'—']];
+  $('linkFacts').innerHTML=facts.map(([label,val])=>`<div><span>${label}</span><strong>${val}</strong></div>`).join('');
+  if(save)updateHash('fabric',{ends:values.join('-'),op:operation});
+}
+function setRoute(values,save=true){
+  if(values.length!==8||values.some((v,i)=>!Number.isInteger(v)||v<0||v>=Number(endpoints[i].dataset.n)))return;
+  endpoints.forEach((el,i)=>el.value=String(values[i]));
+  showRoute(save);
+}
+endpoints.forEach((el,i)=>{
+  el.innerHTML=range(+el.dataset.n).map(n=>`<option value="${n}">${i%4===0?'AB'[n]:n}</option>`).join('');
+  el.onchange=()=>showRoute();
+});
+const ops={
+  AllReduce:['求和并同步','每个 rank 都收到完整的逐列求和结果。'],
+  AllGather:['收集并拼接','每个 rank 贡献一块，按 rank 顺序拼接。所有 rank 均得到完整结果。'],
+  ReduceScatter:['求和后分片','各列求和后，第 r 列的结果只发给 rank r。'],
+  AlltoAll:['按目标交换','每个 rank 将自己的第 r 块交给 rank r。接收端按发送方顺序排列。']
+};
+function collective(op,save=true){
+  if(!Object.hasOwn(ops,op))return;
+  mark('prim',op);
+  text('opName',op+' · '+ops[op][0]);text('opNote',ops[op][1]);
+  const input=op==='AllGather'?[0]:ranks, output=op==='ReduceScatter'?[0]:ranks;
+  const grid=$('collectiveGrid');
+  grid.innerHTML='<div class="opHead"><span>Rank</span><span>输入</span><i></i><span>输出</span></div>'+ranks.map(r=>{
+    const ins=input.map(c=>`<span data-cell="${r}-${c}">${inputBlock(op,r,c)}</span>`);
+    const outs=output.map(c=>{
+      const {value}=outputBlock(op,r,c);
+      return `<button type="button" data-result="${r}-${c}" aria-label="Rank ${r} 输出块 ${c}，值 ${value}">${value}</button>`;
+    });
+    return `<div class="opRow"><b>R${r}</b><div>${ins.join('')}</div><i>→</i><div>${outs.join('')}</div></div>`;
+  }).join('');
+  function trace(id){
+    const [r,c]=id.split('-').map(Number);
+    const {value,inputs}=outputBlock(op,r,c);
+    mark('result',id);
+    all('[data-cell]').forEach(el=>el.classList.toggle('isUsed',inputs.some(pair=>pair.join('-')===el.dataset.cell)));
+    const expr=inputs.map(([row,col])=>'R'+row+'['+col+'] ('+inputBlock(op,row,col)+')').join(' + ');
+    text('opTrace',`R${r} 的输出块 ${c}　←　${expr} = ${value}`);
+  }
+  selected('result',trace);
+  trace('1-'+(output.length===1?0:2));
+  if(save)updateHash('collectives',{op});
+}
+selected('machine',machine);
+selected('grade',grade);
+selected('route',id=>setRoute(presets[id].flat()));
+selected('operation',mode=>{operation=mode;showRoute()});
+selected('prim',collective);
+machine('900',false);
+grade('800',false);
+setRoute(presets[1].flat(),false);
+collective('AllReduce',false);
+function openPage(){
+  const [id,query]=location.hash.slice(1).split('?');
+  const args=new URLSearchParams(query);
+  const tabs=$('machineTabs');
+  const page=tabs&&!$(id)?.matches('.a3View')?'atlas':id;
+  if(tabs){
+    all('.a3View').forEach(view=>view.hidden=view.id!==page);
+    all('#machineTabs a').forEach(a=>{
+      if(a.hash==='#'+page){
+        a.setAttribute('aria-current','page');
+        document.title='Atlas A3 · '+a.textContent.trim()+' · HardwareHub';
+      }else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+  }
+  if(page==='atlas'&&args.has('machine'))machine(args.get('machine'),false);
+  if(page==='spec'&&args.has('grade'))grade(args.get('grade'),false);
+  if(page==='fabric'&&args.has('scope')&&/^[0-3]$/.test(args.get('scope'))){
+    operation=args.get('op')==='write'?'write':'read';
+    setRoute(presets[args.get('scope')].flat(),false);
+  }
+  if(page==='fabric'&&args.has('ends')){
+    operation=args.get('op')==='write'?'write':'read';
+    setRoute(args.get('ends').split('-').map(Number),false);
+  }
+  if(page==='collectives'&&args.has('op'))collective(args.get('op'),false);
+}
+window.addEventListener('hashchange',openPage);
+openPage();
+})();
+</script>
+</body></html>

@@ -48,6 +48,12 @@ node scripts/new.mjs software/cuda/example-kernel "内核优化"
 
 重新构建即可生成 `hardware/cpu/`。图标可选 `chip`、`gpu`、`layers`、`code`。`related` 使用分类路径数组，如 `["software/cann"]`，支持多对多关联。需要双向展示时在两边分别登记。`links` 接收 `[名称, HTTPS 地址]` 组成的数组，展示在官方资料区。
 
+## 共享整机视图
+
+910C 和 Atlas A3 在各自的 `module.json` 内设置 `"viewSource": "hardware/systems/atlas-a3"`，在 `article.html` 中用 `{{sharedViews}}` 标出插入位置。构建器会从该已发布专题读取 `views.html`、`views.css` 和 `views.js`，同步写入两个入口及各自的离线版。整机参数、交换路径、通信算例与来源集中在这个目录。芯片参数表如需引用相同数值，请同时核对搜索、CSV 和参数行跳转。
+
+普通专题无需设置 `viewSource`。新增共享视图时，在两个入口中登记相同的章节 ID，保持已有深链接有效，并用 `node --test` 检查两个入口。
+
 ## 构建与发布
 
 ```sh

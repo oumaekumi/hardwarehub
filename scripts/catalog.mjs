@@ -80,7 +80,15 @@ for(const c of categories){
       check(/^[\w-]+\.html$/.test(item.offline) && !downloads.has(item.offline.toLowerCase()),'离线文件名重复或格式无效 '+path);
       downloads.add(item.offline.toLowerCase());
     }
-    const body=read(path+'/article.html');
+    let body=read(path+'/article.html');
+    if(item.viewSource){
+      const parts=item.viewSource.split('/');
+      check(parts.length===3 && parts.every(p=>slug.test(p)) && cats.has(parts.slice(0,2).join('/')), '共享视图路径无效 '+path);
+      const source=JSON.parse(read(item.viewSource+'/module.json'));
+      check(source.published===true && body.includes('{{sharedViews}}'),'共享视图尚未发布或缺少插入位置 '+path);
+      body=body.replace('{{sharedViews}}',()=>read(item.viewSource+'/views.html').trim());
+    }
+    check(!body.includes('{{sharedViews}}'),'共享视图未解析 '+path);
     const anchors=[...body.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
     check(new Set(anchors).size===anchors.length,'章节 ID 重复 '+path);
     for(const [,anchor] of item.shortcuts||[])check(anchors.includes(anchor),'快捷链接没有对应章节 '+path+'#'+anchor);

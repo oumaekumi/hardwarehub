@@ -510,7 +510,7 @@ function searchBox(records,navigate){
       if(direct.length===1&&!views.some(v=>normalize(v.label)===normalize(q)))items.push(...direct,...views);
       else items.push(...views,...direct);
       items.push(...find(dictionary).slice(0,2));
-    }else items=[readouts[2],readouts[5],sheets[3],sheets[7]];
+    }else items=[readouts[2],readouts[5],sheets.find(s=>s.dest==='flow'),sheets.find(s=>s.dest==='model')];
     list.replaceChildren();
     selected=-1;
     field.removeAttribute('aria-activedescendant');
@@ -602,6 +602,7 @@ function explorer(){
     e.preventDefault();
     if(a.dataset.openGroup)navigate('params?group='+encodeURIComponent(a.dataset.openGroup));
     else if(a.dataset.openQuery)navigate('params?q='+encodeURIComponent(a.dataset.openQuery));
+    else if(a.dataset.detail)navigate(dest+'?'+a.dataset.detail);
     else navigate(dest);
   });
   window.addEventListener('hashchange',()=>render());

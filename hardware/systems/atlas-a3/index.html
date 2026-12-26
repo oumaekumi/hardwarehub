@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas A3 · 整机配置与卡间通信 · HardwareHub</title>
+<meta name="description" content="对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../hardware/systems/atlas-a3/views.css">
+</head>
+<body id="top">
+<a class="skip" href="#work">跳到正文</a>
+<header class="systemsBar"><div class="systemsFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="systemsTrail"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/systems/">整机</a> <i>/</i> Atlas A3</div><div class="systemsTools"><a href="../../../hardware/npu/ascend-910c/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>昇腾 910C</span></a><a class="download" aria-label="下载离线报告" href="../../../downloads/Atlas-A3.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
+<main>
+ <div class="systemsFrame a3App">
+  <div class="systemsTitle"><div><h1>Atlas A3</h1><span>整机与互联</span></div><span>华为 · 昇腾 910C</span></div>
+  <nav id="machineTabs" aria-label="Atlas A3 整机资料">
+   <a href="#atlas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>整机配置</a>
+   <a href="#spec"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg>算力档位</a>
+   <a href="#fabric"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg>卡间通信</a>
+   <a href="#collectives"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg>集合通信</a>
+  </nav>
+  <div id="work" tabindex="-1">
+<section class="view a3View" id="atlas">
+ <div class="a3Heading"><h2>Atlas A3 整机</h2><span>产品规格 · 最大配置</span><a id="machineGrade" href="#spec">算力档位 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Models a3Controls" role="group" aria-label="选择整机型号">
+<button type="button" data-machine="900" aria-pressed="true"><b>Atlas 900 A3</b><span>384 卡 · 训练超节点</span></button>
+<button type="button" data-machine="800t" aria-pressed="false"><b>Atlas 800T A3</b><span>8 卡 · 训练服务器</span></button>
+<button type="button" data-machine="800i" aria-pressed="false"><b>Atlas 800I A3</b><span>8 卡 · 推理服务器</span></button>
+ </div>
+ <div class="a3Kpis" aria-live="polite">
+  <div><span>物理 NPU</span><strong>384 颗</strong></div>
+  <div><span>逻辑 Device</span><strong>768 个</strong></div>
+  <div><span>鲲鹏 920</span><strong>192 颗</strong></div>
+  <div><span>整机 FP16 峰值</span><strong>307.2 / 288.7 PFLOPS</strong></div>
+ </div>
+ <div class="a3System">
+  <div class="a3Visual">
+   <div><h3 id="systemName">Atlas 900 A3 SuperPoD</h3><span id="systemScale">16 柜 · 47U</span></div>
+   <div id="hardwarePicture"><img src="../../../hardware/systems/atlas-a3/racks.svg" alt="12 个计算柜与 4 个总线设备柜的分组示意图" width="760" height="340"></div>
+   <div id="partPicker" class="a3Controls" role="group" aria-label="选择硬件部件"></div>
+   <p id="chassisText" aria-live="polite">12 个计算柜容纳 48 个计算节点，4 个总线设备柜承担二级交换。</p>
+  </div>
+  <div class="a3Panel a3Inventory">
+   <div class="a3PanelHead"><h3>整机清单</h3><a id="specLink" href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">产品页 ↗</a></div>
+   <dl id="systemList"><div><dt>片上内存</dt><dd>384 × 128 GB</dd></div><div><dt>互联带宽</dt><dd>每颗 784 GB/s 双向</dd></div></dl>
+  </div>
+ </div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>物理卡与逻辑设备</h3><span>HCCL · 每 Device 一条 rank 记录</span></div>
+  <div id="deviceScale" class="a3Scale"></div>
+  <p class="a3Fine" id="systemCaption">在 Atlas A3 的 HCCL 资源描述中，一颗物理 NPU 含两个 Device。实际作业的 rank 数量由参与设备决定。</p>
+ </div>
+ <div class="a3Sources"><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">900 A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3" target="_blank" rel="noopener">800T A3 规格</a><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3" target="_blank" rel="noopener">800I A3 规格</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 设备定义</a><a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">910C 与 Atlas 900</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">CloudMatrix384 节点</a></div>
+</section>
+<section class="view a3View" id="spec">
+ <div class="a3Heading"><h2>算力档位</h2><span>单颗物理 NPU · FP16 理论峰值</span><a href="#atlas">Atlas A3 整机 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>910C 常见算力标注</h3><span>T 表示 FP16 TFLOPS</span></div>
+  <div class="gradeList a3Controls" role="group" aria-label="选择 FP16 档位">
+<button type="button" data-grade="800" aria-pressed="true"><strong>800T</strong><span class="gradeTrack"><i style="width:100%"></i></span><span>Atlas 900 A3 · 307.2 PFLOPS</span></button>
+<button type="button" data-grade="752" aria-pressed="false"><strong>752T</strong><span class="gradeTrack"><i style="width:94%"></i></span><span>Atlas 900 A3 · 288.7 PFLOPS</span></button>
+<button type="button" data-grade="560" aria-pressed="false"><strong>560T</strong><span class="gradeTrack"><i style="width:70%"></i></span><span>Atlas 800I A3 · 4.48 PFLOPS</span></button>
+  </div>
+  <div class="gradeFact" aria-live="polite"><div><small id="gradeBasis">按满配折算</small><strong id="gradeMath">307.2 × 1,000 ÷ 384 = 800 TFLOPS</strong></div><p id="gradeText"></p></div>
+  <div class="gradeLink"><button type="button" id="seeMachine">查看对应整机 →</button><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" id="gradeSource" target="_blank" rel="noopener">核对原始规格 ↗</a></div>
+ </div>
+ <div class="a3Panel">
+  <h3>机型名称与芯片标注</h3>
+  <p><strong>Atlas 800T A3</strong> 中的 800T 是服务器型号。<a href="https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md" target="_blank" rel="noopener">Ascend GHA Runners 设备清单</a>将 800T A3 训练机和 800I A3 推理机分别标为 910C 752T、910C 560T。<a href="https://www.hiascend.com/developer/techArticles/20261128-5" target="_blank" rel="noopener">昇腾社区测试案例</a>也区分 752T 与 560T 配置。</p>
+  <p class="a3Fine">以上三档用于对照公开配置，未找到华为将它们列为全部 910C 芯片料号的清单。不同产品的核数、主频与互联配置需查设备信息。单颗总峰值不能直接用作单 Die 的矩阵乘峰值。</p>
+ </div>
+ <div class="a3Panel"><h3>整机规格与精度</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
+<thead><tr><th>华为产品与资料</th><th class="num">物理 NPU</th><th class="num">整机 FP16 峰值</th><th class="num">折合每颗 FP16</th><th class="num">整机 INT8</th></tr></thead>
+<tbody>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">Atlas 900 A3</a> 高配</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">307.2 PFLOPS</td><td class="num" data-label="折合每颗 FP16">800 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td>Atlas 900 A3 另一配置</td><td class="num" data-label="物理 NPU">384</td><td class="num" data-label="整机 FP16 峰值">288.7 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 752 TFLOPS</td><td class="num" data-label="整机 INT8">未列</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">Atlas 800T A3</a> 训练机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">6.0 PFLOPS</td><td class="num" data-label="折合每颗 FP16">约 750 TFLOPS</td><td class="num" data-label="整机 INT8">12.0 POPS</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num" data-label="物理 NPU">8</td><td class="num" data-label="整机 FP16 峰值">4.48 PFLOPS</td><td class="num" data-label="折合每颗 FP16">560 TFLOPS</td><td class="num" data-label="整机 INT8">8.96 POPS</td></tr>
+</tbody></table></div>
+<p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页将芯片标为“昇腾 910”。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
+</div>
+<details class="a3Note"><summary>Cube 与 Vector 分项估算</summary><p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
+<p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p></details>
+<details class="a3Note"><summary>其他实测平台的核数与精度</summary><div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与 CloudMatrix384 的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div></details>
+</section>
+<section class="view a3View" id="fabric">
+ <div class="a3Heading"><h2>卡间通信</h2><span>CloudMatrix384 · 链路与点对点实测</span><a href="#collectives">集合通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3PanelHead"><h3>通信路径</h3><span>端点为逻辑 Device，编号仅作示例</span></div>
+  <div class="a3Modes a3Controls" role="group" aria-label="通信范围">
+<button type="button" data-route="0" aria-pressed="false">同卡跨 Die</button>
+<button type="button" data-route="1" aria-pressed="true">同机跨卡</button>
+<button type="button" data-route="2" aria-pressed="false">同超节点跨机</button>
+<button type="button" data-route="3" aria-pressed="false">跨超节点</button>
+  </div>
+  <div class="endpoints"><div><b>发起端</b><label>超节点<select aria-label="发起端超节点" data-end="0-0" data-n="2"></select></label><label>节点<select aria-label="发起端节点" data-end="0-1" data-n="48"></select></label><label>卡<select aria-label="发起端卡" data-end="0-2" data-n="8"></select></label><label>Die<select aria-label="发起端Die" data-end="0-3" data-n="2"></select></label></div><div><b>对端</b><label>超节点<select aria-label="对端超节点" data-end="1-0" data-n="2"></select></label><label>节点<select aria-label="对端节点" data-end="1-1" data-n="48"></select></label><label>卡<select aria-label="对端卡" data-end="1-2" data-n="8"></select></label><label>Die<select aria-label="对端Die" data-end="1-3" data-n="2"></select></label></div></div>
+  <div class="wireBoard" aria-live="polite"><div id="wirePath"></div><p id="wireText">同一计算节点的不同物理卡经过一级交换。</p></div>
+  <div class="a3PanelHead transferHeading"><h3>链路与实测</h3><div class="a3Modes a3Controls" role="group" aria-label="选择点对点操作"><button type="button" data-operation="read" aria-pressed="true">读对端</button>
+<button type="button" data-operation="write" aria-pressed="false">写对端</button></div></div>
+  <div id="linkFacts" class="a3Kpis" aria-live="polite"></div>
+  <p class="a3Fine">按单个裸片、单向统计。带宽实测与 512 B 访问时延来自论文表 1 的不同测试。通信范围相同也可能因协议、消息大小与并发度而变化。没有可比结果的路径保留空缺。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>灵衢交换结构</h3>
+  <div class="switchChain"><div><b>8 × 910C</b>每颗单向 392 GB/s</div><i>→</i><div><b>7 颗一级交换芯片</b>每颗上行 448 GB/s</div><i>→</i><div><b>7 个二级子平面</b>每平面 16 颗交换芯片</div></div>
+  <p>每台节点的 7 颗一级交换芯片分别连接一个二级子平面，每颗一级芯片用 16 条上行链路接入对应子平面。单节点 NPU 侧单向合计 8 × 392 = 3,136 GB/s，与 7 × 448 GB/s 上行相等。每颗 NPU 另有独立 400 Gb/s RDMA 接口。</p>
+  <p class="a3Fine">本图采用论文中的满配超节点。华为 MindCluster 组网文档用 HCCS-L1、HCCS-L2 描述模组间与节点间互联。L1、L2 在本页指交换层级。逻辑超节点划分或典型组网可能改走 RoCE，请按部署拓扑核对。</p>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html" target="_blank" rel="noopener">MindCluster 组网</a><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">点对点实测表 1</a><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">封装与链路图 3</a><a href="https://arxiv.org/pdf/2506.12708v2#page=12" target="_blank" rel="noopener">计算节点图 4</a><a href="https://arxiv.org/pdf/2506.12708v2#page=13" target="_blank" rel="noopener">二级网络图 5</a></div>
+</section>
+<section class="view a3View" id="collectives">
+ <div class="a3Heading"><h2>集合通信</h2><span>HCCL · 四个 rank 的输入输出示意</span><a href="#fabric">卡间通信 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="a3Panel">
+  <div class="a3Modes a3Controls" role="group" aria-label="选择集合通信原语"><button type="button" data-prim="AllReduce" aria-pressed="true">AllReduce</button>
+<button type="button" data-prim="AllGather" aria-pressed="false">AllGather</button>
+<button type="button" data-prim="ReduceScatter" aria-pressed="false">ReduceScatter</button>
+<button type="button" data-prim="AlltoAll" aria-pressed="false">AlltoAll</button></div>
+  <div class="a3PanelHead collectiveTitle"><h3 id="opName">AllReduce · 求和并同步</h3><span>选择输出块，追踪它依赖的输入</span></div>
+  <div id="collectiveGrid"></div>
+  <div id="opTrace" aria-live="polite"></div>
+  <p id="opNote"></p>
+  <p class="a3Fine">示例使用四个 rank 和等长分块，归约运算为求和。高亮表示数据依赖，实际分轮、路由及并发度由 HCCL 算法与拓扑决定。</p>
+ </div>
+ <div class="a3Panel">
+  <h3>并行场景</h3>
+  <dl class="workloads"><div><dt>数据并行 DP</dt><dd>多副本同步梯度时可使用 AllReduce。按优化器状态分片时可用 ReduceScatter 分发归约结果。</dd></div><div><dt>张量并行 TP</dt><dd>根据切分方向，用 AllGather 拼接不同 rank 上的激活，或用 AllReduce 合并各自的部分和。</dd></div><div><dt>专家并行 EP</dt><dd>将 token 发往目标专家，结果再返回原 rank。均匀交换可用 AlltoAll，数量不等时可用 AlltoAllV。</dd></div></dl>
+ </div>
+ <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000007.html" target="_blank" rel="noopener">华为集合通信原语</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/developmentguide/hccl/hcclug/hcclug_000001.html" target="_blank" rel="noopener">HCCL 算法与链路</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 rank table</a></div>
+</section>
+  </div>
+ </div>
+</main>
+<script defer src="../../../hardware/systems/atlas-a3/views.js"></script>
+</body></html>
