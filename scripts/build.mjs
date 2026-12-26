@@ -3,6 +3,7 @@ import {library,cover,icon} from './library.mjs';
 
 function guide(entry, offline) {
   const {path,category:c,title,body,shortcuts=[],subtitle='',summary}=entry;
+  const explorer=entry.layout==='explorer';
   const base=offline?url:'../../../';
   const link=(dest,label)=>`<a href="${base}${dest}/">${esc(label)}</a>`;
   const breadcrumb=link(c.group.id,c.group.name)+' <i>/</i> '+link(c.path,c.name);
@@ -27,6 +28,9 @@ function guide(entry, offline) {
     if(attr==='src'||p.endsWith('.svg'))return attr+'="'+data(p)+'"';
     return 'href="'+url+p+'"';
   });
+  if(explorer){
+    content=content.replaceAll('{{brand}}',brand).replaceAll('{{download}}',download);
+  }
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -40,8 +44,8 @@ ${asset('assets/site.css')}
 ${extra('style.css')}
 </head>
 <body id="top">
-<a class="skip" href="#content">跳到正文</a>
-<div class="mast">
+<a class="skip" href="#${explorer?'work':'content'}">跳到正文</a>
+${explorer?content.trim():`<div class="mast">
  <div class="frame mastin">
   ${brand}
   <nav class="shortcuts" aria-label="快速访问">${nav}</nav>
@@ -53,7 +57,7 @@ ${extra('style.css')}
 ${content.trim()}
 </div>
 <div class="endbar"><div class="frame">${brand}<a class="return-library" href="${base}">返回资料库</a><a href="#top">回到顶部 ${icon('up')}</a></div></div>
-${asset('assets/site.js')}
+${asset('assets/site.js')}`}
 ${extra('script.js')}
 </body></html>`;
 }

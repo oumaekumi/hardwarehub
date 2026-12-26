@@ -23,7 +23,7 @@ function card(base,e){
       <div class="eyebrow"><span>${esc(e.category.name)}</span> ${esc(e.vendor||e.category.group.name)} <i></i> <time>${esc(e.date)}</time></div>
       <h3><a href="${href}">${esc(e.title)}</a>${e.subtitle?`<small>${esc(e.subtitle)}</small>`:''}</h3>
       <p>${esc(e.summary)}</p>
-      <div class="actions"><a class="primary" href="${href}">阅读专题 ${icon('arrow')}</a>
+      <div class="actions"><a class="primary" href="${href}">${e.layout==='explorer'?'打开资料库':'阅读专题'} ${icon('arrow')}</a>
         ${(e.shortcuts||[]).slice(0,3).map(([title,hash])=>`<a href="${href}#${esc(hash)}">${esc(title)}</a>`).join('')}
       </div>
     </div>

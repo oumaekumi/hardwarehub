@@ -1,13 +1,56 @@
-<header class="opening">
- <div class="frame cover">
-  <div class="intro">
-   <div class="kicker">{{breadcrumb}} <i>/</i> Atlas A3</div>
-   <h1>昇腾 <span>910C</span></h1>
-   <p class="subtitle">双裸片架构与推理性能</p>
-   <p class="lede">一颗芯片里有两个计算裸片，各自连接 64 GB 本地内存。跟着一个矩阵块，看数据从 HBM 进入计算核，再走向另一颗芯片。</p>
-   <div class="heroactions"><a class="solid" href="#flow"><svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2L16 9 4 16Z"/></svg>探索数据流</a><a class="outline" href="#arch">查看架构全图 <span aria-hidden="true">↓</span></a></div>
-   <div class="context">参考配置 <strong>CloudMatrix384</strong><span></span><a href="#model">试算推理瓶颈 ↗</a></div>
+<header class="deskbar">
+ <div class="deskrow">
+  {{brand}}
+  <div class="crumbs">{{breadcrumb}} <i>/</i> <a href="#chip">昇腾 910C</a></div>
+  <div id="finder" role="search" class="enhance">
+   <div class="query"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input id="lookup" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches" aria-label="搜索 910C 资料" placeholder="搜索参数、部件、术语或工具" autocomplete="off" maxlength="90"><kbd>/</kbd></div>
+   <div id="results" hidden><div id="matchTitle"></div><div id="matches" role="listbox" aria-label="匹配的资料"></div></div>
   </div>
+  <div class="tools">
+    <button type="button" id="bigger" title="大字阅读" aria-label="大字阅读" aria-pressed="false"><b>Aa</b></button>
+    <button type="button" id="terms" title="术语速查" aria-label="术语速查"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3q4-1 8 1 4-2 8-1v13q-4-1-8 1-4-2-8-1zM10 4v13"/></svg><span>术语表</span></button>
+{{download}}
+  </div>
+ </div>
+</header>
+<main>
+<div class="desk">
+ <aside class="railNav">
+  <button class="menuButton enhance" type="button" aria-expanded="false" aria-controls="sections"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span id="activePage">规格总览</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <nav id="sections" aria-label="资料导航">
+   <div class="navGroup">资料查询</div>
+   <a href="#chip" data-keys="昇腾 910C Ascend 双裸片 封装"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>规格总览</span></a>
+   <a href="#params" data-keys="筛选 对照表 CSV 导出"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM3 9h18M3 14.5h18M9 9v11"/></svg><span>参数查询</span></a>
+   <a href="#arch" data-keys="达芬奇 拓扑 设备 TS AI CPU DVPP SDMA 逻辑图 PNG SVG 下载"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>架构全图</span></a>
+   <div class="navGroup">架构与互联</div>
+   <a href="#flow" data-keys="矩阵乘法 Cube Vector MTE FixPipe RMSNorm 分发 MoE AIC AIV"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>核内数据流</span></a>
+   <a href="#memory" data-keys="内存 显存 权重 容量 分块 片上缓存 HBM L2 L1 UB"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>存储层次</span></a>
+   <a href="#network" data-keys="传输时延 通信 RDMA SIO 灵衢 HCCS 跨节点"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>互联带宽</span></a>
+   <div class="navGroup">算力与推理</div>
+   <a href="#spec" data-keys="型号 FP16 BF16 FP32 INT8 800T 800I Atlas 900 A3 FP8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>算力对照</span></a>
+   <a href="#model" data-keys="Roofline 计算器 矩阵乘法 线性层 算术强度 瓶颈"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 17l5-8 4 4 6-8M16 5h5v5"/></svg><span>性能估算</span></a>
+   <a href="#inference" data-keys="DeepSeek R1 MLA MoE token 延迟 吞吐 解码 预填充"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg><span>推理实测</span></a>
+   <div class="navGroup">工具与来源</div>
+   <a href="#check" data-keys="msprof CANN npu-smi topo 验证"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v17h14V4h-4M9 2h6v5H9zM8 14l3 3 5-6"/></svg><span>实机核对</span></a>
+   <a href="#refs" data-keys="论文 文档 官方 来源 规格表 拆解"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1v15"/></svg><span>参考资料</span></a>
+  </nav>
+  <a class="backHub" href="{{root}}hardware/npu/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> NPU 目录 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+ </aside>
+ <div class="workspace" id="work" tabindex="-1">
+ <section id="chip" class="view">
+   <div class="titleRow">
+    <div class="title"><h1>昇腾 910C</h1><span class="chipTag">NPU</span><span class="contextName">CloudMatrix384 参考配置</span></div>
+      <div class="toggle seg enhance" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="npu" aria-pressed="true">整颗 NPU</button><button type="button" data-unit="die" aria-pressed="false">单个 Die</button></div>
+   </div>
+   <div id="metrics" aria-live="polite">
+    <a href="#params" data-open-group="计算" class="metric" data-color="teal"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> 矩阵核 / 向量核</span><strong><b>48</b> AIC <i>/</i> <b>96</b> AIV</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#memory" class="metric" data-color="blue"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> HBM 容量</span><strong><b>128</b> GB</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#network" class="metric" data-color="purple"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg> HBM 峰值带宽</span><strong><b>3.2</b> TB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-query="灵衢" class="metric" data-color="copper"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg> 灵衢单向带宽</span><strong><b>392</b> GB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+   </div>
+   <div class="overview">
+    <div class="case">
+     <div class="casehead"><h2>封装结构</h2><a href="#arch"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 架构全图</a></div>
   <div class="package" data-focus="all">
    <div class="scene">
     <div id="pkgImage"><img width="720" height="395" src="{{root}}assets/ascend-910c/package.svg" alt="昇腾 910C 的双计算裸片和八栈 HBM 封装示意，非物理版图"></div>
@@ -18,64 +61,77 @@
      <button type="button" class="explode" aria-pressed="false" id="explode"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6 10 2 18 6 10 10Z M2 10 10 14 18 10 M2 14 10 18 18 14"/></svg><span>分层查看</span></button>
     </div>
    </div>
-   <div id="partRead" aria-live="polite">封装示意图 · 点击标注，查看各部件的作用</div>
-  </div>
- </div>
-</header>
-<main>
- <div class="rail"><div class="frame quick">
-    <div class="metricunit">
-      <div class="metriclabel"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5Zm4 4h6v6H9Zm-7 0h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3M9 19v3m6-3v3"/></svg> <b>统计范围</b></div>
-      <div class="seg" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="npu" aria-pressed="true">整颗 NPU</button><button type="button" data-unit="die" aria-pressed="false">单个 Die</button></div>
+     <div class="tipLine" id="partRead" aria-live="polite">双裸片封装示意 · 选择部件查看参数</div>
     </div>
-    <dl id="metrics" aria-live="polite">
-      <div><dt>矩阵核 · 向量核</dt><dd><b>48</b> AIC <i>/</i> <b>96</b> AIV</dd></div>
-      <div><dt>HBM 容量</dt><dd><b>128</b> GB</dd></div>
-      <div><dt>本地 HBM 峰值带宽</dt><dd><b>3.2</b> TB/s</dd></div>
-      <div><dt>灵衢单向带宽</dt><dd><b>392</b> GB/s</dd></div>
-    </dl>
- </div></div>
- <div class="frame layout">
-  <aside class="contents">
-      <div class="navtitle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12"/></svg> 专题目录</div>
-   <nav aria-label="文章目录" id="toc">
-    <a href="#chip" aria-current="location"><span>01</span>双裸片架构</a>
-    <a href="#flow"><span>02</span>核内数据流</a>
-    <a href="#network"><span>03</span>互联与带宽</a>
-    <a href="#spec"><span>04</span>算力与型号</a>
-    <a href="#model"><span>05</span>性能估算</a>
-    <a href="#inference"><span>06</span>推理实测</a>
-    <a href="#check"><span>07</span>实机验证</a>
-    <a href="#refs"><span>08</span>参考资料</a>
-   </nav>
-   <div class="readerTools enhance">
-    <button type="button" id="bigger" title="大字阅读" aria-label="大字阅读" aria-pressed="false"><b>Aa</b> 大字阅读</button>
-    <button type="button" id="terms" title="术语速查" aria-label="术语速查"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3q4-1 8 1 4-2 8-1v13q-4-1-8 1-4-2-8-1zM10 4v13"/></svg> 术语速查</button>
    </div>
-  </aside>
-  <article>
-<section id="chip">
-<h2><span>01　/　封装与设备</span>一颗 NPU，为什么能看到两个设备？</h2>
-<p>在 CloudMatrix384 的 910C 上，每个计算裸片（Die）对应一个 Device。两个裸片各有 <strong>24 个矩阵核（AIC）和 48 个向量核（AIV）</strong>。每侧直连四栈 16 GB HBM，本地容量为 64 GB。整颗的 128 GB 分属两侧。</p>
-<div class="lab fitlab enhance">
- <div class="labtop"><h3>模型权重放得下吗？</h3><div class="toggle" role="group" aria-label="权重精度">
-  <button type="button" data-bits="16" aria-pressed="true">BF16</button><button type="button" data-bits="8" aria-pressed="false">INT8</button>
- </div></div>
- <label class="rangeHead" for="weights">参数量 <output id="params" for="weights">400 亿</output></label>
- <input type="range" id="weights" min="1" max="160" value="40" aria-label="模型参数量，单位十亿">
- <div class="rangeEnd"><span>10 亿</span><span>1,600 亿</span></div>
- <div class="budget">
- <div><div><b>单个 Device</b><span id="flag0"></span></div><div class="track"><i id="fill0"></i></div><div class="capacity" id="cap0"></div></div>
- <div><div><b>两个 Device 均分</b><span id="flag1"></span></div><div class="track"><i id="fill1"></i></div><div class="capacity" id="cap1"></div></div>
- </div>
- <p class="verdict" id="fits" aria-live="polite"></p>
- <p class="note">按十进制 GB 计算裸权重。两路均分假设算子支持相应切分，实际部署还要预留 KV 缓存、工作区、通信缓冲和量化元数据。</p>
-</div>
-<p>按<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html">华为集合通信库 HCCL 的 A3 rank table 说明</a>，每颗物理 NPU 包含两个 Device，每个 Device 对应一个通信进程编号（rank）。在这个配置下，一台 8 颗 NPU 的计算节点有 16 个 Device，满配 48 台共有 768 个 Device。容器实际可见数量取决于分配情况。</p>
-<noscript><div class="aside"><strong>部署例子</strong>　假设一份稠密权重有 400 亿个 BF16 参数，裸权重就占 80 GB。单个 64 GB Device 放不下。若算子支持两路张量并行，理想均分后每侧约 40 GB，还要给 KV 缓存、工作区、通信缓冲和运行时留空间。优先核对两个 rank 是否在同一物理封装。</div></noscript>
-<p class="source">物理封装、模组、处理器和 Device 在不同产品文档中命名可能不同。本文用“物理 NPU”表示双计算裸片封装。GB、TB 和带宽沿用来源标注，算例中 1 GB = 10⁹ B，1 MiB = 2²⁰ B。</p>
-<figure id="arch">
-<div class="act"><strong>910C 逻辑架构全图</strong><button type="button" id="archopen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 放大查看</button><a href="{{root}}assets/ascend-910c/architecture.svg" download="Ascend-910C-Architecture.svg" id="archsvg">下载 SVG</a><a href="{{root}}assets/ascend-910c/architecture.png" download="Ascend-910C-Architecture.png" id="archpng">下载 PNG</a></div>
+   <div class="inspector">
+    <div class="cardhead"><h2>部件详情</h2><a href="#params">全部参数 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="parts enhance" role="group" aria-label="切换封装部件">
+     <button type="button" data-part="all" aria-pressed="true">封装</button>
+     <button type="button" data-part="die" aria-pressed="false">Die</button>
+     <button type="button" data-part="hbm" aria-pressed="false">HBM</button>
+     <button type="button" data-part="sio" aria-pressed="false">SIO</button>
+    </div>
+    <div class="partInfo" aria-live="polite">
+     <div class="sketch" aria-hidden="true"><div class="dieShape d0"><div class="squares"><i></i><i></i><i></i><i></i></div><b>Die 0</b></div><div class="linkShape">SIO<span>⟷</span></div><div class="dieShape d1"><div class="squares"><i></i><i></i><i></i><i></i></div><b>Die 1</b></div></div>
+     <dl id="attributes"><div><dt>计算裸片</dt><dd>2 个</dd></div><div><dt>逻辑设备</dt><dd>2 个 Device</dd></div><div><dt>本地内存</dt><dd>2 × 64 GB</dd></div></dl>
+     <a id="morePart" href="#arch">逻辑架构与设备映射 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="params" class="view">
+  <div class="toolbar"><h2>参数查询</h2><span id="shown" role="status">31 项</span>
+   <div class="tableTools enhance"><label><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input type="search" id="filter" placeholder="筛选名称、数值或单位" aria-label="在参数中筛选" maxlength="90" autocomplete="off"></label>
+   <button type="button" id="csv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button></div>
+  </div>
+  <div class="filters enhance" role="group" aria-label="参数分类"><button type="button" data-filter="" aria-pressed="true">全部</button><button type="button" data-filter="计算" aria-pressed="false">计算</button><button type="button" data-filter="存储" aria-pressed="false">存储</button><button type="button" data-filter="互联" aria-pressed="false">互联</button><button type="button" data-filter="封装" aria-pressed="false">封装</button><button type="button" data-filter="推理" aria-pressed="false">推理</button><button type="button" id="unpin" hidden>显示全部</button></div>
+  <div class="dataBox">
+   <table id="specTable" aria-label="整颗 NPU 与单个 Die 并排对照">
+    <thead><tr><th scope="col">参数名称</th><th scope="col">整颗 NPU</th><th scope="col">单个 Die</th><th scope="col">配置与口径</th><th scope="col">来源</th></tr></thead>
+    <tbody>
+  <tr data-key="aic" data-group="计算" data-alias="AI Core 矩阵单元 核心数量"><th scope="row"><a href="#flow">矩阵核 AIC <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>48 个</td><td>24 个</td><td>矩阵乘加 · Cube</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="aiv" data-group="计算" data-alias="向量计算 核心数量"><th scope="row"><a href="#flow">向量核 AIV <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>96 个</td><td>48 个</td><td>逐元素运算与归约 · Vector</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="hbm" data-group="存储" data-alias="显存 内存 权重 高带宽内存"><th scope="row"><a href="#memory">HBM 容量 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>128 GB</td><td>64 GB</td><td>本地容量分属两个裸片</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="band" data-group="存储" data-alias="3200 1600 GB/s 内存带宽 显存"><th scope="row"><a href="#network">HBM 峰值带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>3.2 TB/s</td><td>1.6 TB/s</td><td>整颗值为两侧并发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="ub" data-group="互联" data-alias="UB Unified Bus HCCS 互联"><th scope="row"><a href="#network">灵衢单向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>392 GB/s</td><td>196 GB/s</td><td>超节点内 · 发送方向</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sio" data-group="互联" data-alias="D2D 跨裸片 互连"><th scope="row"><a href="#network">SIO 单向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>270 GB/s</td><td>—</td><td>封装内两裸片之间，单向</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="cube" data-group="计算" data-alias="矩阵 算力 浮点 计算峰值 半精度"><th scope="row"><a href="#model">FP16 Cube 峰值 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 708 TFLOPS</td><td>≈ 354 TFLOPS</td><td>752T 配置 · 工程估算</td><td><a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/" target="_blank" rel="noopener">硬件指南 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="devices" data-group="封装" data-alias="Device HCCL 卡数 进程 rank"><th scope="row"><a href="#arch">逻辑设备 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>2 个</td><td>1 个</td><td>A3 rank table 定义</td><td><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">HCCL <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="dies" data-group="封装" data-alias="Die 芯片 封装"><th scope="row"><a href="#arch">计算裸片 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>2 个</td><td>1 个</td><td>双裸片封装</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="stacks" data-group="封装" data-alias="HBM stack 显存 内存"><th scope="row"><a href="#memory">HBM 堆栈 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>8 栈</td><td>4 栈</td><td>每栈 16 GB</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="formats" data-group="计算" data-alias="量化 数据格式 数值格式 算力"><th scope="row"><a href="#spec">主要计算精度 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">FP16 · BF16 · INT8</td><td>论文列出的数据类型</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="vec" data-group="计算" data-alias="向量 算力 浮点"><th scope="row"><a href="#spec">FP16 Vector 峰值 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 44 TFLOPS</td><td>≈ 22 TFLOPS</td><td>752T 配置 · 工程估算</td><td><a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/" target="_blank" rel="noopener">硬件指南 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="fpHi" data-group="计算" data-alias="算力 800T 产品 折算"><th scope="row"><a href="#spec">FP16 峰值 · 高配 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>800 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 307.2 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="fpLo" data-group="计算" data-alias="算力 752T 产品 折算"><th scope="row"><a href="#spec">FP16 峰值 · 另一配置 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>≈ 752 TFLOPS</td><td>—</td><td>Atlas 900 A3 · 288.7 PFLOPS ÷ 384</td><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为规格 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="l2" data-group="存储" data-alias="缓存 二级 缓冲"><th scope="row"><a href="#memory">L2 Cache <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>192 MiB</td><td>Ascend910_9382 示例 · 核间共享</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="l1" data-group="存储" data-alias="缓存 缓冲 矩阵核"><th scope="row"><a href="#memory">L1 Buffer <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">512 KiB / AIC</td><td>910_93 示例 · 可复用矩阵块</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="l0ab" data-group="存储" data-alias="缓冲区 矩阵核"><th scope="row"><a href="#memory">L0A / L0B <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">各 64 KiB / AIC</td><td>910_93 示例 · 左右操作数</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="l0c" data-group="存储" data-alias="缓存 累加 矩阵核"><th scope="row"><a href="#memory">L0C <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">128 KiB / AIC</td><td>910_93 示例 · 累加结果</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="localub" data-group="存储" data-alias="UB 缓存 向量核"><th scope="row"><a href="#memory">Unified Buffer <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td colspan="2">192 KiB / AIV</td><td>910_93 示例 · 向量核本地缓冲</td><td><a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/" target="_blank" rel="noopener">FlagGems <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="sioboth" data-group="互联" data-alias="D2D 跨裸片"><th scope="row"><a href="#network">SIO 双向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>540 GB/s</td><td>—</td><td>封装内 · 收发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="uboth" data-group="互联" data-alias="UB Unified Bus HCCS"><th scope="row"><a href="#network">灵衢双向带宽 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>784 GB/s</td><td>392 GB/s</td><td>超节点内 · 收发合计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="rdma" data-group="互联" data-alias="网卡 带宽 RoCE Gbps"><th scope="row"><a href="#network">RDMA 单向线速 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>400 Gb/s</td><td>200 Gb/s</td><td>跨超节点 · 按比特计</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="rdmaB" data-group="互联" data-alias="跨超节点 带宽"><th scope="row"><a href="#network">RDMA 字节速率 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>50 GB/s</td><td>25 GB/s</td><td>单向线速 ÷ 8，未扣协议开销</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="ubports" data-group="互联" data-alias="UB Unified Bus 端口"><th scope="row"><a href="#network">灵衢链路 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>14 条</td><td>7 条</td><td>每条 224 Gb/s</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">图 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="read" data-group="互联" data-alias="互联 灵衢 通信 带宽"><th scope="row"><a href="#network">跨节点读取 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>164 GB/s</td><td>同一超节点读取另一颗 NPU · 实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="lat" data-group="互联" data-alias="延迟 latency 灵衢"><th scope="row"><a href="#network">跨节点读时延 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1.9 μs</td><td>读取同一超节点另一颗 NPU 的 512 B</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=9" target="_blank" rel="noopener">表 1 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="dense" data-group="推理" data-alias="GEMM 量化 算力算子"><th scope="row"><a href="#inference">INT8 矩阵利用率 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>77.4%–82.7%</td><td>5 组形状 · 单裸片实测</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=49" target="_blank" rel="noopener">表 10 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="mla" data-group="推理" data-alias="注意力 推理 1346 DeepSeek"><th scope="row"><a href="#inference">访存密集型 MLA <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>—</td><td>1,346 GB/s</td><td>HBM 带宽利用率 84.1%</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=48" target="_blank" rel="noopener">表 9 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="prefill" data-group="推理" data-alias="推理 Prefill 5655"><th scope="row"><a href="#inference">预填充吞吐 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>5,655 token/s</td><td>—</td><td>DeepSeek-R1 · 4,096 输入 · 默认</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=40" target="_blank" rel="noopener">表 3 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="dec50" data-group="推理" data-alias="推理 Decode 1943 延迟 TPOT"><th scope="row"><a href="#inference">解码吞吐 · 50 ms <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>1,943 token/s</td><td>—</td><td>DeepSeek-R1 · 批量 96 · 49.4 ms</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=41" target="_blank" rel="noopener">表 5 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+  <tr data-key="dec15" data-group="推理" data-alias="推理 Decode 延迟 TPOT"><th scope="row"><a href="#inference">解码吞吐 · 15 ms <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>538 token/s</td><td>—</td><td>DeepSeek-R1 · 批量 8 · 14.9 ms</td><td><a href="https://arxiv.org/pdf/2506.12708v2#page=41" target="_blank" rel="noopener">表 5 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></td></tr>
+    </tbody>
+   </table>
+   <div id="none" hidden>未找到匹配参数。<button id="resetFilter" type="button">清除筛选</button></div>
+  </div>
+  <button type="button" id="showMore" class="enhance">查看全部 31 项参数 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+  <p class="note">“—”表示该范围不适用或来源未单列。按核统计的容量跨列显示。图表编号对应 <a href="https://arxiv.org/pdf/2506.12708v2#page=11">CloudMatrix384 v2</a>。点击参数名称可打开相关视图。</p>
+ </section>
+<section class="view" id="arch">
+ <div class="titleRow"><div class="title"><h2>架构全图</h2><span class="contextName">双裸片封装与核内逻辑结构</span></div><a href="#flow" class="related">核内数据流 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <figure>
+<div class="act"><strong>整颗 NPU · 逻辑示意</strong><button type="button" id="archopen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 放大查看</button><a href="{{root}}assets/ascend-910c/architecture.svg" download="Ascend-910C-Architecture.svg" id="archsvg">下载 SVG</a><a href="{{root}}assets/ascend-910c/architecture.png" download="Ascend-910C-Architecture.png" id="archpng">下载 PNG</a></div>
 <div class="regions enhance" aria-label="查看架构局部"><span>定位到</span><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">SIO 与灵衢</button><button type="button" data-view="cube">矩阵核</button><button type="button" data-view="vector">向量核</button></div>
 <button type="button" class="archpic" id="archtrigger" aria-label="放大查看昇腾 910C 逻辑架构与数据流">
 <img id="a910diagram" src="{{root}}assets/ascend-910c/architecture.svg" alt="910C 的双裸片封装与核内数据通路，选择图片可放大" width="1800" height="1790">
@@ -87,8 +143,11 @@
 <div class="regions enhance"><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">互联</button><button type="button" data-view="cube">矩阵核</button><button type="button" data-view="vector">向量核</button></div>
 <div id="archpane" tabindex="0"><img id="archlarge" alt="昇腾 910C 逻辑架构全图，可拖动查看各部分" width="1800" height="1790" draggable="false"></div>
 </dialog>
-<p><strong>按任务找模块。</strong> 主机通过 CANN 提交任务，设备侧 TS 负责调度。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/commopdev/hcclopdevapi_07_0076.html">AI CPU 可参与通信任务的展开</a>。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">SDMA</a> 承担数据传输，<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/aclcppdevg_000049.html">DVPP</a> 提供图像缩放、视频解码等媒体处理能力。下半图的 Scalar 位于计算核内，负责单个核的指令控制。</p>
-<details id="shortarch"><summary>展开双裸片和显存带宽简图</summary>
+<details class="notes"><summary>计算裸片与 Device 映射</summary><p>在 CloudMatrix384 的 910C 上，每个计算裸片（Die）对应一个 Device。两个裸片各有 <strong>24 个矩阵核（AIC）和 48 个向量核（AIV）</strong>。每侧直连四栈 16 GB HBM，本地容量为 64 GB。整颗的 128 GB 分属两侧。</p><p>按<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html">华为集合通信库 HCCL 的 A3 rank table 说明</a>，每颗物理 NPU 包含两个 Device，每个 Device 对应一个通信进程编号（rank）。在这个配置下，一台 8 颗 NPU 的计算节点有 16 个 Device，满配 48 台共有 768 个 Device。容器实际可见数量取决于分配情况。</p>
+<noscript><div class="aside"><strong>部署例子</strong>　假设一份稠密权重有 400 亿个 BF16 参数，裸权重就占 80 GB。单个 64 GB Device 放不下。若算子支持两路张量并行，理想均分后每侧约 40 GB，还要给 KV 缓存、工作区、通信缓冲和运行时留空间。优先核对两个 rank 是否在同一物理封装。</div></noscript>
+<p class="source">物理封装、模组、处理器和 Device 在不同产品文档中命名可能不同。本文用“物理 NPU”表示双计算裸片封装。GB、TB 和带宽沿用来源标注，算例中 1 GB = 10⁹ B，1 MiB = 2²⁰ B。</p></details>
+<details class="notes"><summary>任务控制、传输与媒体处理</summary><p>主机通过 CANN 提交任务，设备侧 TS 负责调度。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/commopdev/hcclopdevapi_07_0076.html">AI CPU 可参与通信任务的展开</a>。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">SDMA</a> 承担数据传输，<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/aclcppdevg_000049.html">DVPP</a> 提供图像缩放、视频解码等媒体处理能力。下半图的 Scalar 位于计算核内，负责单个核的指令控制。</p></details>
+<details id="shortarch"><summary>双裸片与显存带宽简图</summary>
 <figure>
 <div class="panel">
 <div class="key"><span><i></i>矩阵核 AIC</span><span><i></i>向量核 AIV</span><span>每组 1 AIC + 2 AIV</span></div>
@@ -108,9 +167,8 @@
 </figure>
 </details>
 </section>
-<section id="flow">
-<h2><span>02　/　达芬奇架构</span>数据怎样到达 Cube 和 Vector？</h2>
-<p>Host 侧的框架通过 CANN 提交算子和数据地址。设备侧的标量单元（Scalar）处理循环、分支与地址计算，向计算、搬运等独立队列发指令。A3 采用分离架构，矩阵核与向量核有各自的控制逻辑和本地缓冲，可以并行工作。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">Ascend C 硬件架构与指令流</a></p>
+<section class="view" id="flow">
+ <div class="titleRow"><div class="title"><h2>核内数据流</h2><span class="contextName">达芬奇架构 · 搬运与计算</span></div><a href="#memory" class="related">存储层次 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="flowdeck">
 <div class="flowchoices enhance" role="group" aria-label="选择数据通路">
 <button type="button" data-path="0" aria-controls="path0" aria-pressed="true">矩阵乘法</button>
@@ -130,9 +188,7 @@
  </div>
  <div class="stageNote enhance"><b></b><p></p></div>
  <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
- <p class="note">常见分块路径。MTE 是数据搬运引擎。部分指令可以从 GM 直接载入 L0A/B，也可以让 FixPipe 将 L0C 结果送回 L1 复用。路径选择取决于算子和数据布局。</p>
-
-<p>以 FP16 为例，Cube 可对两个 16 × 16 小矩阵做乘加。工程上把大矩阵沿 M、N、K 三个维度切块，多个核分担不同输出区域。同一输出块在 K 方向反复累加，等结果完成再写出。若权重块还在 L1 中，下一组输入可以复用它。</p>
+<details class="notes"><summary>算子实现与路径说明</summary> <p class="note">MTE 是数据搬运引擎。部分指令可以从 GM 直接载入 L0A/B，也可以让 FixPipe 将 L0C 结果送回 L1 复用。路径选择取决于算子和数据布局。</p><p>以 FP16 为例，Cube 可对两个 16 × 16 小矩阵做乘加。工程上把大矩阵沿 M、N、K 三个维度切块，多个核分担不同输出区域。同一输出块在 K 方向反复累加，等结果完成再写出。若权重块还在 L1 中，下一组输入可以复用它。</p></details>
 </div>
 <div id="path1" class="flowpath">
  <h3>向量计算　RMSNorm</h3>
@@ -145,9 +201,7 @@
  </div>
  <div class="stageNote enhance"><b></b><p></p></div>
  <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
- <p class="note">这里的 UB 是向量核本地的 Unified Buffer。网络架构中 UB 则指 Unified Bus，即灵衢总线。</p>
-
-<p>RMSNorm 要对输入行求平方均值，再根据缩放系数归一化。把中间值留在本地 UB，可以减少重复读取同一行的次数。</p>
+<details class="notes"><summary>算子实现与路径说明</summary> <p class="note">这里的 UB 是向量核本地的 Unified Buffer。网络架构中 UB 则指 Unified Bus，即灵衢总线。</p><p>RMSNorm 要对输入行求平方均值，再根据缩放系数归一化。把中间值留在本地 UB，可以减少重复读取同一行的次数。</p></details>
 </div>
 <div id="path2" class="flowpath">
  <h3>核间交接　矩阵乘与激活</h3>
@@ -159,7 +213,7 @@
  </div>
  <div class="stageNote enhance"><b></b><p></p></div>
  <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
- <p>A3 上常见做法是 AIC 经 FixPipe 把 L0C 结果写到约定的全局地址，按块同步后，AIV 用 MTE2 把数据读到 UB。GM 是全局地址空间，L2 会缓存普通 DMA 访问，命中时能减少实际 HBM 流量。不能把每次逻辑上的 GM 读写都算成一次完整的 HBM 往返。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems §1</a> · <a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">硬件指南 §4</a></p>
+<details class="notes"><summary>算子实现与路径说明</summary> <p>A3 上常见做法是 AIC 经 FixPipe 把 L0C 结果写到约定的全局地址，按块同步后，AIV 用 MTE2 把数据读到 UB。GM 是全局地址空间，L2 会缓存普通 DMA 访问，命中时能减少实际 HBM 流量。不能把每次逻辑上的 GM 读写都算成一次完整的 HBM 往返。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems §1</a> · <a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">硬件指南 §4</a></p></details>
 </div>
 <div id="path3" class="flowpath">
  <h3>专家分发　AIV-direct</h3>
@@ -171,11 +225,39 @@
  </div>
  <div class="stageNote enhance"><b></b><p></p></div>
  <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
- <p>CloudMatrix-Infer 的 AIV-direct 方案让向量核把处理好的 token 直接写入目标专家的预分配缓冲区，减少一次本地中转。专家完成计算后，再由 Combine 送回结果。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></p>
+<details class="notes"><summary>算子实现与路径说明</summary> <p>CloudMatrix-Infer 的 AIV-direct 方案让向量核把处理好的 token 直接写入目标专家的预分配缓冲区，减少一次本地中转。专家完成计算后，再由 Combine 送回结果。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></p></details>
 </div>
 </div>
-<h3>存储层次与分块预算</h3>
-<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<details class="notes"><summary>Host、Scalar 与指令队列</summary><p>Host 侧的框架通过 CANN 提交算子和数据地址。设备侧的标量单元（Scalar）处理循环、分支与地址计算，向计算、搬运等独立队列发指令。A3 采用分离架构，矩阵核与向量核有各自的控制逻辑和本地缓冲，可以并行工作。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">Ascend C 硬件架构与指令流</a></p></details>
+</section>
+<section class="view" id="memory">
+ <div class="titleRow"><div class="title"><h2>存储层次</h2><span class="contextName">HBM 与核内缓冲区</span></div><a href="#model" class="related">性能估算 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div class="lab memoryMap">
+ <div class="labtop"><h3>存储层次</h3><span>参考容量 · 选择存储单元查看用途</span></div>
+ <div class="memoryRoute" role="group" aria-label="片上存储与 HBM">
+  <button type="button" data-mem="0" aria-pressed="true"><b>HBM</b>64 GB / Die</button>
+  <span>⇄</span><button type="button" data-mem="1"><b>L2</b>192 MiB / Die</button>
+  <div class="memFork"><div><span>AIC</span><button type="button" data-mem="2"><b>L1</b>512 KiB</button><button type="button" data-mem="3"><b>L0A / L0B</b>各 64 KiB</button><button type="button" data-mem="4"><b>L0C</b>128 KiB</button></div>
+  <div><span>AIV</span><button type="button" data-mem="5"><b>UB</b>192 KiB</button></div></div>
+ </div>
+ <p id="memHint" class="verdict" aria-live="polite">HBM 存放权重、输入和 KV 缓存。</p>
+ <p class="note">按资源归属分组。HBM 为 CloudMatrix384 配置，片上容量采用 910_93 示例，L2 对应 Ascend910_9382。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">容量来源</a></p>
+</div>
+<div class="lab fitlab enhance">
+ <div class="labtop"><h3>权重容量估算</h3><div class="toggle" role="group" aria-label="权重精度">
+  <button type="button" data-bits="16" aria-pressed="true">BF16</button><button type="button" data-bits="8" aria-pressed="false">INT8</button>
+ </div></div>
+ <label class="rangeHead" for="weights">参数量 <output id="weightCount" for="weights">400 亿</output></label>
+ <input type="range" id="weights" min="1" max="160" value="40" aria-label="模型参数量，单位十亿">
+ <div class="rangeEnd"><span>10 亿</span><span>1,600 亿</span></div>
+ <div class="budget">
+ <div><div><b>单个 Device</b><span id="flag0"></span></div><div class="track"><i id="fill0"></i></div><div class="capacity" id="cap0"></div></div>
+ <div><div><b>两个 Device 均分</b><span id="flag1"></span></div><div class="track"><i id="fill1"></i></div><div class="capacity" id="cap1"></div></div>
+ </div>
+ <p class="verdict" id="fits" aria-live="polite"></p>
+ <p class="note">按十进制 GB 计算裸权重。两路均分假设算子支持相应切分，实际部署还要预留 KV 缓存、工作区、通信缓冲和量化元数据。</p>
+</div>
+<details class="notes"><summary>逐层容量、用途与分块预算</summary><div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
 <thead><tr><th>存储层</th><th>参考容量</th><th>范围与作用</th></tr></thead><tbody>
 <tr><td>HBM / GM</td><td>64 GB / Die</td><td>存放权重、输入、KV 缓存和大工作区。GM 是编程视角。</td></tr>
 <tr><td>L2 Cache</td><td>192 MiB / Die</td><td>示例型号 Ascend910_9382 的核间共享缓存，由硬件管理。</td></tr>
@@ -185,13 +267,12 @@
 <tr><td>Unified Buffer</td><td>192 KiB / AIV</td><td>向量输入、输出、中间结果和多缓冲区共同占用。</td></tr>
 </tbody></table></div>
 <p class="source">HBM 取自论文图 3。片上容量按<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems 的 910_93 配置表和 9382 示例</a>列出。部分 93xx 型号的 L2、内存、核数有所不同，实际开发应使用 <a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/850/API/ascendcopapi/atlasascendc_api_07_1034.html">GetCoreMemSize</a> 按目标芯片查询。</p>
-<div class="aside"><strong>怎么算一个分块能不能放下？</strong>　若 M = N = 128、K 分块为 128，两个 FP16 输入块各占 32 KiB。给 L0A、L0B 分别开双缓冲，各占 64 KiB。一个 FP32 输出块占 L0C 的 64 KiB。这样可让 Cube 计算当前块时，MTE1 预取下一块。容量刚好装下只是第一步，还要检查数据布局、对齐、同步及其他临时空间。</div>
+<div class="aside"><strong>128 × 128 分块算例</strong>　若 M = N = 128、K 分块为 128，两个 FP16 输入块各占 32 KiB。给 L0A、L0B 分别开双缓冲，各占 64 KiB。一个 FP32 输出块占 L0C 的 64 KiB。这样可让 Cube 计算当前块时，MTE1 预取下一块。容量刚好装下只是第一步，还要检查数据布局、对齐、同步及其他临时空间。</div></details>
 </section>
-<section id="network">
-<h2><span>03　/　带宽与时延</span>先看数据跨过了哪一层</h2>
-<p>CloudMatrix384 包含 48 个计算节点，每节点有 8 颗 910C、4 颗鲲鹏 CPU 和 7 颗一级交换芯片。同节点跨模组走 HCCS 一级交换，跨节点再经过二级交换，跨超节点则可以走独立的 RDMA 网络。这里的一级、二级指交换层级，与片上缓存 L1、L2 无关。</p>
+<section class="view" id="network">
+ <div class="titleRow"><div class="title"><h2>互联带宽</h2><span class="contextName">带宽、单段传输与访问时延</span></div><a href="#arch" class="related">架构全图 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="lab transfer enhance">
- <div class="labtop"><h3>传输同一块数据需要多久？</h3><div class="toggle" role="group" aria-label="选择传输量，单位 MiB">
+ <div class="labtop"><h3>链路带宽与传输时间</h3><div class="toggle" role="group" aria-label="选择传输量，单位 MiB">
   <button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="true">16 MiB</button><button type="button" data-size="128" aria-pressed="false">128 MiB</button>
  </div></div>
  <div class="compareHead"><span>每裸片 · 单向</span><span>峰值带宽</span><span>纯传输下限</span></div>
@@ -201,7 +282,16 @@
  <div class="xfer" data-rate="25"><b>跨超节点 RDMA</b><span>25 GB/s</span><div class="track"><i style="width:1.5625%"></i></div><output></output></div>
  <p class="note">条长表示相对带宽。耗时按数据量除以峰值带宽计算，只算单段传输，未计协议开销、排队和启动延迟。RDMA 的 200 Gb/s 已换算为 25 GB/s。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">论文图 3</a></p>
 </div>
-<details><summary>查看物理接口、聚合带宽与方向定义</summary>
+<div class="sheet"><h3>512 B 访问延迟与大块传输带宽</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
+<thead><tr><th>每裸片，单向</th><th class="num">同节点带宽</th><th class="num">跨节点带宽</th><th class="num">同节点 512 B</th><th class="num">跨节点 512 B</th></tr></thead>
+<tbody><tr><td>读另一颗 NPU</td><td class="num">167 GB/s</td><td class="num">164 GB/s</td><td class="num">1.2 μs</td><td class="num">1.9 μs</td></tr>
+<tr><td>写另一颗 NPU</td><td class="num">137 GB/s</td><td class="num">135 GB/s</td><td class="num">1.3 μs</td><td class="num">2.1 μs</td></tr>
+<tr><td>读 CPU 内存</td><td class="num">151 GB/s</td><td class="num">147 GB/s</td><td class="num">1.0 μs</td><td class="num">1.7 μs</td></tr>
+</tbody></table></div>
+<p class="source">摘算自 <a href="https://arxiv.org/pdf/2506.12708v2#page=9">CloudMatrix384 v2 表 1</a>。带宽和 512 B 访问时延分开测试。所有“跨节点”均在同一个超节点内，表中没有测跨超节点 RDMA。</p>
+</div>
+<details><summary>物理接口、聚合带宽与方向定义</summary>
 <div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
 <thead><tr><th>数据路径</th><th>峰值或线速</th><th>使用时要注意</th></tr></thead><tbody>
 <tr><td>本地 HBM</td><td>1,600 GB/s 每裸片</td><td>两侧并发访问本地内存，聚合上限 3,200 GB/s。</td></tr>
@@ -211,27 +301,18 @@
 </tbody></table></div>
 <p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=10">论文图 2–5</a> · <a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">华为 D2D 双向带宽</a> · <a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html">SIO 与 HCCS 拓扑</a>。Gb/s 表示比特，GB/s 表示字节，前者除以 8 得到后者。</p>
 </details>
-<h3>跨节点读一个小块要多等多久？</h3>
-<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
-<thead><tr><th>每裸片，单向</th><th class="num">同节点带宽</th><th class="num">跨节点带宽</th><th class="num">同节点 512 B</th><th class="num">跨节点 512 B</th></tr></thead>
-<tbody><tr><td>读另一颗 NPU</td><td class="num">167 GB/s</td><td class="num">164 GB/s</td><td class="num">1.2 μs</td><td class="num">1.9 μs</td></tr>
-<tr><td>写另一颗 NPU</td><td class="num">137 GB/s</td><td class="num">135 GB/s</td><td class="num">1.3 μs</td><td class="num">2.1 μs</td></tr>
-<tr><td>读 CPU 内存</td><td class="num">151 GB/s</td><td class="num">147 GB/s</td><td class="num">1.0 μs</td><td class="num">1.7 μs</td></tr>
-</tbody></table></div>
-<p class="source">摘算自 <a href="https://arxiv.org/pdf/2506.12708v2#page=9">CloudMatrix384 v2 表 1</a>。带宽和 512 B 访问时延分开测试。所有“跨节点”均在同一个超节点内，表中没有测跨超节点 RDMA。</p>
-<p>同一超节点内跨节点读取另一颗 NPU 时，带宽下降约 1.8%，但单次小块读取时延增加 0.7 μs，约为 58%。因此，评估大量小消息时应测端到端时延和同步等待。只看大块传输带宽很容易低估代价。</p>
+<details class="notes"><summary>节点拓扑与时延差异</summary><p>CloudMatrix384 包含 48 个计算节点，每节点有 8 颗 910C、4 颗鲲鹏 CPU 和 7 颗一级交换芯片。同节点跨模组走 HCCS 一级交换，跨节点再经过二级交换，跨超节点则可以走独立的 RDMA 网络。这里的一级、二级指交换层级，与片上缓存 L1、L2 无关。</p><p>同一超节点内跨节点读取另一颗 NPU 时，带宽下降约 1.8%，但单次小块读取时延增加 0.7 μs，约为 58%。因此，评估大量小消息时应测端到端时延和同步等待。只看大块传输带宽很容易低估代价。</p></details>
 </section>
-<section id="spec">
-<h2><span>04　/　规格</span>为什么同是 A3，算力却有多个数值？</h2>
-<p>华为公布的 Atlas 900 A3 有两档 FP16 峰值。按满配 384 颗物理 NPU 折算，每颗约为 <strong>800 或 752 TFLOPS</strong>。估算矩阵乘耗时，还要单独看矩阵核的算力。</p>
-<figure class="specBars">
+<section class="view" id="spec">
+ <div class="titleRow"><div class="title"><h2>算力对照</h2><span class="contextName">Atlas A3 系列 · 整机折算</span></div><a href="#model" class="related">性能估算 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<figure class="specBars"><div class="labtop"><h3>单颗 FP16 峰值</h3><span>单位 · TFLOPS</span></div>
  <div><span>900 A3 高配</span><div class="track"><i style="width:100%"></i></div><b>800 T</b></div>
  <div><span>900 A3 另一配置</span><div class="track"><i style="width:94%"></i></div><b>≈ 752 T</b></div>
  <div><span>800T A3</span><div class="track"><i style="width:93.75%"></i></div><b>≈ 750 T</b></div>
  <div><span>800I A3</span><div class="track"><i style="width:70%"></i></div><b>560 T</b></div>
  <figcaption>整机 FP16 峰值除以物理 NPU 数量，单位为 TFLOPS。800 系列仅作整机配置对照。</figcaption>
 </figure>
-<details><summary>核对整机规格、物理 NPU 数量与 INT8 数据</summary>
+<div class="sheet"><h3>整机规格与精度</h3>
 <div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
 <thead><tr><th>华为产品与资料</th><th class="num">物理 NPU</th><th class="num">整机 FP16 峰值</th><th class="num">折合每颗 FP16</th><th class="num">整机 INT8</th></tr></thead>
 <tbody>
@@ -241,18 +322,15 @@
 <tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num">8</td><td class="num">4.48 PFLOPS</td><td class="num">560 TFLOPS</td><td class="num">8.96 POPS</td></tr>
 </tbody></table></div>
 <p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页标为“昇腾 910”，这里作为 A3 整机配置对照。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
-</details>
-<h3>算力要和执行单元对应</h3>
-<p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
-<p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p>
-<div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与下文的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div>
+</div>
+<details class="notes"><summary>Cube 与 Vector 分项估算</summary><p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
+<p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p></details>
+<details class="notes"><summary>其他实测平台的核数与精度</summary><div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与总览中的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div></details>
 </section>
-<section id="model">
-<h2><span>05　/　可调算例</span>复用多少次权重，才有机会用满矩阵核？</h2>
-<p>用 Roofline 模型做一次量级判断。定义算术强度 I 为总浮点运算数除以搬过 HBM 的字节数。理想吞吐上限为 <strong>min（计算峰值，I × HBM 带宽）</strong>。以 752T 配置中每裸片约 354 TFLOPS 的 FP16 Cube 峰值、1.6 TB/s 的本地带宽估算，分界约为 <strong>221 FLOP/B</strong>。</p>
-<p>以 FP16 线性层 Y = XW 为例，固定 K = N = 8,192。权重大小为 128 MiB。拖动滑块改变输入行数 M，或点选曲线上的位置，观察权重被复用时，每行耗时与总耗时怎样变化。</p>
+<section class="view" id="model">
+ <div class="titleRow"><div class="title"><h2>性能估算</h2><span class="contextName">FP16 线性层 · K = N = 8,192</span></div><a href="#inference" class="related">推理实测 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="lab calc">
- <div class="labtop"><h3>Roofline 性能上限</h3><span>单 Die · FP16 · 理论模型</span></div>
+ <div class="labtop"><h3>Roofline 性能上限</h3><span>单 Die · 354 TFLOPS · 1.6 TB/s</span></div>
  <div class="sliderLine enhance"><label for="rows">输入行数 M</label><output id="mValue" for="rows">1</output>
  <input id="rows" type="range" min="1" max="2048" step="1" value="1"></div>
  <div class="opts enhance" role="group" aria-label="选择矩阵的输入行数">
@@ -288,47 +366,45 @@
  <p id="calcResult" class="verdict">M = 1 时，搬运耗时占主导，理想耗时下限约为 83.91 μs。</p>
  <p id="detail" class="note">两条时间柱以本组较长的耗时为满刻度。</p>
 </div>
-<details><summary>查看估算公式和适用条件</summary>
-<p class="note"><strong>计算假设</strong>　单裸片、冷数据、FP16 输入和输出、K = N = 8,192。X、W 各读一次，Y 写一次，每次乘加计 2 FLOP。运算量 F = 2MKN，流量 D = 2(MK + KN + MN) 字节。两个时间下限分别为 F / (354 × 10¹²) 和 D / (1.6 × 10¹²) 秒。如果计算和搬运可以完全重叠，总下限取二者的较大值。估算忽略启动、填充、重复加载、跨核同步、跨卡通信和缓存预热，不能直接预测整模型速度。<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">建模与峰值参考</a></p>
-</details>
-<div class="aside"><strong>读图要点</strong>　M = 1 时，单次乘法几乎都在等权重。M = 256 时，算术强度约 241 FLOP/B，超过这个模型的分界点。总时间有可能变长，但每行分摊的时间大幅减少。这也解释了为什么增大批次能提高吞吐，同时可能增加单个请求的等待。</div>
+<details class="notes"><summary>公式、假设与算例解读</summary><p>用 Roofline 模型做一次量级判断。定义算术强度 I 为总浮点运算数除以搬过 HBM 的字节数。理想吞吐上限为 <strong>min（计算峰值，I × HBM 带宽）</strong>。以 752T 配置中每裸片约 354 TFLOPS 的 FP16 Cube 峰值、1.6 TB/s 的本地带宽估算，分界约为 <strong>221 FLOP/B</strong>。</p>
+<p>以 FP16 线性层 Y = XW 为例，固定 K = N = 8,192。权重大小为 128 MiB。拖动滑块改变输入行数 M，或点选曲线上的位置，观察权重被复用时，每行耗时与总耗时怎样变化。</p><p class="note"><strong>计算假设</strong>　单裸片、冷数据、FP16 输入和输出、K = N = 8,192。X、W 各读一次，Y 写一次，每次乘加计 2 FLOP。运算量 F = 2MKN，流量 D = 2(MK + KN + MN) 字节。两个时间下限分别为 F / (354 × 10¹²) 和 D / (1.6 × 10¹²) 秒。如果计算和搬运可以完全重叠，总下限取二者的较大值。估算忽略启动、填充、重复加载、跨核同步、跨卡通信和缓存预热，不能直接预测整模型速度。<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">建模与峰值参考</a></p><div class="aside"><strong>读图要点</strong>　M = 1 时，单次乘法几乎都在等权重。M = 256 时，算术强度约 241 FLOP/B，超过这个模型的分界点。总时间有可能变长，但每行分摊的时间大幅减少。这也解释了为什么增大批次能提高吞吐，同时可能增加单个请求的等待。</div></details>
 </section>
-<section id="inference">
-<h2><span>06　/　推理实测</span>从算子到 DeepSeek-R1 服务</h2>
-<h3>同一套硬件，三组测试看不同指标</h3>
-<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
-<thead><tr><th>单裸片测试</th><th>论文结果</th><th>怎样解读</th></tr></thead>
-<tbody>
-<tr><td>INT8 矩阵乘</td><td>5 组形状，计算利用率 77.4%–82.7%，带宽 195–327 GB/s</td><td>复用充分时，用较少 HBM 流量就能维持较高的矩阵计算率。</td></tr>
-<tr><td>计算密集型 MLA</td><td>BF16 / FP16 计算利用率 65.4%</td><td>除了矩阵计算，归一化、张量变换和流水调度也占时间。</td></tr>
-<tr><td>访存密集型 MLA</td><td>1,346 GB/s，达到 1,600 GB/s 的 84.1%</td><td>减少 KV 读写和额外格式转换更值得优先验证。</td></tr>
-</tbody></table></div>
-<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=48">论文 §5.5.2–3，表 8–10</a>。MLA 是多头潜在注意力。两种 MLA 数据对应不同工作负载。INT8 测试输出为 BF16，其中 4 组矩阵、M/N/K = 7168/4096/8192 时，利用率 82.7%，带宽 195 GB/s。</p>
-<h3>一次注意力和专家计算如何流动</h3>
-<ol>
-<li><strong>预填充（Prefill）</strong>　把输入中的多个 token 组成矩阵。AIC 计算线性投影和注意力矩阵乘，AIV 可做归一化、位置变换或 Softmax 中的归约与逐元素运算。多个输入行共用权重，可提高算术强度。</li>
-<li><strong>写 KV 缓存</strong>　CloudMatrix-Infer 将部分投影、RMSNorm 和 RoPE 等融合在 MLAProlog 内。写入 KV 时采用适配 Cube 的分块 NZ 布局，后续复用时可省去显式 ND 转 NZ 的步骤。<a href="https://arxiv.org/pdf/2506.12708v2#page=25">论文 §4.2.2</a></li>
-<li><strong>逐步解码（Decode）</strong>　新查询要访问保留的历史 KV。小批量时，线性层每次读到的权重能服务的输入行较少。上下文变长时，注意力读取的历史数据也会增加。具体瓶颈取决于批量、注意力结构、量化方式和缓存命中。</li>
-<li><strong>混合专家（MoE）</strong>　路由器选择专家后，Dispatch 将 token 发给专家所在的 rank，专家执行前馈网络，Combine 把结果送回并加权合并。论文使用 AIV-direct，向量核将本地 HBM 中的 token 搬到核内 UB，计算远端偏移并按需量化，再经灵衢写入对端预留缓冲区。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></li>
-</ol>
-<h3>系统吞吐和个人生成速度相差多少？</h3>
-<p>论文运行的是 INT8 量化的 671B DeepSeek-R1，预填充和解码分开部署。预填充使用 96 颗物理 NPU，解码实例使用 160 颗、320 个裸片，专家并行度 EP320。下面是各阶段按物理 NPU 归一化后的吞吐。</p>
+<section class="view" id="inference">
+ <div class="titleRow"><div class="title"><h2>推理实测</h2><span class="contextName">DeepSeek-R1 · INT8 · CloudMatrix-Infer</span></div><a href="#check" class="related">实机核对 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 <div class="lab inferenceDemo enhance">
  <div class="labtop"><h3>切换解码延迟目标</h3><div class="toggle" role="group" aria-label="服务目标">
  <button type="button" data-run="0" aria-pressed="true">50 ms</button><button type="button" data-run="1" aria-pressed="false">15 ms</button></div></div>
  <div class="runStats" aria-live="polite"><div>批量<b id="batch"></b></div><div>输出间隔<b id="tpot"></b></div><div>单请求估算<b id="single"></b></div><div>每颗 NPU 吞吐<b id="total"></b></div></div>
  <p class="note">单请求持续生成速度按 1,000 除以平均输出间隔（毫秒）估算，不含首 token 和排队时间。每颗 NPU 吞吐为多条请求的聚合吞吐按物理 NPU 折算的结果。</p>
 </div>
+<div class="sheet"><h3>预填充与解码</h3>
 <div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
 <thead><tr><th>测试</th><th>论文批量</th><th>输入 / 输出长度</th><th>每颗 NPU 吞吐</th><th>每输出 token 耗时</th></tr></thead>
 <tbody><tr><td>预填充，默认</td><td>16,384</td><td>4,096 / —</td><td>5,655 token/s</td><td>—</td></tr>
 <tr><td>解码，50 ms 目标</td><td>96</td><td>4,096 / 256</td><td>1,943 token/s</td><td>49.4 ms</td></tr>
 <tr><td>解码，15 ms 目标</td><td>8</td><td>4,096 / 256</td><td>538 token/s</td><td>14.9 ms</td></tr></tbody></table></div>
-<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=39">论文 §5.1–5.2，表 3–5</a>。摘要引用的预填充 6,688 token/s 是表 3 的理想专家负载均衡估计值，默认配置实测为 5,655 token/s。</p>
+<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=40">论文 §5.1–5.2，表 3–5</a>。摘要引用的预填充 6,688 token/s 是表 3 的理想专家负载均衡估计值，默认配置实测为 5,655 token/s。</p>
 <noscript><div class="aside">取 49.4 ms 的平均输出间隔估算，一条持续生成的请求约为 <strong>20.2 token/s</strong>，未计排队和首 token 等待。1,943 token/s 是服务多条请求的聚合吞吐按物理 NPU 折算的结果。两者分别回答用户等待多久、系统一共能处理多少。</div></noscript>
+</div>
+<details class="notes"><summary>模型规模与并行配置</summary><p>论文运行的是 INT8 量化的 671B DeepSeek-R1，预填充和解码分开部署。预填充使用 96 颗物理 NPU，解码实例使用 160 颗、320 个裸片，专家并行度 EP320。表中吞吐按物理 NPU 归一化。</p></details>
+<details class="notes"><summary>单裸片算子利用率与带宽</summary><div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<thead><tr><th>单裸片测试</th><th>论文结果</th><th>怎样解读</th></tr></thead>
+<tbody>
+<tr><td>INT8 矩阵乘</td><td>5 组形状，计算利用率 77.4%–82.7%，带宽 195–327 GB/s</td><td>复用充分时，用较少 HBM 流量就能维持较高的矩阵计算率。</td></tr>
+<tr><td>计算密集型 MLA</td><td>BF16 / FP16 计算利用率 65.4%</td><td>除了矩阵计算，归一化、张量变换和流水调度也占时间。</td></tr>
+<tr><td>访存密集型 MLA</td><td>1,346 GB/s，达到 1,600 GB/s 的 84.1%</td><td>减少 KV 读写和额外格式转换更值得优先验证。</td></tr>
+</tbody></table></div>
+<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=48">论文 §5.5.2–3，表 8–10</a>。MLA 是多头潜在注意力。两种 MLA 数据对应不同工作负载。INT8 测试输出为 BF16，其中 4 组矩阵、M/N/K = 7168/4096/8192 时，利用率 82.7%，带宽 195 GB/s。</p></details>
+<details class="notes"><summary>注意力、KV 缓存与专家路由</summary><ol>
+<li><strong>预填充（Prefill）</strong>　把输入中的多个 token 组成矩阵。AIC 计算线性投影和注意力矩阵乘，AIV 可做归一化、位置变换或 Softmax 中的归约与逐元素运算。多个输入行共用权重，可提高算术强度。</li>
+<li><strong>写 KV 缓存</strong>　CloudMatrix-Infer 将部分投影、RMSNorm 和 RoPE 等融合在 MLAProlog 内。写入 KV 时采用适配 Cube 的分块 NZ 布局，后续复用时可省去显式 ND 转 NZ 的步骤。<a href="https://arxiv.org/pdf/2506.12708v2#page=25">论文 §4.2.2</a></li>
+<li><strong>逐步解码（Decode）</strong>　新查询要访问保留的历史 KV。小批量时，线性层每次读到的权重能服务的输入行较少。上下文变长时，注意力读取的历史数据也会增加。具体瓶颈取决于批量、注意力结构、量化方式和缓存命中。</li>
+<li><strong>混合专家（MoE）</strong>　路由器选择专家后，Dispatch 将 token 发给专家所在的 rank，专家执行前馈网络，Combine 把结果送回并加权合并。论文使用 AIV-direct，向量核将本地 HBM 中的 token 搬到核内 UB，计算远端偏移并按需量化，再经灵衢写入对端预留缓冲区。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></li>
+</ol></details>
 </section>
-<section id="check">
-<h2><span>07　/　实机核对</span>拿到一台 A3 后，先测什么？</h2>
+<section class="view" id="check">
+ <div class="titleRow"><div class="title"><h2>实机核对</h2><span class="contextName">实机验证清单</span></div><a href="#refs" class="related">参考资料 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div class="sheet">
 <div class="checkbar enhance"><progress max="5" value="0" id="completed"></progress><span id="progressText" aria-live="polite">已核对 0 / 5</span><button type="button" id="resetSteps">重置</button></div>
 <ol>
 <li><strong>确认设备与拓扑。</strong> 查看 <code>npu-smi info</code> 和 <a href="https://www.hiascend.com/doc_center/source/zh/HDK/2610/A3/A3npu/npusmia3_0072.html"><code>npu-smi info -t topo</code></a>，核对物理模组、Device 与 rank 的映射，记录芯片型号、可用显存、驱动和 CANN 版本。容器内若看不到完整拓扑，需结合宿主机配置。</li>
@@ -337,20 +413,23 @@
 <li><strong>划分通信范围。</strong> 对同封装、同节点不同封装、同超节点不同节点分别测点对点和实际使用的 AllReduce、AllToAll。小消息看微秒数和尾时延，大消息看有效带宽，记录参与 rank 数和消息分布。</li>
 <li><strong>定位慢算子。</strong> 用 <a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/devaids/devtools/profiling/CANN%E5%95%86%E7%94%A8%E7%89%88%208.1.RC1%20%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98%E5%B7%A5%E5%85%B7%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97%2001.pdf#page=50">msprof 性能调优工具</a>核对 Cube、Vector、搬运流水、访存及 L2 命中，再对照时间线看集合通信是否阻塞下一层。做用户侧对比时固定模型、量化、输入输出长度、批量和并行方式，分别报首 token 延迟、输出间隔与吞吐。</li>
 </ol>
+</div>
 </section>
-<footer id="refs">
-<h2><span>08　/　索引</span>原始资料与适用范围</h2>
+<section class="view" id="refs">
+ <div class="titleRow"><div class="title"><h2>参考资料</h2><span class="contextName">来源索引与适用范围</span></div><a href="#params" class="related">参数查询 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+<div class="sheet references">
 <ul>
 <li><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">华为 Atlas 900 A3 SuperPoD</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">800T A3</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">800I A3</a>，用于查整机峰值、互联及内存。</li>
-<li><a href="https://arxiv.org/pdf/2506.12708v2">Zuo 等，Serving Large Language Models on Huawei CloudMatrix384，v2</a>，重点看第 9–13、22–25、39–41、47–49 页。硬件数值引用 2025 年 6 月 18 日的 v2，<a href="https://arxiv.org/abs/2506.12708">后续 v3</a> 简化了部分芯片命名和带宽披露。</li>
+<li><a href="https://arxiv.org/pdf/2506.12708v2">Zuo 等，Serving Large Language Models on Huawei CloudMatrix384，v2</a>，相关内容见第 9–13、22–25、39–41、47–49 页。硬件数值引用 2025 年 6 月 18 日的 v2，<a href="https://arxiv.org/abs/2506.12708">后续 v3</a> 简化了部分芯片命名和带宽披露。</li>
 <li><a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">华为 Ascend C 基础架构</a>、<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/850/opdevg/Ascendcopdevg/atlas_ascendc_10_00048.html">硬件约束</a>、<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html">HCCL 的 A3 设备定义</a>，用于查搬运方向、对齐与进程映射。</li>
 <li><a href="https://arxiv.org/pdf/2607.20120#page=5">Ascend to Science</a> 提供另一套 910C 测试配置及科学计算实测。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems</a> 与<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南</a>用于核对分型号容量、核内通路和分项算力。</li>
 <li><a href="https://www.investing.com/news/stock-market-news/huawei-used-components-from-large-asian-tech-names-in-leading-ai-chips--bloomberg-4270012">TechInsights 样品拆解报道</a>只覆盖特定样品。未将样品的代工厂、内存供应商推及全部批次，也未用机柜供电反推芯片功耗。</li>
 </ul>
 <p>阅读约定　产品页给出规格上限，论文数据对应特定机器和软件环境，分项算力与耗时模型是估算。本文未在 910C 真机上重新跑分。</p>
-</footer>
-  </article>
+</div>
+</section>
  </div>
+</div>
 </main>
 <dialog id="dictionary" aria-labelledby="dictTitle">
  <div class="labtop"><h3 id="dictTitle">术语速查</h3><button type="button" id="closeTerms">关闭</button></div>

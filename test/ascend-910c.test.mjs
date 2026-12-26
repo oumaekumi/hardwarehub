@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import model from '../hardware/npu/ascend-910c/script.js';
@@ -27,4 +28,29 @@ test('910C · Roofline 的曲线、时间与带宽分界使用相同的单裸片
     assert.equal(t,Math.max(tm,tf));
     assert.ok(Math.abs(rate-134217728*m/t/1e6)<1e-9);
   }
+});
+
+test('910C · 总览和参数筛选所用的表格包含独立键与逐行来源',()=>{
+  const source=readFileSync(new URL('../hardware/npu/ascend-910c/article.html',import.meta.url),'utf8');
+  const rows=[...source.matchAll(/<tr data-key="([^"]+)" data-group="([^"]+)"[^>]*>(.*?)<\/tr>/gs)];
+  const keys=new Set(rows.map(([,key])=>key));
+  assert.equal(keys.size,rows.length);
+  for(const k of ['aic','aiv','hbm','band','ub','sio'])assert.ok(keys.has(k));
+  for(const [,key,group,html] of rows){
+    assert.match(html,/<a href="https:\/\//,key+' 缺少出处');
+    assert.ok(source.includes('data-filter="'+group+'"'),group);
+    assert.match(html,/<a href="#[a-z]+">/,key+' 缺少视图');
+  }
+  const views=[...source.matchAll(/<section (?:class="view" id="([^"]+)"|id="([^"]+)" class="view")>/g)];
+  assert.ok(views.length>=11);
+  for(const [,a,b] of views)assert.ok(source.includes('href="#'+(a||b)+'" data-keys='));
+  assert.doesNotMatch(source,/？/);
+});
+
+test('910C · 缩写、速率单位与数值搜索',()=>{
+  assert.equal(model.matches('FP16 Cube 峰值','UB'),false);
+  assert.equal(model.matches('核内 UB 缓冲区','ub'),true);
+  assert.equal(model.matches('RDMA 200 Gb/s','GB/s'),false);
+  assert.equal(model.matches('HBM 3.2 TB/s','HBM 3.2TB/s'),true);
+  assert.equal(model.matches('HBM 128 GB','hbm 128'),true);
 });

@@ -64,39 +64,55 @@ function makePackage() {
    ${defs}<g class="under">${pins}${pcb}</g><g class="interposer">${interposer}</g>
    <g class="chips">${hbm(-104)}${dies}${sio}${hbm(104)}</g>${leads}</svg>`;
   const scene=document.querySelector('.package');
-  const notes={
-    all:'封装示意图 · 点击标注，查看各部件的作用',
-    die:'计算裸片　每侧 24 个矩阵核、48 个向量核，对应一个 Device。',
-    hbm:'高带宽内存　每侧 4 栈 × 16 GB，本地峰值带宽 1.6 TB/s。',
-    sio:'封装内互联　两侧通过 SIO 交换数据，单向峰值 270 GB/s。'
+  const box=document.querySelector('.inspector');
+  const data={
+    all:{notes:'双裸片封装示意 · 选择部件查看参数',link:'arch',label:'设备映射与架构全图',rows:[['计算裸片','2 个'],['逻辑设备','2 个 Device'],['本地内存','2 × 64 GB']]},
+    die:{notes:'高亮计算裸片 · 每个 Die 对应一个 Device',link:'flow',label:'矩阵与向量数据通路',rows:[['矩阵核','24 AIC / Die'],['向量核','48 AIV / Die'],['本地带宽','1.6 TB/s / Die']]},
+    hbm:{notes:'高亮 HBM · 各裸片直连 4 栈本地内存',link:'memory',label:'存储层次与容量估算',rows:[['每栈容量','16 GB'],['单侧容量','4 × 16 GB'],['整颗容量','128 GB']]},
+    sio:{notes:'高亮 SIO · 同一封装内两侧裸片之间的通路',link:'network',label:'链路带宽与时延',rows:[['连接范围','Die 0 ↔ Die 1'],['单向带宽','270 GB/s'],['收发合计','540 GB/s']]}
   };
   function focus(name){
-    scene.dataset.focus=name;
+    const info=data[name],one=scene.classList.contains('oneDie');
+    scene.dataset.focus=box.dataset.focus=name;
     all('[data-part]').forEach(b=>b.setAttribute('aria-pressed',String(name===b.dataset.part)));
-    put('partRead',notes[name]);
+    const single=one&&name==='all';
+    const fields=single?[['计算裸片','1 个'],['逻辑设备','1 个 Device'],['本地内存','4 × 16 GB']]:info.rows;
+    put('partRead',single?'单个 Die · 高亮左侧裸片与四栈本地内存':info.notes);
+    el('attributes').innerHTML=fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+    el('morePart').firstChild.textContent=info.label+' ';
+    el('morePart').setAttribute('href','#'+info.link);
   }
   all('[data-part],[data-pick]').forEach(b=>b.addEventListener('click',()=>{
     const key=b.dataset.part||b.dataset.pick;
-    focus(scene.dataset.focus===key?'all':key);
+    focus(scene.dataset.focus===key&&!box.contains(b)?'all':key);
   }));
   el('explode').onclick=()=>{
     const open=scene.classList.toggle('exploded');
     el('explode').setAttribute('aria-pressed',String(open));
     el('explode').querySelector('span').textContent=open?'合并查看':'分层查看';
     focus('all');
-    if(open)put('partRead','从上到下依次为计算裸片与 HBM、互连层、封装基板。层间距仅作示意。');
+    if(open)put('partRead','计算裸片与 HBM · 互连层 · 封装基板');
   };
   document.querySelector('.hotspots').hidden=false;
-  const stats=all('#metrics b');
+  const stats=all('#metrics b'),records=readParameters();
   choice('[data-unit]',b=>{
     const die=b.dataset.unit==='die';
     scene.classList.toggle('oneDie',die);
-    (die?[24,48,64,1.6,196]:[48,96,128,3.2,392]).forEach((v,i)=>stats[i].textContent=v);
+    box.classList.toggle('oneDie',die);
+    ['aic','aiv','hbm','band','ub'].forEach((key,index)=>{
+      const spec=records.find(r=>r.key===key);
+      stats[index].textContent=(die?spec.single:spec.whole).split(' ')[0];
+    });
     focus('all');
-    if(die)put('partRead','高亮 Die 0 与四栈本地 HBM。下方规格已切换为单个裸片。');
   });
 }
-
+function memoryLevels(){
+  const rows=all('#memory tbody tr');
+  choice('[data-mem]',btn=>{
+    const cells=rows[+btn.dataset.mem].cells;
+    put('memHint',cells[0].textContent+' · '+cells[1].textContent+'　'+cells[2].textContent);
+  });
+}
 function architectureViewer(){
  const image=el('a910diagram'),pane=el('archpane'),viewer=el('archview'),big=el('archlarge');
  big.src=image.src;
@@ -161,8 +177,8 @@ function capacity(){
   let bits=16;
   function update(){
     const count=+input.value, {total,half}=weightUsage(count,bits);
-    put('params',(count*10).toLocaleString('zh-CN')+' 亿');
-    input.setAttribute('aria-valuetext',el('params').textContent+' 个参数');
+    put('weightCount',(count*10).toLocaleString('zh-CN')+' 亿');
+    input.setAttribute('aria-valuetext',el('weightCount').textContent+' 个参数');
     [total,half].forEach((size,i)=>{
       const excess=size-64, bar=el('fill'+i);
       bar.style.width=Math.min(100,size/64*100)+'%';
@@ -223,15 +239,6 @@ function routes(){
     steps=all('[data-step]',panel);
     show(0);
   });
-  function openRoute(){
-    const button=all('[data-path]').find(b=>'#'+b.getAttribute('aria-controls')===location.hash);
-    if(button){
-      button.click();
-      document.querySelector('.flowdeck').scrollIntoView();
-    }
-  }
-  window.addEventListener('hashchange',openRoute);
-  openRoute();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)stop();
@@ -332,6 +339,12 @@ function readingTools(){
     field.select();
   };
   el('closeTerms').onclick=()=>dictionary.close();
+  dictionary.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!e.isComposing){
+      e.preventDefault();
+      dictionary.close();
+    }
+  });
   field.oninput=()=>{
     const term=field.value.toLowerCase().trim();
     entries.forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(term));
@@ -361,15 +374,243 @@ function readingTools(){
   // Keep sources visible on paper even when they are collapsed onscreen.
   let closed=[];
   window.addEventListener('beforeprint',()=>{
-    closed=all('article details:not([open])');
+    closed=all('.workspace details:not([open])');
     closed.forEach(d=>d.open=true);
   });
   window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
 }
 
+
+// The reference table is the single source for lookup, filters and CSV.
+function readParameters(){
+  return all('#specTable tbody tr').map(row=>{
+    const [name,npu,die,info,source]=row.cells.length===5?row.cells:
+      [row.cells[0],row.cells[1],null,row.cells[2],row.cells[3]];
+    const fields=[name,npu,die,info,source].map(c=>c?.textContent.trim()||'');
+    const [title,whole,single,context]=fields;
+    const summary=single?[whole!=='—'?'整颗 '+whole:'',single!=='—'?'单 Die '+single:''].filter(Boolean).join(' · '):whole;
+    const {group,alias,key}=row.dataset;
+    const keys=['昇腾 910C Ascend',title,group,alias,summary,context,fields[4]].join(' ');
+    return {row,key,title,whole,single,context,group,keys,summary,href:source.querySelector('a').href};
+  });
+}
+const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[\s·,_.\-、，/]/g,'');
+function matches(text,query){
+  const keys=text.normalize('NFKC');
+  return query.normalize('NFKC').trim().split(/\s+/).every(part=>{
+    if(/^ub$/i.test(part))return /(?:^|[^a-z])ub(?![a-z])/i.test(keys);
+    if(/^(?:GB|Gb|TB)\/s$/.test(part))return keys.includes(part);
+    return normalize(keys).includes(normalize(part));
+  });
+}
+function parameterPanel(records){
+  const field=el('filter'),panel=el('params');
+  let group='',pinned='',preview=false,filtered=[];
+  const filterButtons=all('[data-filter]');
+  function update(sync){
+    const query=field.value.trim();
+    filtered=records.filter(r=>(!pinned||r.key===pinned)&&(!group||r.group===group)&&matches(r.keys,query));
+    const brief=preview&&!group&&!query&&!pinned;
+    const visible=new Set(brief?filtered.slice(0,6):filtered);
+    records.forEach(r=>r.row.hidden=!visible.has(r));
+    filterButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===group)));
+    el('none').hidden=filtered.length!==0;
+    el('csv').disabled=filtered.length===0;
+    el('showMore').hidden=!brief;
+    el('unpin').hidden=!pinned;
+    put('shown',brief?records.length+' 项':filtered.length+' / '+records.length+' 项');
+    if(sync&&!preview){
+      const opts=new URLSearchParams();
+      if(group)opts.set('group',group);
+      if(query)opts.set('q',query);
+      if(pinned)opts.set('item',pinned);
+      try{history.replaceState(null,'','#params'+(opts.size?'?'+opts:''))}catch{/* file: may block History writes */}
+    }
+  }
+  function reset(){
+    group=pinned=field.value='';
+    update(true);
+  }
+  filterButtons.forEach(b=>b.onclick=()=>{
+    group=b.dataset.filter;
+    pinned='';
+    update(true);
+  });
+  field.oninput=()=>{pinned='';update(true)};
+  el('resetFilter').onclick=el('unpin').onclick=reset;
+  el('showMore').onclick=()=>location.hash='params';
+  el('csv').onclick=()=>{
+    const csv=[['参数类别','参数名称','整颗 NPU','单个 Die','按核或通用值','配置与口径','来源'],
+      ...filtered.map(r=>[r.group,r.title,r.single?r.whole:'',r.single,r.single?'':r.whole,r.context,r.href])];
+    const content=csv.map(row=>row.map(str=>'"'+str.replaceAll('"','""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+    a.download='Ascend-910C-'+(group||'parameters')+'.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+  };
+  return (overview,opts)=>{
+    preview=overview;
+    panel.classList.toggle('preview',preview);
+    const id=opts.get('item');
+    pinned=records.some(r=>r.key===id)?id:'';
+    group=filterButtons.find(b=>b.dataset.filter===opts.get('group'))?.dataset.filter||'';
+    field.value=(opts.get('q')||'').slice(0,90);
+    update(false);
+  };
+}
+
+function searchBox(records,navigate){
+  const field=el('lookup'),list=el('matches'),popup=el('results');
+  const sheets=all('#sections a').map(a=>({
+    label:a.textContent.trim(),keys:a.dataset.keys+' '+a.textContent,dest:a.hash.slice(1),kind:'视图'
+  }));
+  const dictionary=all('#dictionary dl div').map(row=>{
+    const label=row.querySelector('dt').textContent;
+    return {label,keys:row.textContent,desc:row.querySelector('dd').textContent,kind:'术语',term:label};
+  });
+  const readouts=records.map(r=>({label:r.title,keys:r.keys,desc:r.summary,kind:r.group,dest:'params?item='+r.key}));
+  const paths=all('[data-path]').map(b=>({label:b.textContent,keys:b.textContent+' '+el(b.getAttribute('aria-controls')).textContent,kind:'通路',dest:b.getAttribute('aria-controls')}));
+  let selected=-1,items=[];
+  function hide(){
+    popup.hidden=true;
+    field.setAttribute('aria-expanded','false');
+    field.removeAttribute('aria-activedescendant');
+    selected=-1;
+  }
+  function select(i){
+    if(!items.length)return;
+    selected=(i+items.length)%items.length;
+    [...list.children].forEach((b,k)=>b.setAttribute('aria-selected',String(k===selected)));
+    const current=list.children[selected];
+    field.setAttribute('aria-activedescendant',current.id);
+    current.scrollIntoView({block:'nearest'});
+  }
+  function jump(i){
+    const item=items[i];
+    if(!item)return;
+    hide();
+    field.value='';
+    field.blur();
+    if(item.term){
+      el('terms').click();
+      el('findTerm').value=item.term;
+      el('findTerm').dispatchEvent(new Event('input'));
+    }else navigate(item.dest);
+  }
+  function search(){
+    const q=field.value.trim();
+    const find=rows=>rows.filter(r=>matches(r.keys,q)).sort((a,b)=>Number(normalize(b.label).includes(normalize(q)))-Number(normalize(a.label).includes(normalize(q))));
+    const values=find(readouts);
+    if(q){
+      items=[...values.slice(0,5)];
+      if(values.length>1)items.push({label:'全部 '+values.length+' 项匹配参数',kind:'筛选',dest:'params?q='+encodeURIComponent(q)});
+      const direct=find(paths).slice(0,2);
+      const views=find(sheets).slice(0,3);
+      if(direct.length===1&&!views.some(v=>normalize(v.label)===normalize(q)))items.push(...direct,...views);
+      else items.push(...views,...direct);
+      items.push(...find(dictionary).slice(0,2));
+    }else items=[readouts[2],readouts[5],sheets[3],sheets[7]];
+    list.replaceChildren();
+    selected=-1;
+    field.removeAttribute('aria-activedescendant');
+    put('matchTitle',!q?'常用查询':items.length?'搜索结果':'没有匹配项，可尝试 HBM、矩阵核或 Roofline');
+    items.forEach((item,index)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.setAttribute('role','option');
+      b.setAttribute('aria-selected','false');
+      b.id='match-'+index;
+      for(const [tag,value] of [['small',item.kind],['b',item.label],['span',item.desc||'→']]){
+        const part=document.createElement(tag);
+        part.textContent=value;
+        if(value==='→')part.className='arrowOnly';
+        b.append(part);
+      }
+      b.tabIndex=-1;
+      b.onclick=()=>jump(index);
+      b.onmousedown=e=>e.preventDefault();
+      list.append(b);
+    });
+    popup.hidden=false;
+    list.scrollTop=0;
+    field.setAttribute('aria-expanded','true');
+  }
+  field.oninput=field.onfocus=field.onclick=search;
+  field.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(popup.hidden)search();
+      e.preventDefault();
+      select(e.key==='ArrowDown'?selected+1:selected<0?items.length-1:selected-1);
+    }else if(e.key==='Enter'&&!popup.hidden){e.preventDefault();jump(Math.max(0,selected))}
+    else if(e.key==='Escape'){e.preventDefault();hide();field.blur()}
+    else if(e.key==='Tab')hide();
+  };
+  document.addEventListener('pointerdown',e=>{if(!el('finder').contains(e.target))hide()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,textarea')&&!document.querySelector('dialog[open]')){
+      e.preventDefault();field.focus();field.select();
+    }
+  });
+}
+
+function explorer(){
+  const records=readParameters(),parameters=parameterPanel(records);
+  const sheets=all('.workspace>.view');
+  const nav=el('sections'),toggle=document.querySelector('.menuButton');
+  const entries=all('a',nav);
+  const mobile=matchMedia('(max-width: 900px)');
+  function menu(open=false){
+    nav.classList.toggle('opened',open);
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.onclick=()=>menu(!nav.classList.contains('opened'));
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.railNav'))menu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu()});
+  function render(initial=false){
+    const [hash,query]=location.hash?location.hash.slice(1).split('?'):['chip',''];
+    const target=el(hash);
+    const sheet=target?.closest('.view')||el('chip');
+    const key=sheet.id;
+    const active=entries.find(a=>a.hash==='#'+key);
+    sheets.forEach(s=>s.hidden=s!==sheet&&!(key==='chip'&&s.id==='params'));
+    entries.forEach(a=>a===active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+    menu();
+    if(key==='params'||key==='chip')parameters(key==='chip',new URLSearchParams(query));
+    const name=active.textContent.trim();
+    put('activePage',name);
+    document.title='昇腾 910C · '+name+' · HardwareHub';
+    if(/^path[0-3]$/.test(hash))document.querySelector('[aria-controls="'+hash+'"]').click();
+    if(target instanceof HTMLDetailsElement)target.open=true;
+    if(!initial)el('work').focus({preventScroll:true});
+    if(target&&target!==sheet&&sheet.contains(target)&&!target.matches('.flowpath,dialog')){
+      target.closest('details')?.setAttribute('open','');
+      target.scrollIntoView({block:'center'});
+    }else window.scrollTo(0,0);
+    if(mobile.matches&&nav.contains(document.activeElement))toggle.focus({preventScroll:true});
+  }
+  function navigate(dest){
+    if(location.hash==='#'+dest)render();
+    else location.hash=dest;
+  }
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]');
+    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||a.classList.contains('skip'))return;
+    const dest=a.hash.slice(1);
+    if(!el(dest)&&dest!=='top')return;
+    e.preventDefault();
+    if(a.dataset.openGroup)navigate('params?group='+encodeURIComponent(a.dataset.openGroup));
+    else if(a.dataset.openQuery)navigate('params?q='+encodeURIComponent(a.dataset.openQuery));
+    else navigate(dest);
+  });
+  window.addEventListener('hashchange',()=>render());
+  searchBox(records,navigate);
+  render(true);
+}
 // Keep the published equations directly testable in Node without a browser.
 if(typeof document==='undefined' && typeof module!=='undefined'){
-  module.exports={weightUsage,transferTime,estimate,firstComputeRow};
+  module.exports={weightUsage,transferTime,estimate,firstComputeRow,matches};
   return;
 }
 makePackage();
@@ -379,5 +620,7 @@ routes();
 transfers();
 roofline();
 readingTools();
+memoryLevels();
+explorer();
 document.documentElement.classList.add('enhanced');
 })();
