@@ -15,6 +15,7 @@ function guide(entry, offline) {
   }
   const extra=ext=>has(path+'/'+ext)?asset(path+'/'+ext):'';
   const shared=ext=>entry.viewSource?asset(entry.viewSource+'/views.'+ext):'';
+  const desk=ext=>explorer&&entry.anchors.includes('sections')?asset('assets/explorer.'+ext):'';
   const brand=`<a class="logo" href="${base}"><img alt="" width="34" height="34" src="${image('assets/mark.svg')}">HardwareHub</a>`;
   const nav=shortcuts.map(([name,id])=>`<a href="#${esc(id)}">${esc(name)}</a>`).join('');
   const download=!offline && entry.offline?`<a class="download" aria-label="下载离线报告" href="${base}downloads/${entry.offline}" download>${icon('download')}<span>离线版</span></a>`:'';
@@ -42,7 +43,7 @@ function guide(entry, offline) {
 <link rel="icon" href="${image('assets/mark.svg')}">
 <link rel="canonical" href="${url+path}/">
 ${asset('assets/site.css')}
-${extra('style.css')}${shared('css')}
+${desk('css')}${extra('style.css')}${shared('css')}
 </head>
 <body id="top">
 <a class="skip" href="#${explorer?'work':'content'}">跳到正文</a>
@@ -59,7 +60,7 @@ ${content.trim()}
 </div>
 <div class="endbar"><div class="frame">${brand}<a class="return-library" href="${base}">返回资料库</a><a href="#top">回到顶部 ${icon('up')}</a></div></div>
 ${asset('assets/site.js')}`}
-${shared('js')}${extra('script.js')}
+${desk('js')}${shared('js')}${extra('script.js')}
 </body></html>`;
 }
 

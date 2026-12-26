@@ -1,4 +1,4 @@
-/* Guide components, scoped to this page. */
+/* Shared hardware explorer, including the package and data-flow views. */
 :root{--ink:#0c2d3b;--teal:#006b60;--line:#dce7e8;--mint:#e2f6ef;--mono:"Cascadia Mono",Consolas,monospace}
 button,input,select{font:inherit}
 button{font-size:14px;line-height:1.55;font-weight:550;border-color:#c8dbdc;padding:8px 13px;border-radius:8px}

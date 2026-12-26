@@ -49,11 +49,13 @@ node scripts/new.mjs software/cuda/example-kernel "内核优化"
 
 重新构建即可生成 `hardware/cpu/`。图标可选 `chip`、`gpu`、`layers`、`code`。`related` 使用分类路径数组，如 `["software/cann"]`，支持多对多关联。需要双向展示时在两边分别登记。`links` 接收 `[名称, HTTPS 地址]` 组成的数组，展示在官方资料区。
 
-## 共享整机视图
+## 共享资料库视图
 
 910C 和 Atlas A3 在各自的 `module.json` 内设置 `"viewSource": "hardware/systems/atlas-a3"`，在 `article.html` 中用 `{{sharedViews}}` 标出插入位置。构建器会从该已发布专题读取 `views.html`、`views.css` 和 `views.js`，同步写入两个入口及各自的离线版。整机参数、交换路径、通信算例与来源集中在这个目录。芯片参数表如需引用相同数值，请同时核对搜索、CSV 和参数行跳转。
 
-NVIDIA H20、H200、B200 和 B300 共用 [H20 目录下的规格表](hardware/gpu/nvidia-h20/views.html)。性能估算和 CSV 导出直接读取该表。更新数值时请一并核对各型号的单卡摘要、算例和 README。
+910C 和四款 GPU 均使用 `layout: explorer`。导航容器的 ID 为 `sections` 时，构建脚本会加载 `assets/explorer.css` 和 `assets/explorer.js`，提供侧栏、搜索、筛选导出、图表放大、术语和实机核对。修改共享行为后请同时验证 GPU 和 910C 的在线与离线版。
+
+NVIDIA H20、H200、B200 和 B300 共用 [H20 目录下的资料库模板](hardware/gpu/nvidia-h20/views.html)。`module.json` 的 `gpu` 字段匹配 `#gpuTable` 的型号列。`scripts/gpu.mjs` 读取各行 `data-stat` 对应的单卡值，生成参数表并填入 `{{gpu.*}}` 字段。`scripts/gpu-diagrams.mjs` 绘制封装与架构图。各型号 `article.html` 维护单卡摘要和算例。更新参数时也请核对 README、摘要和算例，并重跑构建与测试。
 
 普通专题无需设置 `viewSource`。新增共享视图时，在各入口中登记相同的章节 ID，保持已有深链接有效，并用 `node --test` 检查各入口。
 

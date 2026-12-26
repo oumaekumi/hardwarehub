@@ -163,13 +163,608 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
 @media(max-width:600px){.endbar .logo{display:none}}
 </style>
 <style>
-.plain{max-width:960px;padding:40px 0 12px}
-.plain article{max-width:none}
-.plain .lede{margin:12px 0 28px}
-.plain h2{margin-top:0}
-.gpuProfile h2,.gpuHeading,.gpuControls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.gpuProfile h2{font-size:23px;letter-spacing:0}
-.gpuProfile small{font-size:14px;font-weight:500;color:var(--mut)}
+/* Shared hardware explorer, including the package and data-flow views. */
+:root{--ink:#0c2d3b;--teal:#006b60;--line:#dce7e8;--mint:#e2f6ef;--mono:"Cascadia Mono",Consolas,monospace}
+button,input,select{font:inherit}
+button{font-size:14px;line-height:1.55;font-weight:550;border-color:#c8dbdc;padding:8px 13px;border-radius:8px}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{border-color:#108877}
+button[aria-pressed=true]{background:#066c62;color:white;border-color:#066c62}
+:focus-visible{outline:3px solid #cc6b24;outline-offset:3px}
+[hidden],html:not(.enhanced) .enhance{display:none!important}
+:root{--top:66px;--layout:min(1540px,100%);--pad:clamp(22px,2.35vw,38px);--rail:clamp(196px,16vw,236px);--line:#dce5e9;--teal:#006e62;--mut:#526976;--radius:14px;scroll-padding-top:calc(var(--top) + 20px)}
+body{background:#f5f8fa;line-height:1.72;color:var(--ink)}
+a{color:var(--teal)}
+button{cursor:pointer}input[type=search]{min-width:0}
+button:focus-visible,a:focus-visible{outline-offset:1px}
+:is(.deskbar,.railNav,.related,.metric,.inspector,.case,.toolbar,.dataBox) a,.metric,.related{text-decoration:none}
+a:is(.metric,.related):hover,.deskbar a:hover{text-decoration:none}
+:where(.deskbar,.railNav,.workspace) :is(button,input){font-family:inherit}
+.deskbar{background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line)}
+.deskrow,.tools,.deskrow .download,.crumbs,.query,.title,.titleRow,.parts,.cardhead,.casehead,.related,.casehead a,.inspector a,.metric>span,.toolbar,.tableTools,.tableTools label,#csv,.filters,.menuButton,.backHub,.tools button{display:flex;align-items:center}
+.deskrow{padding:0 var(--pad);min-height:calc(var(--top) - 1px);gap:26px;max-width:var(--layout);margin:auto}
+.deskrow .logo{color:#0c2d38;font-size:21px}
+.crumbs{gap:10px;color:var(--mut);font-size:14px;border-left:1px solid var(--line);padding-left:22px}
+.crumbs a{color:var(--mut)}.crumbs a:last-child{color:var(--ink);font-weight:600}.crumbs i{color:#9eafb9;font-style:normal}
+#finder{position:relative;flex:1;max-width:510px;margin:auto}
+.query,.tableTools label{gap:10px;border-radius:9px;padding:0 12px;color:#5e7580;background:#f5f8fa;border:1px solid var(--line)}
+.query input,.tableTools input{flex:1;outline:none;border:0;color:var(--ink);background:none;font-size:14px}
+.query input{height:39px}
+input::placeholder{color:#667e88;opacity:1}
+.query:focus-within,.tableTools label:focus-within{outline:3px solid #0b96791f;border-color:#119281;background:#fff}
+.query kbd{font:13px/21px var(--mono);height:22px;width:22px;text-align:center;border:1px solid #d5e1e5;background:white;border-radius:5px}
+#results{position:absolute;top:calc(100% + 10px);background:white;width:max(100%,465px);left:50%;transform:translateX(-50%);border-radius:13px;padding:9px;box-shadow:0 15px 48px #062b3d26;border:1px solid #cedee1;z-index:33}
+#matchTitle{padding:6px 9px 8px;color:var(--mut);font-size:13px}
+#matches{max-height:min(65dvh,535px);overflow-y:auto;overscroll-behavior:contain}
+#matches button{display:flex;gap:10px;align-items:center;border:none;width:100%;padding:11px 8px;text-align:left;font-weight:400}
+#matches button:is(:hover,[aria-selected=true]){background:#edf8f5}
+#matches small{background:#e3f3f0;color:#005e53;white-space:nowrap;padding:2px 6px;border-radius:5px;font-size:12px}
+#matches b{font-weight:600;flex-shrink:0;max-width:46%}
+#matches span{margin-left:auto;font-size:13px;text-align:right;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{gap:10px;margin-left:auto}
+.tools button{background:none;border:0;min-width:0;gap:6px;color:#334f5c;padding:7px 8px}
+.tools button:hover,.tools button[aria-pressed=true]{background:#e1f5ef;color:var(--teal)}
+.tools .download{background:#0b3b44;color:#fff;gap:8px;border-radius:8px;line-height:1;padding:9px 14px;font-weight:600;font-size:14px}
+.tools .download:hover{background:var(--teal)}.tools #bigger{font:600 18px Georgia,serif}
+.desk{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);width:var(--layout);margin:auto;align-items:start}
+.railNav{background:white;border-right:1px solid var(--line);position:sticky;top:var(--top);padding:20px 16px;height:calc(100dvh - var(--top));overflow-y:auto;scrollbar-width:thin}
+.navGroup{font-size:12px;color:#69808d;margin:21px 13px 8px;letter-spacing:.06em;font-weight:550}
+.navGroup:first-child{margin-top:4px}
+#sections a,.backHub{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.5;padding:10px 14px;color:#365262;margin:2px 0;border-radius:8px;font-weight:500;text-decoration:none}
+#sections a svg{color:#617c87}
+#sections a:is([aria-current],:hover),.backHub:hover{background:#eff6f6;color:#006756}
+#sections a[aria-current]{background:#daf2eb;color:#006354;font-weight:660}
+#sections a[aria-current] svg{color:#057763}
+.backHub{white-space:nowrap;gap:7px;padding-left:10px;padding-right:10px;margin-top:20px;border-top:1px solid var(--line);border-radius:0;padding-top:18px;font-size:14px}
+.backHub svg:last-child{margin-left:auto}
+.menuButton{display:none}
+.workspace{padding:26px var(--pad) 50px;min-width:0;outline:0}
+.workspace>.view{border:0;margin:0;padding:0;scroll-margin:0}
+.workspace>.view+ .view:not([hidden]){margin-top:0}
+.workspace h2,.workspace h1,.workspace h3{margin:0;color:var(--ink);letter-spacing:-.02em;font-weight:680;line-height:1.4}
+.titleRow{justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 21px;min-height:44px}
+.title{gap:12px;flex-wrap:wrap}
+.title h1,.title h2{font-size:clamp(26px,2.15vw,34px);letter-spacing:-.035em}
+.chipTag{background:#dff5ed;color:#007062;font:650 13px/24px "Segoe UI",system-ui;padding:0 9px;border-radius:6px}
+.contextName{line-height:1.4;font-size:14px;color:var(--mut);font-weight:400;border-left:1px solid #cad9df;padding-left:15px;margin-left:2px}
+.related,.cardhead a,#morePart{font-weight:600;gap:5px;font-size:14px}
+.titleRow .toggle{background:#e6edef;border:1px solid #dbe6e9}
+.titleRow .toggle button{min-width:95px;padding:6px 15px}
+#metrics{display:grid;grid-template-columns:1.12fr .96fr 1fr 1fr;gap:15px;margin-bottom:19px}
+.metric,.inspector,#params,.sheet,.workspace .lab,.workspace .flowdeck,.workspace .specBars,#arch>figure{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 4px #123c4a04}
+.metric{position:relative;padding:17px 19px;color:var(--ink);line-height:1.25;transition:border-color .2s,box-shadow .2s}
+.metric:hover{box-shadow:0 5px 15px #234e5d0c;border-color:var(--accent);color:var(--ink)}
+[data-color=teal]{--accent:#008673;--tint:#e3f6f0}
+[data-color=blue]{--accent:#326fc5;--tint:#e8f1ff}
+[data-color=purple]{--accent:#7653bd;--tint:#f1ebff}
+[data-color=copper]{--accent:#b15b13;--tint:#fff1df}
+.metric>svg{position:absolute;top:19px;right:15px;color:#91a5ac}
+.metric>span{gap:9px;font-size:14px;color:#47616e;font-weight:520}
+.metric>span svg{width:29px;height:29px;border-radius:8px;padding:5px;background:var(--tint);color:var(--accent)}
+.metric strong{display:block;font-size:14px;color:#506b77;margin-top:10px;font-weight:550;white-space:nowrap}
+.metric b{font:660 clamp(26px,2.05vw,34px)/1.15 "Segoe UI",system-ui;color:var(--ink);letter-spacing:-.035em}
+.metric i{font-size:19px;margin:0 3px;color:#b2c2c8;font-style:normal}
+.overview{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(314px,1fr);gap:18px;margin:0 0 20px}
+.case,.inspector{min-width:0;border-radius:var(--radius);position:relative;overflow:hidden}
+.case{display:flex;flex-direction:column;isolation:isolate;color:#f4ffff;background:radial-gradient(ellipse at 55% 55%,#124c54,transparent 68%),linear-gradient(120deg,#0a2937,#092d38 60%,#082632)}
+.case:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(21deg,transparent calc(50% - .7px),#74dcc522 50%,transparent calc(50% + .7px)),linear-gradient(-32deg,transparent calc(50% - .7px),#74dcc522 50%,transparent calc(50% + .7px));background-size:80px 31px,80px 50px;mask-image:radial-gradient(ellipse 55% 95% at 54% 50%,black,transparent)}
+.casehead,.cardhead{justify-content:space-between;gap:8px}
+.casehead{padding:15px 21px 0;z-index:1}
+.casehead h2,.cardhead h2,.toolbar h2{font-size:18px;letter-spacing:0}
+.casehead h2{color:#f2ffff}.casehead a{gap:6px;font-size:13px;color:#bceddf}
+.casehead a:hover{color:white}
+.package{position:relative;min-width:0;color:#c0deda;align-self:center}
+.scene{position:relative;isolation:isolate;aspect-ratio:720/412}
+.scene:before{content:"";position:absolute;inset:26% 7% 0;z-index:-1;background:radial-gradient(ellipse,#010f18a8,transparent 68%);transform:translateY(7%)}
+#pkgImage svg,#pkgImage img{width:100%;height:auto;display:block}
+.under,.interposer,.chips,.dieArt,.hbmArt,.sioArt,.leads{transition:opacity .33s,filter .33s,transform .55s cubic-bezier(.25,.83,.23,1)}
+[data-pick]{cursor:pointer}
+.exploded .under{transform:translateY(26px)}
+.exploded .chips{transform:translateY(-40px)}
+.package[data-focus=die] :is(.hbmArt,.sioArt),.package[data-focus=hbm] :is(.dieArt,.sioArt),.package[data-focus=sio] :is(.dieArt,.hbmArt),.package.oneDie .d1{opacity:.29}
+.package[data-focus=die] .dieArt,.package[data-focus=hbm] .hbmArt,.package[data-focus=sio] .sioArt,[data-pick]:hover{filter:brightness(1.26) drop-shadow(0 0 5px #72ffd57d)}
+.leads{pointer-events:none}
+.leads :is(circle,path){transition:transform .55s cubic-bezier(.25,.83,.23,1)}
+.exploded .leads circle{transform:translateY(-40px)}
+.exploded .fromDie{transform-origin:155px 71px;transform:scaleY(.25926)}
+.exploded .fromHbm{transform-origin:609px 83px;transform:scaleY(.60396)}
+.exploded .fromLink{transform-origin:463px 329px;transform:scaleY(1.3252)}
+.hotspots button{position:absolute;color:#d7f7f4;background:#0a303be8;border:1px solid #45817e;font-size:clamp(13px,1.1vw,16px);padding:6px 12px;height:auto;display:inline-flex;align-items:center;gap:8px;line-height:1.55;box-shadow:0 3px 14px #06202940;border-radius:7px;min-width:0}
+.hotspots button:hover,.hotspots button[aria-pressed=true]{border-color:#80f8d9;color:white;background:#095253}
+.part:before{content:"";height:7px;width:7px;border-radius:50%;background:#77efd2;box-shadow:0 0 9px #70fada}
+.siopin:before{background:#ffd396;box-shadow:0 0 9px #ffd396}
+.diepin{left:1%;bottom:82%}
+.hbmpin{right:1%;bottom:79%}
+.siopin{right:1%;top:79%}
+.hotspots .explode{bottom:10%;left:1%;font-size:13px;background:#102f39a8;color:#a8d4d0;border-color:#366367;box-shadow:none}
+#partRead{color:#a9cbc9;font-size:13px;text-align:center;line-height:1.65;min-height:24px}
+.case .package{width:100%;margin:auto;padding:0 16px 12px}
+.scene{width:min(100%,565px);margin:0 auto;aspect-ratio:720/410}
+.hotspots button{font-size:13px;line-height:1.4;padding:6px 9px;gap:6px}
+#partRead{font-size:13px;line-height:1.55;min-height:20px}
+.inspector{display:flex;flex-direction:column;padding:17px 22px}
+.parts{gap:12px;border-bottom:1px solid var(--line);margin-top:12px;justify-content:space-between}
+.parts button{padding:8px 10px 10px;border:0;border-radius:0;font-weight:550;min-width:40px;background:transparent;color:var(--mut);position:relative}
+.parts button:hover,.parts button[aria-pressed=true]{color:var(--teal);background:none}
+.parts button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:#038373;border-radius:2px}
+.partInfo{display:flex;flex-direction:column;flex:1}
+.sketch{display:flex;align-items:center;justify-content:center;padding:14px 15px;margin:17px 0 8px;border-radius:10px;background:#f5f9fa;flex:1}
+.dieShape{flex:1;max-width:138px;text-align:center;color:#046e64}
+.squares{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px}
+.squares i{background:#9dded1;border:1px solid #53bda9;height:13px;border-radius:3px}
+.dieShape b{display:block;border-radius:5px;background:#d9f3ec;border:1px solid #5abfa9;font:650 14px/30px var(--mono)}
+.linkShape{margin:0 9px;color:#8b5917;font:600 12px var(--mono);text-align:center}
+.linkShape span{font:24px/1.2 system-ui;display:block}
+.inspector[data-focus=die] .dieShape b,.inspector[data-focus=hbm] .squares i{background:#047567;color:white}
+.inspector[data-focus=sio] .linkShape{background:#ffdfaa;border-radius:6px}
+.inspector.oneDie:not([data-focus=sio]) .d1{opacity:.38}
+#attributes div{display:flex;gap:8px;justify-content:space-between;align-items:center;line-height:1.5;padding:9px 0;border-bottom:1px solid #e8eff1}
+#attributes dt,#attributes dd{font-size:14px;margin:0}#attributes dd{font-weight:630}
+#morePart{margin-top:15px;justify-content:space-between}
+/* Parameter database */
+#params{padding:20px 22px}
+#params:not(.preview) h2{font-size:25px}
+.toolbar{gap:10px;flex-wrap:wrap}
+#shown{color:#54707b;font-size:13px}
+.tableTools{margin-left:auto;gap:12px}
+.tableTools label{background:white}
+.tableTools input{height:35px;width:205px;font-size:14px}
+#csv{gap:6px;padding:7px 12px;min-width:0;font-size:13px;color:var(--teal);border-color:#bdd6d4;white-space:nowrap}
+.filters{gap:6px;margin:13px 0 14px;flex-wrap:wrap}
+.filters button{padding:5px 15px;min-width:0;border:0;color:#536b77;font-weight:550}
+.filters button:is(:hover,[aria-pressed=true]){background:#e0f4ed;color:#006355}
+.filters #unpin{margin-left:auto;color:var(--teal);text-decoration:underline}
+#params .note{font-size:13px;margin-top:15px}
+#specTable{width:100%;table-layout:fixed}
+#specTable th,#specTable td{font-size:14px;vertical-align:middle;padding:13px 11px;text-align:left}
+#specTable thead th{color:#58707e;background:#f1f6f8;font-size:13px}
+#specTable thead th:first-child{border-radius:8px 0 0 8px;width:22%}
+#specTable thead th:last-child{border-radius:0 8px 8px 0;width:13%}
+#specTable thead th:nth-child(2),#specTable thead th:nth-child(3){width:17%}
+#specTable tbody th{background:white;border-top:1px solid var(--line);font-weight:595}
+#specTable tbody th a{color:var(--ink)}
+#specTable tbody th svg{opacity:.32}
+#specTable tbody tr:hover th,#specTable tbody tr:hover td{background:#f1faf7}
+#specTable tbody tr:hover th a,#specTable a:hover{color:var(--teal);text-decoration:underline}
+#specTable tbody tr:hover th svg{opacity:1}
+#specTable td:not(:last-child,:nth-last-child(2)){font-family:"Segoe UI",system-ui;font-weight:600;color:#17485a}
+#specTable td:nth-last-child(2){color:var(--mut);font-size:13px}
+#specTable td:last-child{font-size:13px}
+#showMore{color:#006f62;width:100%;padding:13px 0 2px;border:none;border-top:1px solid var(--line);border-radius:0}
+#none{padding:38px 8px;text-align:center;color:var(--mut)}
+/* Component diagrams and calculations */
+.workspace .source{line-height:1.85}
+.workspace details,#shortarch{margin:18px 0;border:1px solid var(--line);background:white;border-radius:10px;padding:0 17px}
+summary,#shortarch summary{padding:11px 0;cursor:pointer;line-height:1.65;font-size:15px;font-weight:600;color:var(--teal)}
+.workspace details[open]{padding-bottom:15px}
+details .wrap{margin-top:8px;background:white}
+details[open] summary{margin-bottom:6px}
+.wrap{background:white}
+#refs{padding-bottom:0}
+.bigger .workspace{font-size:20px}.bigger .workspace :is(.source,.aside,.note,li,td){font-size:17px}
+#inference .wrap:last-of-type table{min-width:680px}
+.dies{display:grid;grid-template-columns:minmax(0,1fr) 165px minmax(0,1fr);align-items:center}
+.die{border-radius:10px;border:1.5px solid #789399;background:#fff;padding:14px;text-align:center;line-height:1.5}
+.die b,.die small{display:block}.die b{font-size:17px}.die small{font-size:13px;color:#455e6b}
+.memory{background:#e7f4f2;color:var(--teal);padding:10px 6px;border-radius:5px}
+.hbm{display:flex;gap:5px;max-width:200px;margin:2px auto 11px}
+.hbm i{flex:1;height:21px;border:1px solid #27877f;border-radius:2px;background:repeating-linear-gradient(0deg,#c0e9e0 0 4px,#529e98 4px 5px);box-shadow:0 3px #e3f7f3,0 4px #27877f}
+.die .local{font:600 14px/2.65 var(--mono);color:var(--teal)}
+.core{background:#ecf2f8;color:#234f7d;padding:12px 8px;border-radius:5px}.core small{margin-top:6px}
+.cores{display:grid;grid-template-columns:repeat(12,1fr);max-width:230px;margin:11px auto 8px;gap:3px}
+.cores i{aspect-ratio:1.03;background:linear-gradient(to right,#4279b0 0 57%,transparent 57% 65%,#249487 65%);position:relative;border-radius:1px}
+.cores i:after{content:"";position:absolute;top:44%;right:0;width:35%;height:11%;background:#ecf2f8}
+.bridge{text-align:center;color:var(--orange);font-size:14px;line-height:1.6;margin-top:100px}
+.bridge svg{display:block;width:100%;height:26px}
+.fabric{display:grid;grid-template-columns:1fr 165px 1fr;align-items:center;text-align:center;font-size:14px;margin:5px 0;color:#254f7d}
+.fabric div:nth-child(2){grid-column:3}
+.bus{text-align:center;padding:8px 14px;border-radius:5px;background:#deebf6;color:#214e7a;font-weight:600}
+.key{font-size:13px;display:flex;align-items:center;gap:15px;justify-content:center;flex-wrap:wrap;color:var(--mut);margin-bottom:14px}
+.key i{display:inline-block;width:10px;height:10px;background:#4279b0;margin-right:5px}.key span+span i{background:#249487}
+#arch{scroll-margin-top:12px}
+#arch .act,#archview .act{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;margin:0 0 13px}
+#arch .act strong,#archview .act strong{margin-right:auto}
+#arch .act button,#archview button,#arch .act a{font:500 14px/1.5 system-ui,"Microsoft YaHei",sans-serif;min-height:39px;min-width:42px;padding:8px 12px;border:1px solid #92b8b8;border-radius:6px;color:#095d5c;background:#fff;text-decoration:none}
+#arch .act button,#archview #archclose{background:#075f62;color:white;border-color:#075f62}
+#arch .act a:hover,#archview button:hover{box-shadow:0 0 0 2px #aadad4}
+#arch .archpic{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in;width:100%;background:white;padding:0}
+#a910diagram{display:block;width:100%;height:auto}
+#archview{width:96vw;height:95vh;max-height:96dvh;max-width:96vw;margin:auto;padding:14px;border:none;border-radius:10px;color:var(--ink);background:#fff}
+#archview[open]{display:flex;flex-direction:column}
+#archview::backdrop{background:rgba(9,33,46,.8)}
+#archview .act{font-size:14px;line-height:1.2;gap:8px}
+#archview #archread{min-width:51px;text-align:center}
+#archview button:disabled{opacity:.45;cursor:default}
+#archpane{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:#eaf0f2;touch-action:pan-x pan-y pinch-zoom;cursor:grab}
+#archpane.dragging{cursor:grabbing}
+#archpane img{display:block;margin:auto;max-width:none;user-select:none}
+html:has(#archview[open]){overflow:hidden}
+#shortarch summary{cursor:pointer;color:var(--teal);font-weight:600}
+#shortarch .panel{margin:0;border:none;padding:10px 0}
+
+#archopen{display:inline-flex;align-items:center;gap:8px}
+#arch{scroll-margin-top:0}
+#arch .act strong{font-size:18px}
+#arch .archpic{border-radius:12px}
+#archview img{max-width:none}
+#archview button,.act a,.act button{white-space:nowrap}
+.regions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0;font-size:14px;color:var(--mut)}
+.regions button,#archview .regions button{min-height:36px;padding:5px 11px;background:#edf6f4;border-color:transparent;color:#075e54}
+.regions button:hover,#archview .regions button:hover,#archview .regions button[aria-pressed=true]{background:#08675f;color:white}
+#archview .regions{margin:0 0 10px}
+#arch .regions{margin:0 0 13px}
+#arch>figure{margin:0;padding:20px 22px}
+#archopen{display:inline-flex;gap:6px}
+@media(max-width:1130px){
+ .dies,.fabric{grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)}
+ .die{padding:8px}.die b{font-size:15px}
+}
+@media(max-width:720px){
+ #inference .wrap:last-of-type table{min-width:630px}
+ #arch .act strong{width:100%}#arch .act,#archview .act{gap:7px}#arch .act button,#arch .act a,#archview button{padding:7px 9px;min-height:42px;font-size:13px}#archview{padding:8px}#archview .act strong{display:none}
+}
+@media(max-width:600px){
+ .dies{display:flex;flex-direction:column}
+ .die{width:100%;padding:10px}.panel{padding:13px}
+ .bridge{margin:6px 0;display:flex;gap:8px;align-items:center;font-size:14px}
+ .bridge svg{width:40px;transform:rotate(90deg);height:38px}
+ .fabric{display:flex;flex-direction:column;gap:3px;font-size:13px}.bus{font-size:14px}.key{gap:5px 12px}
+}
+@media(max-width:385px){
+ #arch .act button svg{display:none}
+}
+/* Interactive labs */
+.lab,.flowdeck,.specBars{background:#fff;border:1px solid #cbdedd;border-radius:15px;box-shadow:0 4px 14px #102d3606;padding:24px 27px;margin:23px 0;line-height:1.65;font-size:15px}
+.labtop,.rangeHead,.rangeEnd,.controls,.opts,.sliderLine,.checkbar,.budget>div>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.labtop h3,.flowpath h3{font-size:19px;font-weight:650;margin:0}
+.labtop{margin-bottom:19px}
+.labtop>span,.capacity{font-size:14px;color:var(--mut)}
+.toggle,.flowchoices{display:flex;gap:3px;background:#edf4f4;padding:4px;border-radius:10px}
+.toggle button,.flowchoices button{background:transparent;border:0;color:#41606b;padding:6px 13px;white-space:nowrap;min-width:0}
+.toggle button[aria-pressed=true],.flowchoices button[aria-pressed=true]{background:white;color:#04675a;box-shadow:0 1px 6px #18343b24}
+.toggle button:hover,.flowchoices button:hover{color:#003e3a}
+.rangeHead,.sliderLine{font-weight:600;line-height:1.5}
+.rangeHead output,.sliderLine output{font:650 21px "Segoe UI",system-ui;color:var(--teal)}
+input[type=range]{display:block;flex:1 1 100px;width:100%;margin:3px 0;cursor:pointer;accent-color:#007e6c;height:26px}
+.rangeEnd{color:#597580;font-size:13px;margin-top:-4px}
+.track{border-radius:6px;height:11px;background:#e9eff1;overflow:hidden}
+.track i,.bars .track div{display:block;background:#119582;height:100%;border-radius:inherit;min-width:2px}
+.track .over,#bf{background:#cf702d}
+.budget{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:19px 0 0}
+.budget>div>div:first-child{gap:6px}
+.budget>div>div:first-child span{color:var(--teal);font-weight:600;font-size:14px}
+.budget>div:has(.over)>div:first-child span{color:#aa4916}
+.budget .track{margin:9px 0 6px}
+.verdict{border-top:1px solid var(--line);margin-top:21px;padding-top:15px;color:#0b4a46;font-weight:620;line-height:1.7}
+.lab .note{margin-top:8px}
+.flowdeck{padding:0;overflow:hidden}
+.flowchoices{border-radius:0;padding:10px;background:#edf5f5;display:grid;grid-template-columns:repeat(4,1fr)}
+.flowchoices button{font-size:15px;padding:9px}
+.flowpath{padding:25px}
+.flowpath p{font-size:15px;line-height:1.85}
+.flowpath .note{font-size:14px;margin-top:19px}
+.trace{display:flex;align-items:center;gap:0;margin:23px 0}
+.stop{display:flex;flex:1 1 90px;min-width:0;height:103px;flex-direction:column;gap:8px;align-items:center;justify-content:center;padding:7px 3px;border:1px solid #c9dcdf;background:#f5f9fa;color:#365763;line-height:1.45}
+.stop b{font-size:14px;font-weight:700}
+.stop small{font:500 12px/1.5 "Segoe UI",system-ui;color:inherit}
+.stop.c{background:#edf3fa;color:#245078;border-color:#bed3eb}
+.stop.passed{background:#e1f5ee;border-color:#a4daca;color:#006555}
+.stop[aria-pressed=true]{background:#07695f;color:#fff;border-color:#07695f;box-shadow:0 0 0 4px #d5f0e8}
+.wire{flex:0 1 54px;position:relative;font:600 11px/1.5 var(--mono),system-ui;text-align:center;color:#536b77;margin:0 4px;padding-bottom:24px;white-space:nowrap}
+.wire:before,.wire:after{content:"";position:absolute;top:50%}
+.wire:before{height:2px;left:0;width:100%;background:#a4b9c0}
+.wire:after{border:5px solid transparent;border-left-color:#829ca5;right:-5px;margin-top:-4px}
+.passed+.wire:before{background:#129b80}.passed+.wire:after{border-left-color:#129b80}
+.stop[aria-pressed=true]+.wire:before{background:linear-gradient(90deg,#9bc6bf 25%,#1bd8aa,#04715f,#9bc6bf 75%);background-size:200% 100%;animation:travel 1.6s linear infinite}
+@keyframes travel{to{background-position:-200% 0}}
+.stageNote{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;background:#eff8f5;border-radius:10px;padding:14px 18px;min-height:84px}
+.stageNote b{color:var(--teal);font:650 16px "Segoe UI",system-ui}
+.stageNote p{font-size:15px;color:#204741;line-height:1.75}
+.controls{margin:15px 0 18px;justify-content:flex-start;gap:8px}
+.controls span{margin-left:auto;color:#4f6772;font:14px var(--mono)}
+.controls button{min-width:74px;padding:8px 15px}
+.controls [data-act=play]{background:var(--teal);border-color:var(--teal);color:white}
+.compareHead,.xfer{display:grid;grid-template-columns:135px 104px 1fr 101px;gap:15px;align-items:center;line-height:1.5;padding:11px 0}
+.compareHead{color:var(--mut);font-size:13px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.compareHead span:last-child,.xfer output{grid-column:4;text-align:right}
+.xfer span{font-size:14px;color:#345364}
+.xfer output,.specBars b{font:600 15px/1.5 var(--mono);text-align:right}
+.xfer .track{height:14px}
+.specBars>div{display:grid;gap:14px;grid-template-columns:130px 1fr 82px;padding:5px 0;align-items:center}
+.specBars .track{height:14px}.specBars>div:nth-child(n+3) i{background:#5a86aa}
+.specBars figcaption{font-size:14px}
+.opts{margin:12px 0 18px;gap:6px;justify-content:flex-start}
+.opts button{padding:6px 12px;min-width:44px;font-size:14px}
+#cross{margin-left:auto}
+.chartRow{display:grid;grid-template-columns:minmax(0,1fr) 201px;gap:21px;align-items:center;border-top:1px solid var(--line);padding:16px 0}
+#roof{display:block;width:100%;height:auto;font:14px "Segoe UI",system-ui;cursor:crosshair}
+#roof text{stroke:none;fill:#405d68}
+#plotLines{stroke:#d5e3e6}
+.calcStats{background:#f3f8f8;border-radius:12px;display:grid;gap:14px;padding:20px;color:var(--mut);font-size:14px;line-height:1.6}
+.calcStats b,.runStats b{display:block;font-size:17px;color:var(--ink);font-weight:650}
+#limit{background:#d4f2e9;color:#006557;border-radius:6px;font-weight:620;display:inline-block;padding:4px 10px}
+#limit.compute{background:#fce9d6;color:#9b4317}
+.bars{display:grid;align-items:center;grid-template-columns:88px 1fr 91px;gap:11px 14px;padding-top:13px}
+.bars b{text-align:right;font:600 15px var(--mono)}
+.bars .track{height:14px}
+.runStats{display:grid;grid-template-columns:.65fr 1fr 1fr 1.2fr;gap:15px;color:var(--mut);margin-bottom:20px}
+.runStats b{color:var(--teal);margin-top:4px}
+.checkbar{background:#eef7f5;padding:12px 16px;border-radius:10px;font-size:14px}
+.checkbar progress{accent-color:#087969;flex:1;min-width:30px;width:auto;height:13px}
+#check:has(input) ol{list-style:none;padding:0}#check ol{margin-top:15px}
+#check li label{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+#check input{height:18px;width:18px;accent-color:var(--teal);margin:0}
+#check li:has(:checked) strong{color:var(--teal)}
+#dictionary{width:min(92vw,560px);border:0;max-height:80dvh;border-radius:14px;padding:24px;color:var(--ink)}
+#dictionary::backdrop{background:#062532ad}
+#dictionary dd{white-space:normal;font-size:15px;color:#345362;font-weight:400;line-height:1.7;margin:0}
+#dictionary dt{font-weight:650;color:var(--teal);font-size:16px}
+#dictionary dl div{padding:12px 0;border-bottom:1px solid var(--line)}
+#findTerm{border:1px solid #96b7b8;display:block;width:100%;border-radius:8px;padding:7px 13px}
+#noTerm{margin-top:20px}
+html:has(#dictionary[open]){overflow:hidden}
+.workspace .view>.lab,.workspace .view>.flowdeck,.workspace .view>.specBars{margin:0 0 18px}
+.workspace .sheet{padding:21px 24px;margin:0 0 18px}
+.workspace .sheet h3{font-size:19px}
+.workspace .flowdeck{overflow:visible}
+.flowchoices{border-radius:var(--radius) var(--radius) 0 0}
+.workspace .view:not(#chip):not(#params){max-width:1120px;margin-left:auto;margin-right:auto}
+#arch>figure,.specBars,.transfer,.calc,.flowdeck,.sheet,.fitlab,.memoryMap{background:#fff}
+.workspace .labtop h3{font-size:19px}
+.workspace .notes,.workspace .view>details{background:white;line-height:1.85;border-color:var(--line)}
+.workspace details[open]{padding:0 19px 19px}
+.workspace .notes p,.workspace .notes li,#check li,#refs li{font-size:15px;color:#36505e}
+.workspace .notes:last-child{margin-bottom:0}
+.workspace summary{padding:14px 0}
+.workspace .notes[open] summary{margin-bottom:12px;border-bottom:1px solid var(--line)}
+#refs .references ul{padding:0;list-style:none;counter-reset:sources}
+.references li{counter-increment:sources;margin:0 0 13px;padding:3px 0 16px 45px;position:relative;border-bottom:1px solid var(--line);line-height:1.9}
+.references li:before{content:counter(sources,decimal-leading-zero);position:absolute;left:0;top:2px;border-radius:6px;padding:5px 8px;background:#e1f5ef;color:var(--teal);font:600 14px/1.3 var(--mono)}
+#check li{padding:10px 0 20px;border-bottom:1px solid var(--line);line-height:1.9}
+#check li:last-child{border:0;padding-bottom:0}
+#check li label{font-size:16px}
+.memoryRoute,.memFork>div{display:flex;align-items:center;gap:12px}
+.memoryRoute{padding:15px 0 0;justify-content:space-between}
+.memoryRoute>span,.memFork span{color:var(--mut);font-weight:600}
+.memoryRoute button{font-weight:500;flex:1;padding:12px 6px;font-size:14px;line-height:1.75;background:#f0f7f7;border-color:#cfdfde}
+.memoryRoute button[aria-pressed=true]{background:#075f57;color:white}
+.memoryRoute button b{display:block;font:630 16px/1.8 var(--mono)}
+.memFork{display:grid;flex:3.1;gap:10px;padding-left:15px;border-left:2px solid #cedfe4}
+.memFork>div{gap:8px}.memFork span{width:32px}
+.memFork button{padding:6px 4px}
+.memFork>div+div button{flex:0 0 calc((100% - 56px)/3)}
+.workspace .calc .plot{max-width:650px;width:100%;margin:auto}
+.bigger .workspace :is(p,.notes p,.note,td,th,li,.stageNote p,#specTable td,#specTable th,#check li,#refs li){font-size:17px}
+.bigger .workspace .labtop h3{font-size:21px}
+.bigger .workspace :is(button,.cardhead a,.metric>span,.rangeHead,.filters button){font-size:16px}
+html:not(.enhanced) .view{margin-bottom:28px}
+html:not(.enhanced) .package img{background:#d1ece8;border-radius:10px}
+/* Tablet */
+@media(max-width:1170px){
+ :root{--pad:22px;--rail:182px}
+ .deskrow{gap:16px}.tools{gap:5px}.crumbs{padding-left:13px}
+ .tools #terms span{display:none}
+ .railNav{padding:16px 12px}
+ #metrics{gap:10px}.metric{padding:14px}.metric>span{font-size:13px;gap:6px}.metric strong{font-size:13px}.metric b{font-size:25px}
+ .metric>svg{display:none}.metric i{margin:0}
+ .overview{gap:14px;grid-template-columns:1.5fr minmax(290px,1fr)}
+ .inspector{padding:15px 17px}.parts{margin-top:6px;gap:5px}.sketch{margin:12px 0 5px;padding:11px 15px}
+ #attributes div{padding:8px 0}
+ #specTable th,#specTable td{font-size:13px;padding:12px 7px}
+ .hotspots button{font-size:12px}
+ .stop b{font-size:13px}.wire{flex-basis:39px}.flowpath{padding:21px}
+ .chartRow{grid-template-columns:minmax(0,1fr) 172px;gap:13px}
+ .calcStats{padding:14px}
+}
+@media(max-width:1010px){
+ :root{--pad:16px;--rail:160px}
+ .crumbs{font-size:13px;gap:6px}
+ #sections a{padding:9px 10px;gap:10px;font-size:14px}
+ .metric{padding:13px 10px}.metric b{font-size:23px}
+ .metric>span svg{height:25px;width:25px}
+ .deskrow .logo{font-size:19px}
+ .titleRow .toggle button{min-width:0}
+ .title h1,.title h2{font-size:26px}
+ .overview{grid-template-columns:minmax(0,1fr) 274px}
+ .parts button{padding:8px 6px}
+ .stop{height:99px}.wire{flex-basis:36px;margin:0 3px}
+ .case .package{padding:0 10px 10px}
+ .memoryRoute{gap:6px}
+ #specTable thead th:nth-child(2),#specTable thead th:nth-child(3){width:16%}
+}
+@media(max-width:900px){
+ :root{--top:62px;--pad:22px;scroll-padding-top:120px}
+ .desk{display:block}
+ .crumbs a:first-child,.crumbs i:first-of-type{display:none}
+ .tools .download span{display:none}.tools .download{padding:9px}
+ .railNav{position:sticky;background:white;z-index:19;display:flex;align-items:center;justify-content:space-between;overflow:visible;padding:0 var(--pad);height:45px;border:0;border-bottom:1px solid var(--line)}
+ .backHub{margin:0;border:0;padding:0;color:var(--teal);font-size:13px;gap:6px}
+ .backHub svg:first-child{display:none}
+ .menuButton{display:flex;background:none;gap:8px;padding:4px 0;border:0;color:#0d4b4b}
+ .menuButton svg:last-child{transform:rotate(90deg)}.menuButton[aria-expanded=true] svg:last-child{transform:rotate(-90deg)}
+ #sections{position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - var(--top) - 50px);overflow:auto;display:none;background:white;grid-template-columns:1fr 1fr;gap:2px 6px;padding:12px var(--pad) 20px;border-bottom:1px solid var(--line);box-shadow:0 18px 25px #0a263524}
+ #sections.opened{display:grid}
+ .navGroup{margin:9px 6px 3px;grid-column:1/-1}
+ #sections a{margin:0}
+ .workspace{padding-top:20px}
+ .overview{grid-template-columns:1.4fr 277px}
+ .tools #terms span{display:none}
+ .deskrow{gap:14px}
+ .hotspots button{font-size:12px;padding:5px 7px;gap:5px}
+ .hotspots .explode{bottom:6%}
+ .chartRow{grid-template-columns:minmax(0,1fr) 154px}.calcStats b{font-size:15px}
+ html:not(.enhanced) .railNav{position:static;display:block;height:auto}
+ html:not(.enhanced) #sections{display:grid;position:static;box-shadow:none}
+}
+@media(max-width:760px){
+ :root{--pad:16px}
+ .deskrow .logo{font-size:17px;gap:6px}.deskrow .logo img{width:30px;height:30px}
+ .crumbs{display:none}
+ .title{gap:9px}.contextName{padding:0;border:0;margin:0;font-size:13px}
+ .titleRow{gap:10px;margin-bottom:15px}
+ .metric>span svg{height:24px;width:24px;padding:4px}.metric b{font-size:22px}
+ #metrics{grid-template-columns:1fr 1fr;margin-bottom:14px}
+ .metric{padding:13px 16px}
+ .metric>svg{display:block;top:16px;right:12px}
+ .overview{display:block;margin-bottom:15px}
+ .case{margin-bottom:14px}.casehead{padding:14px 16px 5px}
+ .inspector{padding:16px}.parts{justify-content:flex-start;gap:17px}
+ .parts button{padding:8px 12px}
+ .partInfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(195px,1fr);gap:0 18px}
+ .sketch{padding:10px;margin:12px 0 0}
+ .linkShape{margin:0 5px}
+ #attributes{margin-top:5px}#attributes div{padding:6px 0}
+ #morePart{grid-column:1/-1;margin-top:13px}
+ .workspace .sheet,#params,#arch>figure{padding:16px}
+ .tableTools{width:100%;gap:8px}
+ .tableTools label{flex:1;min-width:0;padding:0 9px}
+ .tableTools input{width:100%}
+ .filters{gap:4px}
+ .filters button{padding:6px 12px}
+ #specTable,#specTable tbody{display:block}
+ #specTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #specTable tr{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
+ #specTable tbody th,#specTable tbody td{border:0;display:block;padding:0;font-size:14px}
+ #specTable tbody th{grid-column:1;grid-row:1;white-space:normal;font-size:15px}
+ #specTable tbody td:last-child{grid-column:2;grid-row:1;text-align:right;font-size:13px}
+ #specTable tbody td:nth-last-child(2){grid-column:1/-1;font-size:13px}
+ #specTable tbody td:nth-child(2):before,#specTable tbody td:nth-child(3):not(:nth-last-child(2)):before{display:block;content:'整颗 NPU';font-size:12px;color:var(--mut);font-weight:400;margin-bottom:3px}
+ #specTable tbody td:nth-child(3):not(:nth-last-child(2)):before{content:'单个 Die'}
+ #specTable tbody td[colspan]{grid-column:1/-1}
+ #specTable tbody td[colspan]:nth-child(2):before{content:'按核或通用值'}
+ #specTable tbody tr:hover th,#specTable tbody tr:hover td{background:none}
+ .memoryRoute{display:grid;grid-template-columns:1fr 30px 1fr;text-align:center;padding:0}
+ .memFork{grid-column:1/-1;border-left:none;border-top:2px solid var(--line);padding:12px 0 0;margin-top:6px}
+ .memoryRoute button{font-size:13px}.memoryRoute button b{font-size:14px}
+ .memFork button{padding:6px 0}.memFork span{font-size:13px;width:26px}
+ .workspace .notes p,.workspace .notes li{font-size:14px}
+ .bigger .workspace .stop{font-size:14px}
+ h3{font-size:19px}
+ .lab,.flowpath,.specBars{padding:18px}
+ .labtop{margin-bottom:14px}.labtop h3,.flowpath h3{font-size:17px}
+ .toggle button{padding:5px 9px}
+ .rangeHead output,.sliderLine output{font-size:18px}
+ .budget{gap:14px;grid-template-columns:1fr}
+ .budget .track{margin:6px 0 3px}.budget .capacity{font-size:13px}
+ .regions{gap:5px}.regions span{width:100%}
+ .regions button,#archview .regions button{min-width:auto;font-size:13px;padding:5px 9px}
+ .flowchoices{padding:6px;gap:0}
+ .flowchoices button{padding:9px 1px;font-size:14px}
+ .trace{flex-direction:column;align-items:stretch;margin:17px 0}
+ .stop{display:grid;grid-template-columns:42% 1fr;flex:0 0 auto;height:auto;min-height:42px;gap:6px;text-align:left;padding:8px 12px}
+ .stop b,.stop small{font-size:14px}
+ .wire{flex-basis:26px;margin:1px 0;line-height:26px;padding:0 0 0 30%;text-align:left;font-size:12px}
+ .wire:before,.wire:after{top:0;left:22%;height:100%;width:2px}
+ .wire:after{height:0;width:0;top:auto;margin:0 0 0 -4px;bottom:-4px;border-color:#829ca5 transparent transparent}
+ .passed+.wire:after{border-color:#129b80 transparent transparent}
+ .stop[aria-pressed=true]+.wire:before{animation:none;background:#129b80}
+ .stageNote{display:block;padding:12px 14px}.stageNote b{font-size:15px}
+ .stageNote p{margin-top:3px;line-height:1.7}
+ .controls{gap:5px}.controls button{min-width:auto;padding:9px 12px}
+ .compareHead,.xfer{grid-template-columns:1.22fr 1fr 1fr;gap:7px;font-size:13px}
+ .xfer span{text-align:center;font-size:13px}.xfer output{font-size:14px}
+ .compareHead span:nth-child(2){text-align:center}
+ .xfer .track{grid-row:2;grid-column:1/-1;height:8px}
+ .compareHead span:last-child,.xfer output{grid-column:3}
+ .specBars>div{grid-template-columns:108px 1fr 72px;gap:8px;font-size:14px}
+ .specBars b{font-size:14px}.specBars .track{height:10px}
+ .chartRow{display:block}
+ #roof{font-size:18px}
+ .sliderLine output{min-width:42px;text-align:center}
+ .calcStats{margin-top:12px;padding:11px;grid-template-columns:1fr 1fr;font-size:13px;gap:9px 13px;align-items:center}
+ .calcStats b{font-size:14px}#limit{padding:5px 7px}
+ .bars{grid-template-columns:72px 1fr 80px;font-size:14px;gap:9px}
+ .bars b{font-size:13px}
+ .opts{display:grid;grid-template-columns:repeat(4,1fr)}
+ .opts button{padding:6px 2px;min-width:0;font-size:14px}
+ #cross{margin-left:0;font-size:12px}
+ .runStats{grid-template-columns:1fr 1fr;gap:12px}.runStats b{font-size:15px}
+ .checkbar{gap:8px;padding:10px}
+ .lab .note,.flowpath .note{font-size:14px}
+ .wrap table{font-size:14px}
+ .wrap:not(:has(.wide)) table{min-width:500px}
+ .wrap td:first-child,.wrap th:first-child{position:sticky;left:0;background:#f2f7f7;border-right:1px solid #dee9e9}
+ #dictionary{padding:18px}
+ .workspace .labtop h3{font-size:17px}
+}
+@media(max-width:620px){
+ :root{--top:104px;scroll-padding-top:160px}
+ .deskrow{display:grid;grid-template-columns:auto 1fr;grid-template-rows:36px 38px;gap:10px;padding:9px var(--pad) 10px}
+ .tools{grid-row:1;grid-column:2;gap:6px}
+ .tools button{padding:5px;min-height:34px}
+ .tools .download{padding:7px 9px}
+ .deskrow .logo{font-size:18px}.tools #bigger{font-size:17px}
+ #finder{grid-column:1/-1;grid-row:2;width:100%;max-width:none}.query input{height:36px;font-size:16px}
+ .query kbd{display:none}
+ #results{width:100%;top:calc(100% + 5px)}
+ #matches button{display:grid;grid-template-columns:42px 1fr;gap:3px 8px}
+ #matches small{grid-column:1;align-self:flex-start;text-align:center;grid-row:1/3}
+ #matches span{grid-column:2;margin:0;text-align:left;max-width:100%;white-space:normal}
+ #matches b{max-width:none}
+ #matches button:has(span:only-of-type) span{min-width:0}
+ #matches button:has(span.arrowOnly){display:flex}
+ #matches button span.arrowOnly{margin-left:auto}
+ .titleRow .title{flex:1;min-width:0;gap:5px 9px}
+ .title .contextName{width:100%}
+ .title h1,.title h2,#params:not(.preview) h2{font-size:23px}
+ .titleRow .toggle{gap:1px;padding:3px}
+ .titleRow .toggle button{font-size:12px;padding:7px 9px}
+ .casehead h2,.cardhead h2,.toolbar h2{font-size:17px}
+ .related,.cardhead a,#morePart{font-size:13px}
+ .filters{gap:2px;justify-content:space-between}
+ .filters button{font-size:13px;padding:6px 9px}
+ .scene{width:100%}.case .package{padding:5px 12px 10px}
+ #partRead{font-size:12px}.hotspots button{font-size:12px;padding:6px 8px}
+ .metric{padding:12px 11px}
+ .metric>span{gap:6px;font-size:13px}
+ .metric strong{font-size:12px;margin-top:7px}
+ .metric>svg{display:none}
+ .partInfo{display:flex}.parts{gap:8px;justify-content:space-between}
+ .parts button{padding:7px 9px}
+ .sketch{margin-top:12px;padding:12px}
+ .workspace .view .sheet{padding:14px}
+ #specTable tbody th{margin-right:-27px}
+ #archview{height:94dvh}
+ .workspace #arch .act strong{font-size:16px}
+ .workspace #arch .act a,.workspace #arch .act button{font-size:12px;padding:7px}
+ .workspace #arch .act{gap:5px}
+ .workspace .view .regions button{padding:6px;font-size:12px}
+ .workspace .notes summary{font-size:14px}
+}
+@media(max-width:380px){
+ :root{--pad:11px}
+ .titleRow{gap:4px}
+ .title .contextName{font-size:11px}
+ .title h1{font-size:21px}.chipTag{font-size:11px;line-height:19px;padding:0 6px}
+ .titleRow .toggle button{font-size:12px;padding:6px}
+ .metric b{font-size:20px}.metric strong{font-size:11px}
+ .metric>span{font-size:12px}
+ .tableTools input{font-size:13px}
+ #params,.inspector,#arch>figure{padding:13px}
+ .filters button{padding:5px 7px}
+ .hotspots button{font-size:11px;padding:6px 7px}
+ .hotspots .explode{font-size:11px}
+ .lab,.flowpath,.specBars{padding:14px}
+ .compareHead,.xfer,.xfer span,.xfer output{font-size:12px}
+ .regions button,#archview .regions button{font-size:12px;padding:5px 6px}
+ .flowchoices button{font-size:13px}.controls button{font-size:13px;padding:8px 9px}
+ #arch .act{gap:6px}#arch .act a,#arch .act button{font-size:12px;padding:8px 7px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{
+ .deskbar,.railNav,.related,.filters,.tableTools,.parts,#showMore,.tipLine,.hotspots,.checkbar,.flowchoices,.controls,.regions,.stageNote,.opts,.sliderLine,#arch .act,#archview,#shortarch,.toggle button[aria-pressed=false],#dictionary{display:none!important}
+ body{background:white}
+ .desk{display:block}.workspace{padding:0}
+ .view[hidden]{display:block!important}
+ .view{break-before:page}.view:first-child{break-before:auto}
+ .preview #specTable tr[hidden]{display:table-row!important}
+  .flowpath[hidden]{display:block!important}.flowpath,.lab{break-inside:avoid}
+ .flowdeck{overflow:visible;border:none}
+ .trace .stop{display:flex!important}.wire:before{animation:none}
+ .wrap table,.wrap table:not(.wide),#inference .wrap:last-of-type table{min-width:0}
+}
+</style><style>
+.gpuHeading,.gpuControls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gpuStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 0;padding:22px 0;border-radius:12px;background:#edf8f5}
 .gpuStats div{padding:0 20px;border-left:1px solid #cadee0}
 .gpuStats div:first-child{border:none}
@@ -206,9 +801,65 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
 .gpuTrack div{height:100%;background:#128476}
 .gpuRow b{text-align:right;font-weight:600}
 .gpuRow span{font-size:14px;text-align:right;color:var(--mut)}
-#refs{border:0;margin-bottom:0}
-@media(max-width:840px){
-  .plain{padding-top:26px}
+#archtrigger svg{display:block;width:100%;height:auto}
+.package[data-focus=io] :is(.dieArt,.hbmArt),.package:is([data-focus=die],[data-focus=hbm]) .ioArt{opacity:.28}
+.package[data-focus=io] .ioArt{filter:brightness(1.35)}
+.exploded .leads{opacity:0}
+.sketch{gap:6px;min-height:84px}
+.sketch b{padding:9px 8px;background:#daf2eb;border:1px solid #8acdbd;color:#086a5e;border-radius:6px;font:600 14px var(--mono)}
+.inspector[data-focus=hbm] .sketch b:first-child,.inspector[data-focus=die] .sketch b:last-child{background:#046f66;color:white}
+.inspector[data-focus=io] .sketch b{color:#8d4612;background:#ffefdb;border-color:#e7bc93}
+.rack{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
+.rack div{position:relative;text-align:center;padding:14px 0;border:1px solid #84c9ba;border-radius:9px;background:#e6f6f0;color:var(--teal)}
+.rack div:after{content:"";position:absolute;top:100%;height:24px;width:2px;left:50%;background:#77b3ae}
+.rack small{display:block;font-size:13px}
+.switchBlock{position:relative;background:#123b4c;color:#e0f8f0;padding:12px 10px;border-radius:8px;text-align:center;margin:22px 0 26px}
+.gpuRoute{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:20px 0}
+.gpuRoute button,.gpuRoute>b{flex:1;text-align:center;min-width:0}
+.gpuRoute button b{display:block}
+.gpuRoute>b{padding:15px 0;border-radius:8px;background:#e7f5f1;color:var(--teal)}
+.gpuRoute>b:nth-of-type(2){background:#e4eefb;color:#244c7d}
+.gpuRoute>span{color:#55727c}
+.workspace .view h3+p,.workspace .track+p,.workspace .lab p,.gpuStats+h3{margin-top:16px}
+.gpuStats{margin:16px 0}
+#ranks b{display:inline-block;text-align:center;background:#e1f4ee;color:var(--teal);border-radius:4px;margin:2px;min-width:28px;padding:3px}
+#ranks td:nth-child(2) b{background:#e9f2fc;color:#2f5784}
+#inference .runStats{margin:24px 0 12px}
+.chartRow{padding:14px 22px 0}
+#gpuResults{border-top:1px solid var(--line);margin-top:10px}
+.gpuLab .chartRow{grid-template-columns:minmax(0,1fr) 210px}
+@media(max-width:1050px){
+ .sketch{padding:10px 5px;gap:4px}.sketch b{font-size:12px;padding:7px 5px}
+ .rack{grid-template-columns:repeat(4,1fr)}
+ .rack div:nth-child(-n+4):after{height:10px}
+}
+@media(max-width:760px){
+ #specTable tbody td:nth-child(2):before{content:"单卡"}
+ #specTable tbody td:nth-child(3):not(:nth-last-child(2)):before{content:"八卡合计"}
+ #collectives .flowchoices{grid-template-columns:1fr 1fr}
+ .chartRow{padding:10px}
+ .chartRow .calcStats{grid-template-columns:1fr 1fr}
+ .labtop{flex-wrap:wrap}
+ .labtop .toggle{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #memory .gpuRoute{display:grid;grid-template-columns:1fr 1fr}
+ #memory .gpuRoute>span{display:none}
+ .gpuRoute{gap:4px;font-size:13px}
+ .rack div{font-size:13px}
+ .rack small{font-size:11px}
+ .workspace .lab h3{font-size:17px}
+ #inference .runStats,#node .runStats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:410px){
+ #metrics .metric{padding:10px 8px}
+ #metrics .metric>span{gap:4px;font-size:12px}
+ .gpuStats div{padding-left:8px;padding-right:7px}
+ .gpuStats dd b{font-size:19px}
+ .gpuStats :is(dd,dt){font-size:11px}
+ .gpuControls label{flex-wrap:wrap}
+ .gpuRow{grid-template-columns:40px 1fr 64px;font-size:12px}
+ .gpuRow span{font-size:12px}
+}
+@media(max-width:900px){
   .gpuStats div{padding:0 14px}
   .gpuStats dd b{font-size:24px}
   .gpuStats dt,.gpuStats dd{font-size:13px}
@@ -237,34 +888,203 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
 </style>
 </head>
 <body id="top">
-<a class="skip" href="#content">跳到正文</a>
-<div class="mast">
- <div class="frame mastin">
+<a class="skip" href="#work">跳到正文</a>
+<header class="deskbar">
+ <div class="deskrow">
   <a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a>
-  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
-  <div class="links"><a href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/">GPU 目录</a></div>
+  <div class="crumbs"><a href="https://oumaekumi.github.io/hardwarehub/hardware/">硬件</a> <i>/</i> <a href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/">GPU</a> <i>/</i> <a href="#chip">NVIDIA H200</a></div>
+  <div id="finder" role="search" class="enhance">
+   <div class="query"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input id="lookup" type="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="matches" aria-label="搜索 H200 资料" placeholder="搜索参数、部件、术语或工具" autocomplete="off" maxlength="90"><kbd>/</kbd></div>
+   <div id="results" hidden><div id="matchTitle"></div><div id="matches" role="listbox" aria-label="匹配的资料"></div></div>
+  </div>
+  <div class="tools">
+    <button type="button" id="bigger" title="大字阅读" aria-label="大字阅读" aria-pressed="false"><b>Aa</b></button>
+    <button type="button" id="terms" title="术语速查" aria-label="术语速查"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3q4-1 8 1 4-2 8-1v13q-4-1-8 1-4-2-8-1zM10 4v13"/></svg><span>术语表</span></button>
+
+  </div>
  </div>
- <div class="progressline" aria-hidden="true"></div>
-</div>
-<div id="content">
-<main class="frame plain"><div class="kicker"><a href="https://oumaekumi.github.io/hardwarehub/hardware/">硬件</a> <i>/</i> <a href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/">GPU</a></div><h1>NVIDIA H200</h1><p class="lede">SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。</p><article><section class="gpuProfile" id="spec" data-model="H200">
-  <h2>Hopper <small>单卡规格 · H200 SXM</small></h2>
-  <dl data-preview class="gpuStats">
-    <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
-    <div><dt>显存峰值带宽</dt><dd><b>4.8</b> TB/s</dd></div>
-    <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
-    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
-  </dl>
-  <h3>一条长序列要占多少 KV 缓存？</h3>
-  <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
-  <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p>
+</header>
+<main>
+<div class="desk">
+ <aside class="railNav">
+  <button class="menuButton enhance" type="button" aria-expanded="false" aria-controls="sections"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span id="activePage">规格总览</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <nav id="sections" aria-label="资料导航">
+   <div class="navGroup">资料查询</div>
+   <a href="#chip" data-keys="NVIDIA H200 Hopper 封装 GPU 芯片"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>规格总览</span></a>
+   <a href="#params" data-keys="筛选 对照表 CSV 导出"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM3 9h18M3 14.5h18M9 9v11"/></svg><span>参数查询</span></a>
+   <a href="#arch" data-keys="CUDA 计算裸片 SM Tensor Core HBM 下载 SVG PNG"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>架构全图</span></a>
+   <a href="#compare" data-keys="H20 H200 B200 B300 横向对比 精度 算力 FP8 BF16 FP4 CSV"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>型号对比</span></a>
+   <div class="navGroup">整机与通信</div>
+   <a href="#node" data-keys="多卡 服务器 八卡 节点 总显存 总带宽 8 GPU"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>HGX 整机</span></a>
+   <a href="#fabric" data-keys="NVLink NVSwitch 速率 带宽 拓扑 互联 通信 传输时延 P2P"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>卡间通信</span></a>
+   <a href="#collectives" data-keys="NCCL AllReduce AllGather ReduceScatter AlltoAll 归约 分片"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>集合通信</span></a>
+   <div class="navGroup">架构与算子</div>
+   <a href="#flow" data-keys="GEMM 矩阵乘法 归约 RMSNorm TMA CUDA 共享内存"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg><span>核内数据流</span></a>
+   <a href="#memory" data-keys="HBM L2 缓存 寄存器 共享内存 分块 SMEM"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>存储层次</span></a>
+   <div class="navGroup">算力与推理</div>
+   <a href="#model" data-keys="Roofline 计算器 矩阵乘法 线性层 算术强度 瓶颈"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 17l5-8 4 4 6-8M16 5h5v5"/></svg><span>性能估算</span></a>
+   <a href="#inference" data-keys="大模型容量 权重 KV Cache 长上下文 推理解码"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg><span>推理显存</span></a>
+   <a href="#spec" data-keys="H200 性能案例 应用 口径"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg><span>单卡算例</span></a>
+   <div class="navGroup">工具与来源</div>
+   <a href="#check" data-keys="nvidia-smi CUDA NCCL 拓扑 检查 性能测量"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v17h14V4h-4M9 2h6v5H9zM8 14l3 3 5-6"/></svg><span>实机核对</span></a>
+   <a href="#refs" data-keys="论文 文档 官方 来源 规格表 拆解"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1v15"/></svg><span>参考资料</span></a>
+  </nav>
+  <a class="backHub" href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> GPU 目录 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+ </aside>
+ <div class="workspace" id="work" data-model="H200" tabindex="-1">
+ <section id="chip" class="view">
+   <div class="titleRow">
+    <div class="title"><h1>NVIDIA H200</h1><span class="chipTag">GPU</span><span class="contextName" id="scopeLabel">Hopper · 单卡规格</span><a class="related" href="#compare">型号对比 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="toggle seg enhance" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="1" aria-pressed="true">单卡</button><button type="button" data-unit="8" aria-pressed="false">八卡合计</button></div>
+   </div>
+   <div id="metrics" aria-live="polite">
+    <a href="#params" data-open-group="计算" class="metric" data-color="teal"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> 流式多处理器</span><strong><b data-rate-key="sm">132</b> SM</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="存储" class="metric" data-color="blue"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> HBM 容量</span><strong><b data-rate-key="memory">141</b> GB</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="存储" class="metric" data-color="purple"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l4-6M5 12h1m6-7v1m6 6h1"/></svg> HBM 峰值带宽</span><strong><b data-rate-key="bandwidth">4.8</b> TB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <a href="#params" data-open-group="互联" class="metric" data-color="copper"><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg> NVLink 双向</span><strong><b data-rate-key="nvlink">900</b> GB/s</strong><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+   </div>
+   <div class="overview">
+    <div class="case">
+     <div class="casehead"><h2>封装结构</h2><a href="#arch"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 架构全图</a></div>
+  <div class="package" data-focus="all">
+   <div class="scene">
+    <div id="pkgImage"><svg viewBox="0 0 720 412" role="img" aria-label="H200 封装示意，1 个计算裸片，周围为 HBM，金色标记表示对外互联">
+    <defs>
+    <linearGradient id="board" x2=".85" y2="1"><stop stop-color="#306273"/><stop offset=".52" stop-color="#0a3444"/><stop offset="1" stop-color="#12716b"/></linearGradient>
+    <linearGradient id="silicon" x2=".85" y2="1"><stop stop-color="#327991"/><stop offset=".52" stop-color="#132c41"/><stop offset="1" stop-color="#166570"/></linearGradient>
+    <linearGradient id="stack" x2=".85" y2="1"><stop stop-color="#d7edeb"/><stop offset=".52" stop-color="#699697"/><stop offset="1" stop-color="#3e707a"/></linearGradient>
+    <linearGradient id="ramtop" x2=".85" y2="1"><stop stop-color="#357580"/><stop offset=".52" stop-color="#193747"/><stop offset="1" stop-color="#2b525c"/></linearGradient>
+    <linearGradient id="gold" x2=".85" y2="1"><stop stop-color="#fff5ba"/><stop offset=".52" stop-color="#f0b566"/><stop offset="1" stop-color="#a76f34"/></linearGradient>
+    <pattern id="contacts" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.1" fill="url(#gold)"/></pattern>
+    <pattern id="banks" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H6V4H0Z" fill="#387988"/><path d="M1 1H5" stroke="#a7e6cb" stroke-width="1.1"/></pattern>
+    <pattern id="gridcells" width="23" height="25" patternUnits="userSpaceOnUse">
+    <rect x="1" y="1" width="20" height="22" fill="#10394a" stroke="#80e4ce" stroke-width=".8"/>
+    <rect x="3" y="3" width="16" height="12" fill="url(#banks)"/><path d="M3 17h16m-16 3h9m2 0h5" stroke="#5be3cc" stroke-width="1.6"/></pattern>
+    <pattern id="memline" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M0 0V10" stroke="#87beb9" stroke-width="1.7"/></pattern>
+  </defs><g class="under"><g transform="matrix(.92 .354 -.74 .465 360 228)"><rect x="-199" y="-151" width="398" height="302" rx="1" fill="url(#contacts)" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 225)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="#68aba6"/></g><g transform="matrix(.92 .354 -.74 .465 360 224)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 223)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 222)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 221)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 220)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 219)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 218)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="#071e2a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 217)"><rect x="-207" y="-155" width="414" height="310" rx="3" fill="url(#board)" stroke="#68aba6"/><rect x="-201" y="-149" width="402" height="298" rx="1" fill="none" stroke="#63c1b0"/><path d="M-195 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-192 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-189 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-186 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-183 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-180 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-177 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-174 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-171 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-168 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-165 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-162 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-159 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-156 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-153 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-150 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-147 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><g transform="rotate(180)"><path d="M-195 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-192 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-189 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-186 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-183 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-180 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-177 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-174 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-171 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-168 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-165 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-162 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-159 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-156 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-153 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-150 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/><path d="M-147 -146v14l52 53v161l-42 42v22" stroke="#70beba" fill="none" stroke-width=".8" opacity=".6"/></g><rect x="-199" y="-145" width="398" height="290" rx="1" fill="url(#contacts)" stroke="none"/><rect x="-182" y="-135" width="364" height="270" rx="1" fill="url(#silicon)" stroke="#87c9b9"/></g></g><g class="interposer"><g transform="matrix(.92 .354 -.74 .465 360 213)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="#c7dfcb"/></g><g transform="matrix(.92 .354 -.74 .465 360 212)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 211)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 210)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 209)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 208)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="#133142" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 207)"><rect x="-184" y="-138" width="368" height="276" rx="3" fill="url(#board)" stroke="#c7dfcb"/><rect x="-180" y="-134" width="360" height="268" rx="1" fill="url(#banks)" stroke="#89c6b4"/><rect x="-175" y="-130" width="350" height="260" rx="1" fill="url(#contacts)" stroke="none"/></g></g>
+    <g class="chips"><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 339.44 118.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 115.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 112.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 109.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 106.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 339.44 103.116)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 436.96 155.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 152.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 149.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 146.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 143.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 436.96 140.64)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 534.48 193.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 190.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 187.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 184.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 181.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 534.48 178.164)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="dieArt" data-pick="die"><g transform="matrix(.92 .354 -.74 .465 360 204)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="#9af8dc"/></g><g transform="matrix(.92 .354 -.74 .465 360 203)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 202)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 201)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 200)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 199)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 198)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 197)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 196)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 195)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 194)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 193)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 192)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="#15505a" stroke="none"/></g><g transform="matrix(.92 .354 -.74 .465 360 191)"><rect x="-109" y="-70" width="218" height="140" rx="3" fill="url(#silicon)" stroke="#9af8dc"/><rect x="-100" y="-64" width="200" height="128" rx="1" fill="url(#gridcells)" stroke="none"/><rect x="-104" y="-19" width="208" height="38" rx="1" fill="#0b3440" stroke="#3bcfbc"/><text text-anchor="middle" fill="#d3fff1" font-family="Consolas,monospace" font-weight="bold" font-size="25" letter-spacing="2" y="9">H200</text></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 214.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 211.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 208.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 205.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 202.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 185.52000000000004 199.836)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 283.04 252.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 249.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 246.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 243.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 240.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 283.04 237.36)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="hbmArt" data-pick="hbm"><g transform="matrix(.92 .354 -.74 .465 380.56 289.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 286.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 283.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 280.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 277.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="#132f3b" stroke="#88b9b5"/></g><g transform="matrix(.92 .354 -.74 .465 380.56 274.884)"><rect x="-38" y="-22" width="76" height="44" rx="2" fill="url(#stack)" stroke="#ebfff4"/><rect x="-34" y="-18" width="68" height="36" rx="1" fill="url(#ramtop)" stroke="#d0f3ec"/><rect x="-30" y="-14" width="60" height="28" rx="1" fill="url(#memline)" stroke="none"/><rect x="-2" y="-17" width="4" height="34" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-33" y="-1" width="66" height="2" rx="1" fill="#a4d9cc" stroke="none"/><rect x="-32" y="-16" width="5" height="4" rx="1" fill="#f9bd6a" stroke="none"/></g></g><g class="ioArt" data-pick="io"><g transform="matrix(.92 .354 -.74 .465 536.64 270.96799999999996)"><rect x="-10" y="-90" width="19" height="180" rx="1" fill="#785431" stroke="none"/><rect x="-9" y="-89" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-82" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-75" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-68" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-61" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-54" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-47" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-40" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-33" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-26" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-19" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-12" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="-5" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="2" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="9" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="16" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="23" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="30" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="37" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="44" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="51" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="58" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="65" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="72" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="79" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/><rect x="-9" y="86" width="17" height="4" rx="1" fill="url(#gold)" stroke="none"/></g></g></g>
+    <g class="leads" fill="none" stroke="#a2e6d7" stroke-width="1.5"><path d="M146 70L283 155"/><circle cx="283" cy="155" r="7" fill="#09343e"/><circle cx="283" cy="155" r="3.5" fill="#7bffde" stroke="none"/><path d="M600 85L536 178"/><circle cx="536" cy="178" r="7" fill="#09343e"/><circle cx="536" cy="178" r="3.5" fill="#7bffde" stroke="none"/><path d="M574 332L535 273"/><circle cx="535" cy="273" r="7" fill="#09343e"/><circle cx="535" cy="273" r="3.5" fill="#ffc375" stroke="none"/></g></svg></div>
+    <div class="hotspots" hidden>
+     <button type="button" data-part="die" class="part diepin" aria-pressed="false">计算裸片 × 1</button>
+     <button type="button" data-part="hbm" class="part hbmpin" aria-pressed="false">HBM3e</button>
+     <button type="button" data-part="io" class="part siopin" aria-pressed="false">NVLink</button>
+     <button type="button" class="explode" aria-pressed="false" id="explode"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6 10 2 18 6 10 10Z M2 10 10 14 18 10 M2 14 10 18 18 14"/></svg><span>分层查看</span></button>
+    </div>
+   </div>
+     <div class="tipLine" id="partRead" aria-live="polite">Hopper 封装示意 · 选择部件查看参数</div>
+    </div>
+   </div>
+   <div class="inspector">
+    <div class="cardhead"><h2>部件详情</h2><a href="#params">全部参数 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="parts enhance" role="group" aria-label="切换封装部件">
+     <button type="button" data-part="all" aria-pressed="true">封装</button>
+     <button type="button" data-part="die" aria-pressed="false">Die</button>
+     <button type="button" data-part="hbm" aria-pressed="false">HBM</button>
+     <button type="button" data-part="io" aria-pressed="false">NVLink</button>
+    </div>
+    <div class="partInfo" aria-live="polite">
+     <div class="sketch" aria-hidden="true"><b>HBM3e</b><span>↔</span><b>L2</b><span>↔</span><b>SM × 132</b></div>
+     <dl id="attributes"><div><dt>计算裸片</dt><dd>1 个</dd></div><div><dt>CUDA 计算能力</dt><dd>9.0</dd></div><div><dt>BF16 稠密峰值</dt><dd>989.5 TFLOPS</dd></div></dl>
+     <a id="morePart" href="#arch">查看架构全图 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="params" class="view">
+  <div class="toolbar"><h2>参数查询</h2><span id="shown" role="status">31 项</span>
+   <div class="tableTools enhance"><label><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0zM16 16l5 5"/></svg><input type="search" id="filter" placeholder="筛选名称、数值或单位" aria-label="在参数中筛选" maxlength="90" autocomplete="off"></label>
+   <button type="button" id="csv"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button></div>
+  </div>
+  <div class="filters enhance" role="group" aria-label="参数分类"><button type="button" data-filter="" aria-pressed="true">全部</button><button type="button" data-filter="计算" aria-pressed="false">计算</button><button type="button" data-filter="存储" aria-pressed="false">存储</button><button type="button" data-filter="互联" aria-pressed="false">互联</button><button type="button" data-filter="封装" aria-pressed="false">封装</button><button type="button" data-filter="推理" aria-pressed="false">推理</button><button type="button" id="unpin" hidden>显示全部</button></div>
+  <div class="dataBox">
+   <table id="specTable" aria-label="单卡 与八卡合计 并排对照">
+    <thead><tr><th scope="col">参数名称</th><th scope="col">单卡</th><th scope="col">八卡合计</th><th scope="col">配置与口径</th><th scope="col">来源</th></tr></thead>
+    <tbody>
+<tr data-key="sm" data-group="计算" data-alias="Streaming Multiprocessor"><th scope="row"><a href="#arch">流式多处理器 SM ↗</a></th><td>132 个</td><td>1056 个</td><td>启用数量，随 SKU 变化</td><td><a href="https://arxiv.org/pdf/2609.24270#page=2">论文表 1 ↗</a></td></tr>
+<tr data-key="bf16" data-group="计算" data-alias="半精度 Tensor Core"><th scope="row"><a href="#model">BF16 / FP16 ↗</a></th><td>989.5 TFLOPS</td><td>7916 TFLOPS</td><td>Tensor Core 稠密理论峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="hbm" data-group="存储" data-alias="显存"><th scope="row"><a href="#memory">HBM 容量 ↗</a></th><td>141 GB</td><td>1128 GB</td><td>HBM3e，多卡分属各设备</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+<tr data-key="band" data-group="存储" data-alias="显存带宽 bandwidth"><th scope="row"><a href="#memory">HBM 峰值带宽 ↗</a></th><td>4.8 TB/s</td><td>38.4 TB/s</td><td>本地显存，合计按各卡并发读取</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+<tr data-key="nvlink" data-group="互联" data-alias="卡间通信"><th scope="row"><a href="#fabric">NVLink 双向 ↗</a></th><td>900 GB/s</td><td>7200 GB/s</td><td>每卡收发合计，单向取一半</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="l2" data-group="存储" data-alias=""><th scope="row"><a href="#memory">L2 缓存 ↗</a></th><td>60 MB</td><td>—</td><td>单卡共享，实际命中率取决于工作集</td><td><a href="https://arxiv.org/pdf/2609.24270#page=2">论文表 1 ↗</a></td></tr>
+<tr data-key="arch" data-group="封装" data-alias=""><th scope="row"><a href="#arch">架构 ↗</a></th><td>Hopper</td><td>—</td><td>完整 GPU，未切分 MIG</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="die" data-group="封装" data-alias="die"><th scope="row"><a href="#arch">计算裸片 ↗</a></th><td>1 个</td><td>8 个</td><td>单片 GPU</td><td><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper 架构 ↗</a></td></tr>
+<tr data-key="cc" data-group="计算" data-alias="SM_90 compute capability"><th scope="row"><a href="#check">CUDA 计算能力 ↗</a></th><td>9.0</td><td>—</td><td>编译目标 sm_90</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="fp64" data-group="计算" data-alias=""><th scope="row"><a href="#compare">FP64 ↗</a></th><td>34 TFLOPS</td><td>272 TFLOPS</td><td>常规双精度浮点峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp32" data-group="计算" data-alias=""><th scope="row"><a href="#model">FP32 ↗</a></th><td>67 TFLOPS</td><td>536 TFLOPS</td><td>常规单精度浮点峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="tf32" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">TF32 ↗</a></th><td>494.5 TFLOPS</td><td>3956 TFLOPS</td><td>Tensor Core 稠密峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp8" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">FP8 ↗</a></th><td>1979 TFLOPS</td><td>15832 TFLOPS</td><td>Tensor Core 稠密峰值</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="fp4" data-group="计算" data-alias="Tensor Core"><th scope="row"><a href="#compare">FP4 ↗</a></th><td>—</td><td>—</td><td>没有原生 FP4 Tensor Core 峰值</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="warp" data-group="计算" data-alias=""><th scope="row"><a href="#flow">Warp 大小 ↗</a></th><td>32 线程</td><td>—</td><td>一个线程束</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="resident" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留 Warp ↗</a></th><td>64 个</td><td>—</td><td>资源允许时的上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="threads" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留线程 ↗</a></th><td>2048 个</td><td>—</td><td>64 个 Warp × 32 线程</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="block" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 Block 线程 ↗</a></th><td>1024 个</td><td>—</td><td>线程块上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="blocks" data-group="计算" data-alias=""><th scope="row"><a href="#flow">每 SM 驻留 Block ↗</a></th><td>32 个</td><td>—</td><td>同时受寄存器和共享内存限制</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="regs" data-group="存储" data-alias="register"><th scope="row"><a href="#memory">每 SM 寄存器 ↗</a></th><td>65536 个</td><td>—</td><td>每个寄存器 32 位</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="regThread" data-group="存储" data-alias=""><th scope="row"><a href="#memory">每线程寄存器 ↗</a></th><td>255 个</td><td>—</td><td>编译器分配上限</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="shared" data-group="存储" data-alias="shared memory SMEM"><th scope="row"><a href="#memory">每 SM 共享内存 ↗</a></th><td>228 KB</td><td>—</td><td>最大配置</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="blockMem" data-group="存储" data-alias=""><th scope="row"><a href="#memory">每 Block 共享内存 ↗</a></th><td>227 KB</td><td>—</td><td>大容量动态分配需显式启用</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="bank" data-group="存储" data-alias=""><th scope="row"><a href="#flow">共享内存 Bank ↗</a></th><td>32 个</td><td>—</td><td>跨步读写要检查 Bank 冲突</td><td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 指南 ↗</a></td></tr>
+<tr data-key="mig" data-group="封装" data-alias="多实例 GPU"><th scope="row"><a href="#check">MIG 实例上限 ↗</a></th><td>7 个</td><td>—</td><td>实际切分取决于实例规格</td><td><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 指南 ↗</a></td></tr>
+<tr data-key="power" data-group="封装" data-alias="TDP TGP"><th scope="row"><a href="#node">参考功耗上限 ↗</a></th><td>700 W</td><td>—</td><td>单卡配置值，整机另含 CPU 与散热等</td><td><a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM ↗</a></td></tr>
+<tr data-key="direction" data-group="互联" data-alias="P2P"><th scope="row"><a href="#fabric">NVLink 单向 ↗</a></th><td>450 GB/s</td><td>—</td><td>收发对称时的推算上限</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="p2p" data-group="互联" data-alias=""><th scope="row"><a href="#fabric">128 MiB 单向传输 ↗</a></th><td>298.26 μs</td><td>—</td><td>仅算链路传输时间</td><td><a href="https://www.nvidia.com/en-us/data-center/nvlink/">NVLink ↗</a></td></tr>
+<tr data-key="ridge" data-group="推理" data-alias="Roofline 算术强度"><th scope="row"><a href="#model">BF16 分界点 ↗</a></th><td>206.15 FLOP/B</td><td>—</td><td>稠密峰值 ÷ 显存带宽</td><td><a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">估算方法 ↗</a></td></tr>
+<tr data-key="weight" data-group="推理" data-alias="模型容量"><th scope="row"><a href="#inference">70B 裸权重 ↗</a></th><td>140 GB</td><td>—</td><td>BF16，700 亿参数 × 2 字节</td><td><a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">估算方法 ↗</a></td></tr>
+<tr data-key="read" data-group="推理" data-alias="解码"><th scope="row"><a href="#inference">读取 70 GB 下限 ↗</a></th><td>14.58 ms</td><td>—</td><td>假设所有字节从 HBM 读取一次</td><td><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components">HGX 表 1 ↗</a></td></tr>
+    </tbody>
+   </table>
+   <div id="none" hidden>未找到匹配参数。<button id="resetFilter" type="button">清除筛选</button></div>
+  </div>
+  <button type="button" id="showMore" class="enhance">查看全部 31 项参数 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+  <p class="note">单卡为 H200 参考规格。八卡合计按同款 GPU 理论相加，显存仍分属各卡。“—”表示不适用或未列出。算力按稠密峰值计。H20 部分参数来自公开报道，B300 的显存规格因资料而异。详见<a href="#compare">折算说明</a>和<a href="#refs">资料来源</a>。</p>
+ </section>
+<section class="view" id="arch">
+ <div class="titleRow"><div class="title"><h2>架构全图</h2><span class="contextName">H200 · 封装、计算与互联</span></div><a href="#flow" class="related">核内数据流 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <figure>
+<div class="act enhance"><strong>H200 · 逻辑示意</strong><button type="button" id="archopen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 放大查看</button><a id="saveSvg" download="NVIDIA-H200.svg">下载 SVG</a><a id="archpng" download="NVIDIA-H200.png">下载 PNG</a></div>
+<div class="regions enhance" aria-label="查看架构局部"><span>定位到</span><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">卡间互联</button><button type="button" data-view="cube">计算单元</button><button type="button" data-view="vector">共享内存</button></div>
+<button type="button" class="archpic" id="archtrigger" aria-label="放大查看 H200 架构图"><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="NVIDIA H200 逻辑架构图" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif">
+  <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#527987"/></marker></defs>
+  <rect width="1200" height="1000" fill="white"/><rect width="1200" height="92" fill="#102f40"/>
+  <text x="38" y="56" font-size="32" fill="#fff" text-anchor="start" font-weight="700">NVIDIA H200  |  GPU 逻辑架构</text>
+  <text x="1160" y="54" font-size="22" fill="#a7e6d5" text-anchor="end" font-weight="600">Hopper　 /　 132 SM　 /　 141 GB HBM3e</text>
+  <text x="36" y="137" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">01　单卡封装与存储</text>
+  <rect x="35" y="158" width="1130" height="265" rx="12" fill="#f6fafa" stroke="#c5dce1" stroke-width="1.6"/>
+  <rect x="65" y="176" width="490" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="310" y="210" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">141 GB HBM3e</text><text x="310" y="239" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">4.8 TB/s 峰值带宽</text>
+  <path d="M558 218L640 218" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="645" y="176" width="490" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="890" y="210" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">60 MB L2 缓存</text><text x="890" y="239" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">全卡共享的缓存层</text>
+  <path d="M911 262L911 284" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="65" y="286" width="1070" height="112" rx="12" fill="#eef5fb" stroke="#265997" stroke-width="1.6"/><text x="600" y="330" font-size="25" fill="#265997" text-anchor="middle" font-weight="600">单计算裸片　·　132 个 SM</text><rect x="90" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="175.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="261" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="346.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="432" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="517.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="603" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="688.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="774" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="859.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="945" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/><rect x="1030.5" y="355" width="79.5" height="24" rx="12" fill="#73a8d5" stroke="#4782b6" stroke-width="1.6"/>
+  <text x="36" y="473" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">02　展开一个流式多处理器（SM）</text>
+  <rect x="35" y="496" width="1130" height="236" rx="12" fill="#f6fafa" stroke="#c5dce1" stroke-width="1.6"/>
+  <rect x="65" y="517" width="310" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="220" y="551" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">Warp 调度</text><text x="220" y="580" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">每束 32 线程，最多驻留 64 束</text>
+  <rect x="445" y="517" width="310" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="600" y="551" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">寄存器文件</text><text x="600" y="580" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">65,536 × 32 位</text>
+  <rect x="825" y="517" width="310" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="980" y="551" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">共享内存</text><text x="980" y="580" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">每 SM 上限 228 KB</text>
+  <path d="M378 559L442 559" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><path d="M820 559L760 559" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/>
+  <path d="M515 603L405 630" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><path d="M685 603L795 630" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/>
+  <rect x="65" y="631" width="490" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="310" y="665" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">Tensor Core  ·  矩阵乘加</text><text x="310" y="694" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">BF16 全卡稠密峰值 989.5 TFLOPS</text>
+  <rect x="645" y="631" width="490" height="84" rx="12" fill="#edf5ff" stroke="#265997" stroke-width="1.6"/><text x="890" y="665" font-size="23" fill="#265997" text-anchor="middle" font-weight="600">CUDA Core  ·  标量运算</text><text x="890" y="694" font-size="18" fill="#265997" text-anchor="middle" font-weight="450">FP32 全卡峰值 67 TFLOPS</text>
+  <text x="36" y="787" font-size="25" fill="#102f40" text-anchor="start" font-weight="700">03　跨卡通信路径</text>
+  <rect x="35" y="816" width="312" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="191" y="850" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">GPU 0</text><text x="191" y="879" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">H200 本地显存</text>
+  <path d="M352 858L438 858" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="443" y="816" width="314" height="84" rx="12" fill="#fff3e6" stroke="#964e19" stroke-width="1.6"/><text x="600" y="850" font-size="23" fill="#964e19" text-anchor="middle" font-weight="600">NVSwitch</text><text x="600" y="879" font-size="18" fill="#964e19" text-anchor="middle" font-weight="450">节点内交换</text>
+  <path d="M762 858L848 858" stroke="#527987" stroke-width="3" marker-end="url(#arr)"/><rect x="853" y="816" width="312" height="84" rx="12" fill="#e3f5ef" stroke="#006c61" stroke-width="1.6"/><text x="1009" y="850" font-size="23" fill="#006c61" text-anchor="middle" font-weight="600">GPU 1</text><text x="1009" y="879" font-size="18" fill="#006c61" text-anchor="middle" font-weight="450">H200 本地显存</text>
+  <text x="600" y="940" font-size="21" fill="#964e19" text-anchor="middle" font-weight="600">每卡 NVLink 双向 900 GB/s　·　按收发对称折算，单向 450 GB/s</text>
+  <text x="600" y="978" font-size="17" fill="#526c79" text-anchor="middle" font-weight="400">逻辑示意，方块数量不代表物理单元数。算力与带宽均为单卡理论值。</text>
+  </svg></button>
+<figcaption>图中箭头标出示例数据路径。1 个计算裸片组成一张 GPU，跨卡传输通过 NVLink。SM 上的驻留资源见<a href="#params" data-open-group="计算">计算参数</a>。</figcaption>
+</figure>
+<dialog id="archview" aria-label="NVIDIA H200 架构图大图">
+<div class="act"><strong>NVIDIA H200　逻辑架构全图</strong><button type="button" id="archout" aria-label="缩小">−</button><span id="archread" aria-live="polite"></span><button type="button" id="archin" aria-label="放大">＋</button><button type="button" id="archfit">适宽</button><button type="button" id="archclose">关闭</button></div>
+<div class="regions enhance"><button type="button" data-view="die">裸片与 HBM</button><button type="button" data-view="link">互联</button><button type="button" data-view="cube">计算单元</button><button type="button" data-view="vector">共享内存</button></div>
+<div id="archpane" tabindex="0"><img id="archlarge" alt="NVIDIA H200 逻辑架构全图，可拖动查看各部分" width="1200" height="1000" draggable="false"></div>
+</dialog>
 </section>
-<section id="compare">
+<section class="view" id="compare">
+ <div class="titleRow"><div class="title"><h2>型号对比</h2><span class="contextName">H200 · 单卡理论峰值</span></div><a class="related" href="#params">参数查询 →</a></div>
+ <div class="sheet">
   <div class="gpuHeading">
-    <h2>四款 GPU 单卡对比</h2>
+    <h3>四款 GPU 单卡规格</h3>
     <button type="button" id="gpuCsv" hidden>导出 CSV</button>
   </div>
-  <p class="note">算力取理论峰值，Tensor Core 采用稠密口径。点选表头可查看对应型号的算例。<span class="gpuHint">左右滑动可查看其余列。</span></p>
+  <p class="note">算力取理论峰值，Tensor Core 采用稠密口径。点选表头可打开对应资料库。<span class="gpuHint">左右滑动可查看其余列。</span></p>
   <div class="wrap gpuScroll" role="region" aria-label="单卡规格对照表，可横向滚动" tabindex="0">
     <table id="gpuTable">
       <thead>
@@ -277,18 +1097,18 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
         </tr>
       </thead>
       <tbody>
-        <tr><th scope="row">架构</th><td>Hopper</td><td>Hopper</td><td>Blackwell</td><td>Blackwell Ultra</td></tr>
-        <tr><th scope="row">计算能力</th><td>9.0</td><td>9.0</td><td>10.0</td><td>10.3</td></tr>
-        <tr><th scope="row">SM 数量</th><td>78</td><td>132</td><td>148</td><td>148</td></tr>
-        <tr><th scope="row">L2 缓存 (MB)</th><td>60</td><td>60</td><td>126</td><td>126</td></tr>
-        <tr><th scope="row">显存类型</th><td>HBM3</td><td>HBM3e</td><td>HBM3e</td><td>HBM3e</td></tr>
+        <tr data-stat="arch"><th scope="row">架构</th><td>Hopper</td><td>Hopper</td><td>Blackwell</td><td>Blackwell Ultra</td></tr>
+        <tr data-stat="cc"><th scope="row">计算能力</th><td>9.0</td><td>9.0</td><td>10.0</td><td>10.3</td></tr>
+        <tr data-stat="sm"><th scope="row">SM 数量</th><td>78</td><td>132</td><td>148</td><td>148</td></tr>
+        <tr data-stat="l2"><th scope="row">L2 缓存 (MB)</th><td>60</td><td>60</td><td>126</td><td>126</td></tr>
+        <tr data-stat="type"><th scope="row">显存类型</th><td>HBM3</td><td>HBM3e</td><td>HBM3e</td><td>HBM3e</td></tr>
         <tr data-stat="memory"><th scope="row">显存容量 (GB)</th><td>96</td><td>141</td><td>180</td><td>288</td></tr>
         <tr data-stat="bandwidth"><th scope="row">显存带宽 (TB/s)</th><td>4.0</td><td>4.8</td><td>8.0</td><td>8.0</td></tr>
         <tr data-stat="nvlink"><th scope="row">NVLink 双向 (GB/s)</th><td>900</td><td>900</td><td>1800</td><td>1800</td></tr>
-        <tr><th scope="row">参考功耗上限 (W)</th><td>400</td><td>700</td><td>1000</td><td>1100</td></tr>
+        <tr data-stat="power"><th scope="row">参考功耗上限 (W)</th><td>400</td><td>700</td><td>1000</td><td>1100</td></tr>
       </tbody>
       <tbody>
-        <tr><th scope="row">FP64 (TFLOPS)</th><td>1</td><td>34</td><td>37</td><td>1.2</td></tr>
+        <tr data-stat="fp64"><th scope="row">FP64 (TFLOPS)</th><td>1</td><td>34</td><td>37</td><td>1.2</td></tr>
         <tr data-stat="fp32"><th scope="row">FP32 (TFLOPS)</th><td>44</td><td>67</td><td>75</td><td>75</td></tr>
         <tr data-stat="tf32"><th scope="row">TF32 (TFLOPS)</th><td>74</td><td>494.5</td><td>1125</td><td>1125</td></tr>
         <tr data-stat="bf16"><th scope="row">BF16 / FP16 (TFLOPS)</th><td>148</td><td>989.5</td><td>2250</td><td>2250</td></tr>
@@ -312,9 +1132,137 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
     <p>这四款 GPU 的整卡配置都支持最多 7 个 MIG 实例。按计算能力 9.0、10.0 和 10.3 的架构上限，每个 SM 最多驻留 64 个 warp，拥有 65,536 个 32 位寄存器，最多可划出 228 KB 共享内存。单个线程块最多使用其中 227 KB。</p>
     <p>例如，每个线程块占用 120 KB 共享内存时，两个块共需 240 KB，超过单个 SM 的容量。实际驻留数量还受寄存器、线程数和共享内存配置限制。</p>
   </details>
+ </div>
 </section>
-<section id="roofline">
-  <h2>算力和带宽，哪个先到上限？</h2>
+
+<section class="view" id="node">
+ <div class="titleRow"><div class="title"><h2>HGX 整机</h2><span class="contextName">H200 · 八卡节点的理论合计</span></div><a class="related" href="#fabric">卡间通信 →</a></div>
+ <div class="sheet"><div class="labtop"><h3>8 × NVIDIA H200</h3><span>每卡一个进程 · 8 个 rank</span></div>
+ <div class="rack"><div><b>GPU 0</b><small>141 GB</small></div><div><b>GPU 1</b><small>141 GB</small></div><div><b>GPU 2</b><small>141 GB</small></div><div><b>GPU 3</b><small>141 GB</small></div><div><b>GPU 4</b><small>141 GB</small></div><div><b>GPU 5</b><small>141 GB</small></div><div><b>GPU 6</b><small>141 GB</small></div><div><b>GPU 7</b><small>141 GB</small></div></div>
+ <div class="switchBlock">NVSwitch 交换网络　·　每卡 NVLink 双向 900 GB/s</div>
+ <div class="runStats"><div>GPU 数量<b>8 张</b></div><div>本地显存合计<b>1128 GB</b></div><div>HBM 并发峰值<b>38.4 TB/s</b></div><div>BF16 稠密峰值<b>7916 TFLOPS</b></div></div>
+ <p>八张卡各有 141 GB 本地显存。模型要使用多张卡的容量，需要把权重、KV 缓存或中间结果分布到对应设备。各卡访问本地数据才能接近上列并发带宽。</p>
+ <p class="note">按同型号、未切分 MIG 的八卡配置估算，图中省略交换芯片数量、CPU 和网卡。跨节点还需核对网卡、路由和交换网络。<a href="#compare">显存规格差异</a>　<a href="#refs">配置来源</a></p></div>
+</section>
+<section class="view" id="fabric">
+ <div class="titleRow"><div class="title"><h2>卡间通信</h2><span class="contextName">H200 · NVLink 与本地带宽</span></div><a class="related" href="#collectives">集合通信 →</a></div>
+ <div class="lab" id="network">
+  <div class="labtop"><h3>同一份数据要搬多久？</h3><div class="toggle" role="group" aria-label="传输大小"><button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="false">16 MiB</button><button type="button" data-size="128" aria-pressed="true">128 MiB</button><button type="button" data-size="1024" aria-pressed="false">1024 MiB</button></div></div>
+  <div class="gpuRoute"><b>GPU 0</b><span>→</span><b>NVSwitch</b><span>→</span><b>GPU 1</b></div>
+  <div class="compareHead"><span>访问路径</span><span>参考带宽</span><span>耗时下限</span></div>
+  <div class="xfer"><span>本地 HBM 读</span><span>4.8 TB/s</span><div class="track"><i></i></div><output></output></div>
+  <div class="xfer"><span>NVLink 单向</span><span>450 GB/s</span><div class="track"><i></i></div><output></output></div>
+  <p class="note">耗时下限 = 字节数 ÷ 带宽。单向按对称收发取双向的一半，条长表示带宽。忽略消息启动和协议开销，未计源端读取与目标端写入。1 MiB = 1,048,576 字节。</p>
+ </div>
+ <div class="sheet"><h3>先核对传输方向</h3><p>每卡双向 900 GB/s，八个端点合计 7200 GB/s。点对点单向估算取 450 GB/s。其他流量竞争同一链路时，实际可用带宽还会降低。</p><p><a href="#check">用 nvidia-smi 核对实机拓扑 →</a></p></div>
+</section>
+<section class="view" id="collectives">
+ <div class="titleRow"><div class="title"><h2>集合通信</h2><span class="contextName">H200 · NCCL · 四个 rank 的数据变化</span></div><a class="related" href="#fabric">链路耗时 →</a></div>
+ <div class="lab"><div class="labtop"><h3>同一组输入，四种结果</h3></div>
+ <div role="group" class="flowchoices" aria-label="集合通信操作"><button type="button" data-op="AllReduce" aria-pressed="true">AllReduce</button><button type="button" data-op="ReduceScatter" aria-pressed="false">ReduceScatter</button><button type="button" data-op="AllGather" aria-pressed="false">AllGather</button><button type="button" data-op="AllToAll" aria-pressed="false">AllToAll</button></div>
+ <div class="wrap"><table><thead><tr><th>Rank</th><th>本地输入</th><th>运算结果</th></tr></thead><tbody id="ranks"></tbody></table></div>
+ <p id="opNote" aria-live="polite"></p><p class="note">数字代表分片内容，归约运算选求和。示例仅描述输入和输出，通信算法由 NCCL 根据拓扑和消息规模选择。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 集合通信定义</a></p></div>
+</section>
+<section class="view" id="flow">
+ <div class="titleRow"><div class="title"><h2>核内数据流</h2><span class="contextName">H200 · 逐步查看典型计算路径</span></div><a class="related" href="#memory">存储层次 →</a></div>
+<div class="flowdeck"><div class="flowchoices enhance" role="group" aria-label="选择算子">
+<button type="button" data-path="0" aria-controls="path0" aria-pressed="true">矩阵乘法</button>
+<button type="button" data-path="1" aria-controls="path1" aria-pressed="false">归一化</button>
+<button type="button" data-path="2" aria-controls="path2" aria-pressed="false">注意力</button>
+<button type="button" data-path="3" aria-controls="path3" aria-pressed="false">专家分发</button>
+</div>
+<div id="path0" class="flowpath">
+ <h3>GEMM · 分块计算 C = A × B</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="沿 K 维把两个矩阵切成小块。读取全局内存时，先前访问过的缓存行可能命中 L2。" aria-pressed="true"><b>HBM / L2</b><small>输入 A、权重 B</small></button><span class="wire">载入</span>
+  <button type="button" class="stop c" data-step="1" data-explain="合作加载 A、B 的分块，让同一个线程块的多个线程复用数据。Hopper 和 Blackwell 可以用 TMA 异步搬运大块张量。" aria-pressed="false"><b>共享内存</b><small>片上分块</small></button><span class="wire">同步</span>
+  <button type="button" class="stop s" data-step="2" data-explain="等当前分块就绪，再执行矩阵乘加。沿 K 维累计，不必把每一轮的部分和写回显存。" aria-pressed="false"><b>Tensor Core</b><small>矩阵乘加</small></button><span class="wire">累加</span>
+  <button type="button" class="stop c" data-step="3" data-explain="将累加结果转换为输出类型，可在同一内核里完成缩放、加偏置或激活。" aria-pressed="false"><b>尾处理</b><small>缩放与偏置</small></button><span class="wire">写回</span>
+  <button type="button" class="stop s" data-step="4" data-explain="线程合并写回 C。检查写事务和边界掩码，确认尾块没有多余读写。" aria-pressed="false"><b>全局内存</b><small>输出 C</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path1" class="flowpath">
+ <h3>RMSNorm · 对一行向量做均方根归一化</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="以每个线程块处理一行为例，让相邻线程连续读取元素。" aria-pressed="true"><b>输入 X</b><small>读取一行</small></button><span class="wire">平方</span>
+  <button type="button" class="stop c" data-step="1" data-explain="每个线程先对自己负责的元素求平方和，常用 FP32 累加减少舍入误差。" aria-pressed="false"><b>寄存器</b><small>局部累加</small></button><span class="wire">归约</span>
+  <button type="button" class="stop s" data-step="2" data-explain="用 shuffle 指令在同一线程束内做树形求和，得到每个 Warp 的局部结果。" aria-pressed="false"><b>Warp</b><small>束内交换</small></button><span class="wire">共享</span>
+  <button type="button" class="stop c" data-step="3" data-explain="写入各束的部分和。块内同步后汇总，除以行宽、加上 ε，再求平方根倒数。" aria-pressed="false"><b>共享内存</b><small>跨束合并</small></button><span class="wire">缩放</span>
+  <button type="button" class="stop s" data-step="4" data-explain="每个元素乘以归一化系数和对应权重。若一行无法驻留片上，可能需要再次读取输入。" aria-pressed="false"><b>输出 Y</b><small>逐元素变换</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path2" class="flowpath">
+ <h3>分块注意力 · 一个查询块遍历多个键值块</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="保留一个查询块，依次读取键和值的小块，避免一次保存完整的注意力矩阵。" aria-pressed="true"><b>Q、K、V</b><small>切分序列</small></button><span class="wire">点积</span>
+  <button type="button" class="stop c" data-step="1" data-explain="计算缩放后的分数，按位置应用掩码。因果注意力需要屏蔽未来位置。" aria-pressed="false"><b>QKᵀ</b><small>局部分数</small></button><span class="wire">归约</span>
+  <button type="button" class="stop s" data-step="2" data-explain="维护每行当前最大值和指数和。若新块提高了最大值，同步缩放旧结果。" aria-pressed="false"><b>Softmax</b><small>在线更新</small></button><span class="wire">加权</span>
+  <button type="button" class="stop c" data-step="3" data-explain="计算当前概率块与 V 的乘积，把结果和前面各块的贡献累计起来。" aria-pressed="false"><b>P × V</b><small>累积输出</small></button><span class="wire">归一化</span>
+  <button type="button" class="stop s" data-step="4" data-explain="遍历完成后用最终归一化因子得到输出，只写回最终结果和必要的统计量。" aria-pressed="false"><b>输出 O</b><small>写回显存</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+<div id="path3" class="flowpath">
+ <h3>MoE · 跨 GPU 将 token 送往专家并合并</h3><div class="trace">
+  <button type="button" class="stop s" data-step="0" data-explain="路由器为每个 token 选择要参与计算的专家与权重。" aria-pressed="true"><b>路由</b><small>选取专家</small></button><span class="wire">分组</span>
+  <button type="button" class="stop c" data-step="1" data-explain="根据专家所在的 rank 分桶，记录 token 的原始位置和目标偏移。" aria-pressed="false"><b>打包</b><small>按目标整理</small></button><span class="wire">发送</span>
+  <button type="button" class="stop s" data-step="2" data-explain="把特征发往目标 GPU。实际路由常常不均匀，通信量取决于各桶大小。" aria-pressed="false"><b>Dispatch</b><small>卡间交换</small></button><span class="wire">计算</span>
+  <button type="button" class="stop c" data-step="3" data-explain="每个 rank 按专家处理收到的 token。过小的分组可能降低矩阵单元利用率。" aria-pressed="false"><b>专家计算</b><small>分组矩阵乘</small></button><span class="wire">返回</span>
+  <button type="button" class="stop s" data-step="4" data-explain="把专家结果送回原始设备，按路由权重合并并恢复输入次序。" aria-pressed="false"><b>Combine</b><small>合并输出</small></button>
+ </div>
+ <div class="stageNote enhance"><b></b><p></p></div>
+ <div class="controls enhance"><button type="button" data-act="play">播放</button><button type="button" data-act="prev">上一步</button><button type="button" data-act="next">下一步</button><span></span></div>
+ <p class="note">流程按逻辑步骤展开，实际内核可重叠搬运和计算。<a href="#refs">技术资料</a></p>
+</div>
+</div></section>
+<section class="view" id="memory">
+ <div class="titleRow"><div class="title"><h2>存储层次</h2><span class="contextName">H200 · 从全局内存到线程私有数据</span></div><a class="related" href="#inference">推理显存 →</a></div>
+ <div class="lab"><div class="labtop"><h3>单卡可见范围</h3><span>选择存储层查看用途</span></div>
+ <div class="gpuRoute" role="group" aria-label="选择存储层">
+ <button type="button" data-hint="全局内存的主要后备存储。大张量重复读取时，首先关注 4.8 TB/s 理论显存带宽与实测吞吐的差距。" aria-pressed="true">HBM<b>141 GB</b></button><span>→</span><button type="button" data-hint="整卡共享。缩小工作集或调整任务顺序可能提高命中率，用性能计数器核对实际流量。" aria-pressed="false">L2 缓存<b>60 MB</b></button><span>→</span><button type="button" data-hint="同一线程块的线程可以协作装载并复用一块数据。单块动态共享内存上限为 227 KB。" aria-pressed="false">共享内存<b>228 KB / SM</b></button><span>→</span><button type="button" data-hint="由 SM 上的活跃线程分配，每个寄存器为 32 位。寄存器压力会影响可同时驻留的线程数。" aria-pressed="false">寄存器<b>64 K / SM</b></button>
+ </div><p class="aside" id="memHint" aria-live="polite"></p>
+ <p class="note">箭头表示一种常见的分块访问流程。全局载入也可以直接送到寄存器。</p></div>
+ <div class="lab"><div class="labtop"><h3>分块会占用多少共享内存？</h3><span>BF16 输入 · A 和 B 均为正方形</span></div>
+ <div class="rangeHead"><label for="tile">分块边长</label><output id="tileRead"></output></div>
+ <input type="range" id="tile" min="32" max="256" step="32" value="128">
+ <div class="track"><i id="tileFill"></i></div><p id="tileNote" aria-live="polite"></p>
+ <p class="note">一份 A 加一份 B 占 2 × 边长² × 2 字节，双缓冲再乘 2。此处不计填充、同步元数据、输出和其他暂存空间。<a href="#params" data-open-group="存储">全部存储参数 →</a></p></div>
+</section>
+<section class="view" id="inference">
+ <div class="titleRow"><div class="title"><h2>推理显存</h2><span class="contextName">H200 · 模型权重与 KV 缓存</span></div><a class="related" href="#spec">单卡算例 →</a></div>
+ <div class="lab"><div class="labtop"><h3>单卡容量预算</h3><span>单条序列 · 未分片</span></div>
+ <div class="gpuControls">
+ <label>参数量（十亿）<input id="paramsB" value="70" min="0" max="10000" type="number" step="any" required></label>
+ <label>权重位宽<select id="bits"><option>16</option><option>8</option><option>4</option></select></label>
+ <label>序列长度<input type="number" id="tokens" min="1" max="10000000" value="32768" required></label>
+ </div>
+ <div class="runStats" aria-live="polite"><div>权重<b id="weight"></b></div><div>KV 缓存<b id="kv"></b></div><div>合计<b id="used"></b></div><div>单卡余量<b id="remaining"></b></div></div>
+ <div class="track"><i id="fill"></i></div><p class="aside" id="fit"></p>
+ <p>以 80 层、8 个 KV 头、头维度 128、BF16 KV 为例。每个 token 的缓存占 2 × 80 × 8 × 128 × 2 = 327,680 字节。按十进制 GB 计算，32,768 个 token 的缓存约占 10.74 GB，即 10 GiB。</p>
+ <p class="note">示例使用标称容量和理想紧密打包的裸权重。实际部署还需预留量化参数、激活、通信缓冲区和运行时开销。模型结构和精度改变后需重算。</p></div>
+</section>
+<section class="view" id="spec">
+ <div class="titleRow"><div class="title"><h2>单卡算例</h2><span class="contextName">H200 · Hopper</span></div><a class="related" href="#compare">型号对比 →</a></div>
+ <div class="sheet"><h2>Hopper <small>单卡规格 · H200 SXM</small></h2>
+  <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>4.8</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
+  </dl>
+  <h3>一条长序列要占多少 KV 缓存？</h3>
+  <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
+  <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p></div>
+</section>
+<section class="view" id="model">
+ <div class="titleRow"><div class="title"><h2>性能估算</h2><span class="contextName">H200 · Roofline · 稠密计算</span></div><a class="related" href="#inference">推理显存 →</a></div>
+ <div class="sheet" id="roofline">
+  <h3>算力和带宽，哪个先到上限？</h3>
   <p>算术强度是每读写 1 字节显存数据执行的浮点运算次数。给定强度后，取<strong>算力峰值</strong>和<strong>显存带宽 × 算术强度</strong>中的较小值，得到简化 Roofline 模型的吞吐上限。</p>
   <div class="gpuLab" hidden>
     <div class="gpuControls">
@@ -331,12 +1279,30 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
         <input id="gpuIntensity" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="128" required>
       </label>
     </div>
+    <div class="chartRow">
+      <div class="plot"><svg id="roof" viewBox="0 0 520 275" role="img" aria-label="吞吐上限与算术强度的关系"></svg></div>
+      <div class="calcStats" aria-live="polite"><div>当前型号<b>H200</b></div><div>分界点<b id="ridge"></b></div><div>吞吐上限<b id="rate"></b></div><div id="limit"></div></div>
+    </div>
     <div id="gpuResults" aria-live="polite" aria-atomic="true"></div>
   </div>
   <p class="note">例如，BF16 下的 H20 在 148 ÷ 4 = 37 FLOP/B 处达到分界点，H200 SXM 则约为 206.1 FLOP/B。估算只考虑计算和 HBM 访问，忽略通信、调度等开销。实际吞吐请用目标算子实测。</p>
+ </div>
 </section>
-<section id="refs">
-  <h2>数据来源</h2>
+
+<section class="view" id="check">
+ <div class="titleRow"><div class="title"><h2>实机核对</h2><span class="contextName">H200 · 设备与性能验证</span></div><a class="related" href="#refs">参考资料 →</a></div>
+<div class="sheet">
+<div class="checkbar enhance"><progress max="5" value="0" id="completed"></progress><span id="progressText" aria-live="polite">已核对 0 / 5</span><button type="button" id="resetSteps">重置</button></div>
+<ol>
+ <li><strong>识别设备。</strong> 运行 <code>nvidia-smi -L</code> 和 <code>nvidia-smi -q</code>，记录型号、驱动、可用显存、功率上限以及是否启用 MIG。核对设备是否为 H200。</li>
+ <li><strong>核对 SM 和存储资源。</strong> 使用 CUDA 的 <code>deviceQuery</code> 查看计算能力 9.0、SM 数量、每块共享内存和寄存器。检查编译目标与 <code>sm_90</code> 的兼容性。</li>
+ <li><strong>确认通信路径。</strong> 运行 <code>nvidia-smi topo -m</code>，对照 rank 和物理 GPU 编号。在同机测试点对点复制，并注明单向或双向。</li>
+ <li><strong>测试目标算子。</strong> 预热后用 CUDA 事件计时。报告矩阵形状、精度、累加方式、迭代次数和中位时延。GEMM 按 2MNK 除以运行时间换算吞吐。</li>
+ <li><strong>检查集合通信。</strong> 在目标进程数和消息大小下运行 <code>nccl-tests</code>，区分算法带宽与总线带宽。固定拓扑和版本后再比较。</li>
+</ol></div></section>
+<section class="view" id="refs">
+ <div class="titleRow"><div class="title"><h2>参考资料</h2><span class="contextName">H200 · 来源与适用范围</span></div><a class="related" href="#check">实机核对 →</a></div>
+  <div class="sheet references">
   <ul>
     <li><strong>GPU 架构与资源</strong>　NVIDIA <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">MIG 支持列表</a>列出型号、显存、计算能力和实例数。<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html">CUDA 编程指南</a>列出每个 SM 与线程块的资源上限。</li>
     <li><strong>H20</strong>　<a href="https://www.tomshardware.com/news/nvidias-latest-regulation-compliant-gpu-for-china-has-been-delayed-to-early-next-year">Tom’s Hardware 规格表</a>与<a href="https://www.ithome.com/0/868/512.htm">IT 之家报道</a>提供算力、带宽、功耗和 SM 数量。稠密口径参考 <a href="https://github.com/CarrotSwordsman/H20-LLM-Cookbook">H20 LLM Cookbook</a>，这些数值来自公开报道和社区整理。</li>
@@ -345,42 +1311,435 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
     <li><strong>B200 和 B300</strong>　NVIDIA <a href="https://www.nvidia.com/en-us/data-center/hgx/">HGX 平台规格及注 1、2</a>提供整板算力。对照联想 <a href="https://lenovopress.lenovo.com/lp2226.pdf#page=3">HGX B200 指南表 2</a>和 NVIDIA <a href="https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf#page=5">Blackwell Ultra 规格表第 5 页</a>核对功耗、显存及单卡浮点规格。</li>
     <li><strong>SM 和 L2</strong>　参考论文中的 <a href="https://arxiv.org/pdf/2609.24270#page=2">H200、B200 配置表</a>和 <a href="https://arxiv.org/pdf/2611.07535#page=3">B300 实验配置</a>。此处取设备启用的 SM 数量，<a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/">完整架构图</a>中的 160 个 SM 是 Blackwell Ultra 的设计上限。</li>
     <li><strong>估算方法</strong>　NVIDIA <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">GPU 性能指南</a>介绍算术强度和计算、访存上限。</li>
+    <li><strong>芯片和数据流</strong>　NVIDIA <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper 架构</a>、<a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/index.html">Blackwell 调优指南</a>和 <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html">CUDA 异步搬运</a>。图中部件用于定位逻辑关系，位置、数量和走线以对应 SKU 为准。</li>
+    <li><strong>算子与通信</strong>　<a href="https://arxiv.org/abs/1910.07467">RMSNorm</a>、<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>、<a href="https://nvidia.github.io/TensorRT-LLM/advanced/expert-parallelism.html">TensorRT-LLM 专家并行</a>、<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 集合通信</a>。</li>
+    <li><strong>核对工具</strong>　<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA SMI</a>、<a href="https://github.com/NVIDIA/cuda-samples">CUDA 示例</a>、<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">CUDA 最佳实践</a>与 <a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">NCCL 测试指标</a>。</li>
   </ul>
+  <p>本站未在这四款 GPU 上重新跑分。峰值来自公开资料，传输时间、八卡合计和显存预算均为条件估算。</p>
+  </div>
 </section>
-</article></main>
+
+ </div>
 </div>
-<div class="endbar"><div class="frame"><a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a><a class="return-library" href="https://oumaekumi.github.io/hardwarehub/">返回资料库</a><a href="#top">回到顶部 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a></div></div>
+</main>
+<dialog id="dictionary" aria-labelledby="dictTitle">
+ <div class="labtop"><h3 id="dictTitle">术语速查</h3><button type="button" id="closeTerms">关闭</button></div>
+ <input type="search" id="findTerm" placeholder="输入缩写或中文，如 SM、缓存" aria-label="搜索术语">
+ <dl>
+  <div><dt>SM</dt><dd>流式多处理器，负责调度线程束并执行指令。</dd></div>
+  <div><dt>Warp</dt><dd>由 32 个线程组成的线程束。</dd></div>
+  <div><dt>Block</dt><dd>CUDA 线程块，同一个块中的线程可通过共享内存协作。</dd></div>
+  <div><dt>Tensor Core</dt><dd>执行矩阵乘加的硬件单元，峰值随数据类型和稀疏条件变化。</dd></div>
+  <div><dt>TF32 / BF16</dt><dd>TF32 用于张量运算，BF16 是一种 16 位浮点格式。</dd></div>
+  <div><dt>HBM</dt><dd>高带宽显存，通常保存权重、激活和 KV 缓存。</dd></div>
+  <div><dt>L2 / SMEM</dt><dd>L2 是整卡共享的缓存。SMEM 指内核显式使用的共享内存。</dd></div>
+  <div><dt>TMA</dt><dd>张量内存加速器，可异步搬运多维张量的分块。</dd></div>
+  <div><dt>NVLink / NVSwitch</dt><dd>NVLink 连接 GPU，NVSwitch 在多卡之间转发数据。</dd></div>
+  <div><dt>HGX / SXM</dt><dd>HGX 是多 GPU 平台，SXM 是 GPU 模组形态。</dd></div>
+  <div><dt>MIG</dt><dd>多实例 GPU，可将支持的物理卡划分为多个独立实例。</dd></div>
+  <div><dt>NCCL / Rank</dt><dd>NCCL 是集合通信库，rank 是通信组内的成员编号。</dd></div>
+  <div><dt>FLOP / FLOPS</dt><dd>前者表示运算次数，后者表示每秒运算次数。一次乘加通常计 2 FLOP。</dd></div>
+  <div><dt>Roofline</dt><dd>用算力和内存带宽共同约束吞吐上限的性能模型。</dd></div>
+  <div><dt>KV Cache</dt><dd>在推理过程中缓存注意力的键和值，减少后续步骤的重复计算。</dd></div>
+  <div><dt>MoE / EP</dt><dd>混合专家模型按路由选择专家。专家并行可把不同专家分布到多个设备上。</dd></div>
+ </dl><p hidden id="noTerm">没有匹配的术语，请更换关键词。</p>
+</dialog>
 <script>
-// Reading progress and chapter selection are shared by all guides.
-(()=>{
- const all = selector => [...document.querySelectorAll(selector)];
- if(!document.querySelector('article'))return;
- const nav=document.getElementById('toc'),links=all('#toc a');
- const chapters=links.map(a=>document.querySelector(a.hash));
- const progress=document.querySelector('.progressline');
- let current=-1,frame=0;
- function update(){
-   frame=0;
-   const bottom=document.documentElement.scrollHeight-innerHeight;
-   const atBottom=scrollY>=bottom-3;
-   const idx=!links.length ? -1 : atBottom ? links.length-1 : Math.max(0,chapters.findLastIndex(s=>s.getBoundingClientRect().top<155));
-   if(idx>=0 && idx!==current){
-     links.forEach((a,n)=>n===idx?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
-     current=idx;
-     const active=links[idx];
-     if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.clientWidth)/2;
-   }
-   progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/Math.max(1,bottom)))+')';
+// Shared navigation, reference table, diagram controls and reading tools.
+(() => {
+'use strict';
+const el = id => document.getElementById(id);
+const all = (selector, root=document) => [...root.querySelectorAll(selector)];
+const put = (id, text) => el(id).textContent = text;
+
+function choice(selector, action) {
+  const buttons=all(selector);
+  function select(button) {
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+    action(button);
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>select(b)));
+  select(buttons.find(b=>b.getAttribute('aria-pressed')==='true')||buttons[0]);
+}
+
+function routes(){
+  const panels=all('.flowpath');
+  let panel,steps,position=0,timer;
+  function stop(){
+    clearInterval(timer);
+    timer=null;
+    if(panel)panel.querySelector('[data-act=play]').textContent=position===steps.length-1?'重播':'播放';
+  }
+  function show(i){
+    position=i;
+    steps.forEach((step,k)=>{
+      step.setAttribute('aria-pressed',String(k===i));
+      step.classList.toggle('passed',k<i);
+    });
+    const current=steps[i];
+    panel.querySelector('.stageNote b').textContent=current.querySelector('b').textContent;
+    panel.querySelector('.stageNote p').textContent=current.dataset.explain;
+    panel.querySelector('.controls span').textContent=(position+1)+' / '+steps.length;
+    panel.querySelector('[data-act=prev]').disabled=i===0;
+    panel.querySelector('[data-act=next]').disabled=i===steps.length-1;
+    if(i===steps.length-1||!timer)stop();
+  }
+  function advance(){
+    if(position+1<steps.length)show(position+1);
+    else stop();
+  }
+  function toggle(){
+    if(timer){stop();return}
+    if(position===steps.length-1)show(0);
+    panel.querySelector('[data-act=play]').textContent='暂停';
+    timer=setInterval(advance,2800);
+  }
+  panels.forEach(p=>{
+    p.querySelector('.stageNote').setAttribute('aria-live','polite');
+    p.querySelector('[data-act=play]').onclick=toggle;
+    p.querySelector('[data-act=next]').onclick=()=>{stop();advance()};
+    p.querySelector('[data-act=prev]').onclick=()=>{stop();show(Math.max(0,position-1))};
+    all('[data-step]',p).forEach(btn=>btn.onclick=()=>{stop();show(+btn.dataset.step)});
+  });
+  choice('[data-path]',btn=>{
+    stop();
+    panel=el(btn.getAttribute('aria-controls'));
+    panels.forEach(p=>p.hidden=p!==panel);
+    steps=all('[data-step]',panel);
+    show(0);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)stop();
+  }).observe(document.querySelector('.flowdeck'));
+}
+
+function readingTools(){
+  const dictionary=el('dictionary'),field=el('findTerm');
+  const entries=all('dl div',dictionary);
+  el('terms').onclick=()=>{
+    dictionary.showModal();
+    field.focus();
+    field.select();
+  };
+  el('closeTerms').onclick=()=>dictionary.close();
+  dictionary.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!e.isComposing){
+      e.preventDefault();
+      dictionary.close();
+    }
+  });
+  field.oninput=()=>{
+    const term=field.value.toLowerCase().trim();
+    entries.forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(term));
+    el('noTerm').hidden=entries.some(row=>!row.hidden);
+  };
+  el('bigger').onclick=()=>{
+    const active=document.documentElement.classList.toggle('bigger');
+    el('bigger').setAttribute('aria-pressed',String(active));
+  };
+  const checks=all('#check li').map(li=>{
+    const label=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';
+    const name=li.querySelector('strong');
+    name.before(label);
+    label.append(box,name);
+    box.onchange=progress;
+    return box;
+  });
+  function progress(){
+    const n=checks.filter(b=>b.checked).length;
+    put('progressText','已核对 '+n+' / '+checks.length);
+    el('completed').value=n;
+    el('resetSteps').disabled=n===0;
+  }
+  el('resetSteps').onclick=()=>{checks.forEach(b=>b.checked=false);progress()};
+  progress();
+  // Keep sources visible on paper even when they are collapsed onscreen.
+  let closed=[];
+  window.addEventListener('beforeprint',()=>{
+    closed=all('.workspace details:not([open])');
+    closed.forEach(d=>d.open=true);
+  });
+  window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+}
+
+const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[\s·,_.\-、，/]/g,'');
+function matches(text,query){
+  const keys=text.normalize('NFKC');
+  return query.normalize('NFKC').trim().split(/\s+/).every(part=>{
+    if(/^ub$/i.test(part))return /(?:^|[^a-z])ub(?![a-z])/i.test(keys);
+    if(/^(?:GB|Gb|TB)\/s$/.test(part))return keys.includes(part);
+    return normalize(keys).includes(normalize(part));
+  });
+}
+function parameterPanel(records, options){
+  const field=el('filter'),panel=el('params');
+  let group='',pinned='',preview=false,filtered=[];
+  const filterButtons=all('[data-filter]');
+  function update(sync){
+    const query=field.value.trim();
+    filtered=records.filter(r=>(!pinned||r.key===pinned)&&(!group||r.group===group)&&matches(r.keys,query));
+    const brief=preview&&!group&&!query&&!pinned;
+    const visible=new Set(brief?filtered.slice(0,6):filtered);
+    records.forEach(r=>r.row.hidden=!visible.has(r));
+    filterButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===group)));
+    el('none').hidden=filtered.length!==0;
+    el('csv').disabled=filtered.length===0;
+    el('showMore').hidden=!brief;
+    el('unpin').hidden=!pinned;
+    put('shown',brief?records.length+' 项':filtered.length+' / '+records.length+' 项');
+    if(sync&&!preview){
+      const opts=new URLSearchParams();
+      if(group)opts.set('group',group);
+      if(query)opts.set('q',query);
+      if(pinned)opts.set('item',pinned);
+      try{history.replaceState(null,'','#params'+(opts.size?'?'+opts:''))}catch{/* file: may block History writes */}
+    }
+  }
+  function reset(){
+    group=pinned=field.value='';
+    update(true);
+  }
+  filterButtons.forEach(b=>b.onclick=()=>{
+    group=b.dataset.filter;
+    pinned='';
+    update(true);
+  });
+  field.oninput=()=>{pinned='';update(true)};
+  el('resetFilter').onclick=el('unpin').onclick=reset;
+  el('showMore').onclick=()=>location.hash='params';
+  el('csv').onclick=()=>{
+    const csv=[options.header, ...filtered.map(options.row)];
+    const content=csv.map(row=>row.map(str=>'"'+str.replaceAll('"','""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+    a.download=options.filename+'-'+(group||'parameters')+'.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+  };
+  return (overview,opts)=>{
+    preview=overview;
+    panel.classList.toggle('preview',preview);
+    const id=opts.get('item');
+    pinned=records.some(r=>r.key===id)?id:'';
+    group=filterButtons.find(b=>b.dataset.filter===opts.get('group'))?.dataset.filter||'';
+    field.value=(opts.get('q')||'').slice(0,90);
+    update(false);
+  };
+}
+
+function searchBox(records,navigate){
+  const field=el('lookup'),list=el('matches'),popup=el('results');
+  const sheets=all('#sections a').map(a=>({
+    label:a.textContent.trim(),keys:a.dataset.keys+' '+a.textContent,dest:a.hash.slice(1),kind:'视图'
+  }));
+  const dictionary=all('#dictionary dl div').map(row=>{
+    const label=row.querySelector('dt').textContent;
+    return {label,keys:row.textContent,desc:row.querySelector('dd').textContent,kind:'术语',term:label};
+  });
+  const readouts=records.map(r=>({label:r.title,keys:r.keys,desc:r.summary,kind:r.group,dest:'params?item='+r.key}));
+  const paths=all('[data-path]').map(b=>({label:b.textContent,keys:b.textContent+' '+el(b.getAttribute('aria-controls')).textContent,kind:'通路',dest:b.getAttribute('aria-controls')}));
+  let selected=-1,items=[];
+  function hide(){
+    popup.hidden=true;
+    field.setAttribute('aria-expanded','false');
+    field.removeAttribute('aria-activedescendant');
+    selected=-1;
+  }
+  function select(i){
+    if(!items.length)return;
+    selected=(i+items.length)%items.length;
+    [...list.children].forEach((b,k)=>b.setAttribute('aria-selected',String(k===selected)));
+    const current=list.children[selected];
+    field.setAttribute('aria-activedescendant',current.id);
+    current.scrollIntoView({block:'nearest'});
+  }
+  function jump(i){
+    const item=items[i];
+    if(!item)return;
+    hide();
+    field.value='';
+    field.blur();
+    if(item.term){
+      el('terms').click();
+      el('findTerm').value=item.term;
+      el('findTerm').dispatchEvent(new Event('input'));
+    }else navigate(item.dest);
+  }
+  function search(){
+    const q=field.value.trim();
+    const find=rows=>rows.filter(r=>matches(r.keys,q)).sort((a,b)=>Number(normalize(b.label).includes(normalize(q)))-Number(normalize(a.label).includes(normalize(q))));
+    const values=find(readouts);
+    if(q){
+      items=[...values.slice(0,5)];
+      if(values.length>1)items.push({label:'全部 '+values.length+' 项匹配参数',kind:'筛选',dest:'params?q='+encodeURIComponent(q)});
+      const direct=find(paths).slice(0,2);
+      const views=find(sheets).slice(0,3);
+      if(direct.length===1&&!views.some(v=>normalize(v.label)===normalize(q)))items.push(...direct,...views);
+      else items.push(...views,...direct);
+      items.push(...find(dictionary).slice(0,2));
+    }else items=[readouts[2],readouts[5],sheets.find(s=>s.dest==='flow'),sheets.find(s=>s.dest==='model')];
+    list.replaceChildren();
+    selected=-1;
+    field.removeAttribute('aria-activedescendant');
+    put('matchTitle',!q?'常用查询':items.length?'搜索结果':'没有匹配项，可尝试 HBM、算力或 Roofline');
+    items.forEach((item,index)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.setAttribute('role','option');
+      b.setAttribute('aria-selected','false');
+      b.id='match-'+index;
+      for(const [tag,value] of [['small',item.kind],['b',item.label],['span',item.desc||'→']]){
+        const part=document.createElement(tag);
+        part.textContent=value;
+        if(value==='→')part.className='arrowOnly';
+        b.append(part);
+      }
+      b.tabIndex=-1;
+      b.onclick=()=>jump(index);
+      b.onmousedown=e=>e.preventDefault();
+      list.append(b);
+    });
+    popup.hidden=false;
+    list.scrollTop=0;
+    field.setAttribute('aria-expanded','true');
+  }
+  field.oninput=field.onfocus=field.onclick=search;
+  field.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(popup.hidden)search();
+      e.preventDefault();
+      select(e.key==='ArrowDown'?selected+1:selected<0?items.length-1:selected-1);
+    }else if(e.key==='Enter'&&!popup.hidden){e.preventDefault();jump(Math.max(0,selected))}
+    else if(e.key==='Escape'){e.preventDefault();hide();field.blur()}
+    else if(e.key==='Tab')hide();
+  };
+  document.addEventListener('pointerdown',e=>{if(!el('finder').contains(e.target))hide()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,textarea')&&!document.querySelector('dialog[open]')){
+      e.preventDefault();field.focus();field.select();
+    }
+  });
+}
+
+
+function start(records, options){
+  routes();
+  readingTools();
+  const parameters=parameterPanel(records,options);
+  const sheets=all('.workspace>.view');
+  const nav=el('sections'),toggle=document.querySelector('.menuButton');
+  const entries=all('a',nav);
+  const mobile=matchMedia('(max-width: 900px)');
+  function menu(open=false){
+    nav.classList.toggle('opened',open);
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.onclick=()=>menu(!nav.classList.contains('opened'));
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.railNav'))menu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu()});
+  function render(initial=false){
+    const [hash,query]=location.hash?location.hash.slice(1).split('?'):['chip',''];
+    const target=el(hash);
+    const sheet=target?.closest('.view')||el('chip');
+    const key=sheet.id;
+    const active=entries.find(a=>a.hash==='#'+key);
+    sheets.forEach(s=>s.hidden=s!==sheet&&!(key==='chip'&&s.id==='params'));
+    entries.forEach(a=>a===active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+    menu();
+    if(key==='params'||key==='chip')parameters(key==='chip',new URLSearchParams(query));
+    options.onView?.(key);
+    const name=active.textContent.trim();
+    put('activePage',name);
+    document.title=options.title+' · '+name+' · HardwareHub';
+    if(target?.classList.contains('flowpath'))document.querySelector('[aria-controls="'+hash+'"]').click();
+    if(target instanceof HTMLDetailsElement)target.open=true;
+    if(!initial)el('work').focus({preventScroll:true});
+    if(target&&target!==sheet&&sheet.contains(target)&&!target.matches('.flowpath,dialog')){
+      target.closest('details')?.setAttribute('open','');
+      target.scrollIntoView({block:'center'});
+    }else window.scrollTo(0,0);
+    if(mobile.matches&&nav.contains(document.activeElement))toggle.focus({preventScroll:true});
+  }
+  function navigate(dest){
+    if(location.hash==='#'+dest)render();
+    else location.hash=dest;
+  }
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]');
+    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||a.classList.contains('skip'))return;
+    const dest=a.hash.slice(1);
+    if(!el(dest)&&dest!=='top')return;
+    e.preventDefault();
+    if(a.dataset.openGroup)navigate('params?group='+encodeURIComponent(a.dataset.openGroup));
+    else if(a.dataset.openQuery)navigate('params?q='+encodeURIComponent(a.dataset.openQuery));
+    else if(a.dataset.detail)navigate(dest+'?'+a.dataset.detail);
+    else navigate(dest);
+  });
+  window.addEventListener('hashchange',()=>render());
+  searchBox(records,navigate);
+  render(true);
+  document.documentElement.classList.add('enhanced');
+}
+
+function architectureViewer(image, coords, width=1800, height=1790){
+ const pane=el('archpane'),viewer=el('archview'),big=el('archlarge');
+ big.src=image.src;
+ big.style.height='auto';
+ function zoom(w,center=true){
+  const min=pane.clientWidth,max=Math.max(3*width,min),old=big.clientWidth||width;
+  const u=(pane.scrollLeft+pane.clientWidth/2)/old,v=(pane.scrollTop+pane.clientHeight/2)/old;
+  const next=Math.min(max,Math.max(min,Math.round(w)));
+  big.style.width=next+'px';
+  if(center){pane.scrollLeft=u*next-pane.clientWidth/2;pane.scrollTop=v*next-pane.clientHeight/2}
+  else{pane.scrollLeft=0;pane.scrollTop=0}
+  el('archread').textContent=Math.round(100*next/width)+'%';
+  el('archout').disabled=next<=min;el('archin').disabled=next>=max;
  }
- function schedule(){if(!frame)frame=requestAnimationFrame(update)}
- window.addEventListener('scroll',schedule,{passive:true});
- window.addEventListener('resize',schedule);
- window.addEventListener('load',schedule);
- new ResizeObserver(schedule).observe(document.querySelector('article'));
- update();
+ function show(){viewer.showModal();zoom(Math.max(pane.clientWidth, Math.min(width,pane.clientWidth*1.6)),false)}
+ el('archtrigger').onclick=el('archopen').onclick=show;
+ all('[data-view]').forEach(b=>b.onclick=()=>{
+  if(!viewer.open)viewer.showModal();
+  const [x,y,span]=coords[b.dataset.view];
+  zoom(width*pane.clientWidth/Math.min(span,Math.max(520,pane.clientWidth*1.28)),false);
+  pane.scrollLeft=big.clientWidth*x/width-pane.clientWidth/2;
+  pane.scrollTop=big.clientWidth*y/width-pane.clientHeight/2;
+  all('[data-view]',viewer).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===b.dataset.view)));
+ });
+ viewer.addEventListener('close',()=>all('[data-view]',viewer).forEach(btn=>btn.removeAttribute('aria-pressed')));
+ el('archin').onclick=()=>zoom(big.clientWidth*1.35);
+ el('archout').onclick=()=>zoom(big.clientWidth/1.35);
+ el('archfit').onclick=()=>{zoom(pane.clientWidth,false);all('[data-view]',viewer).forEach(btn=>btn.removeAttribute('aria-pressed'))};
+ el('archclose').onclick=()=>viewer.close();
+ window.addEventListener('resize',()=>{if(viewer.open)zoom(big.clientWidth)});
+ let start;
+ pane.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  start=[e.clientX+pane.scrollLeft,e.clientY+pane.scrollTop];
+  pane.setPointerCapture(e.pointerId);pane.classList.add('dragging');
+ });
+ pane.addEventListener('pointermove',e=>{if(start){pane.scrollLeft=start[0]-e.clientX;pane.scrollTop=start[1]-e.clientY}});
+ pane.addEventListener('lostpointercapture',()=>{start=null;pane.classList.remove('dragging')});
+ if (image.src.startsWith('data:')) el('archpng').addEventListener('click',async e=>{
+  e.preventDefault();
+  const a=document.createElement('a');a.download=el('archpng').download;
+  try{
+   await big.decode();const canvas=document.createElement('canvas');canvas.width=2*width;canvas.height=2*height;
+   canvas.getContext('2d').drawImage(big,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   a.href=URL.createObjectURL(blob);setTimeout(()=>URL.revokeObjectURL(a.href),45000);
+  }catch{a.href=el('archpng').href}
+  a.click();
+ });
+}
+
+const api={architectureViewer, start, matches, choice, el, all, put};
+if(typeof module!=='undefined')module.exports=api;
+else window.HardwareExplorer=api;
 })();
-</script>
-<script>
+</script><script>
 (() => {
   // The static table remains readable offline and is the input for both tools.
   function estimate(peak, bandwidth, intensity) {
@@ -397,23 +1756,43 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
     return '\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n') + '\r\n';
   }
 
-  if (typeof module !== 'undefined') module.exports = {estimate, csv};
+  function kvBudget(billions,bits,tokens){
+    const weights=billions*bits/8;
+    const kv=tokens*2*80*8*128*2/1e9;
+    return {weights,kv,total:weights+kv};
+  }
+  function outputBlock(op,rank){
+    const input=[0,1,2,3].map(r=>[1,2,3,4].map(n=>4*r+n));
+    const sum=input[0].map((_,k)=>input.reduce((n,v)=>n+v[k],0));
+    if(op==='AllGather')return input.flat();
+    if(op==='AllReduce')return sum;
+    if(op==='ReduceScatter')return [sum[rank]];
+    return input.map(row=>row[rank]);
+  }
+
+  if (typeof module !== 'undefined') module.exports = {estimate, csv, kvBudget, outputBlock};
   if (typeof document === 'undefined') return;
 
   const table = document.querySelector('#gpuTable');
   const rows = Array.from(table.rows);
   const models = Array.from(rows[0].cells).slice(1).map(cell => cell.textContent);
-  const active = models.indexOf(document.querySelector('.gpuProfile').dataset.model);
+  const reader=window.HardwareExplorer;
+  const {el,all,choice,put}=reader;
+  const model=el('work').dataset.model;
+  const active=models.indexOf(model);
   // Keep the selected model visible beside the sticky labels on narrow screens.
   const scroller = table.parentElement;
   const header = rows[0].cells[active + 1];
-  if (header.offsetLeft + header.offsetWidth > scroller.clientWidth) {
-    scroller.scrollLeft = header.offsetLeft - rows[0].cells[0].offsetWidth;
+  function onView(view){
+    if (view==='compare' && header.offsetLeft + header.offsetWidth > scroller.clientWidth) {
+      scroller.scrollLeft = header.offsetLeft - rows[0].cells[0].offsetWidth;
+    }
   }
-  const stats = {};
+  const stats = {}, device = {};
   for (const row of rows) {
     row.cells[active + 1].classList.add('gpuActive');
     if (row.dataset.stat) {
+      device[row.dataset.stat]=row.cells[active+1].textContent;
       stats[row.dataset.stat] = Array.from(row.cells).slice(1).map(cell => Number(cell.textContent));
     }
   }
@@ -434,12 +1813,165 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
   const input = document.querySelector('#gpuIntensity');
   const results = document.querySelector('#gpuResults');
   const format = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 3});
+  function referenceRows(){
+    return all('#specTable tbody tr').map(row=>{
+      const [name,one,eight,info,source]=Array.from(row.cells,c=>c.textContent.replace(' ↗','').trim());
+      const {key,group,alias}=row.dataset;
+      const summary=one+(eight==='—'?'':' · 八卡 '+eight);
+      const keys=[model,name,group,alias,summary,info,source].join(' ');
+      return {row,key,group,summary,keys,title:name,fields:[model,group,name,one,eight,info,row.cells[4].querySelector('a').href]};
+    });
+  }
+
+  function overview(){
+    const scene=document.querySelector('.package');
+    const inspector=document.querySelector('.inspector');
+    const initial=el('attributes').innerHTML;
+    let count=1;
+    const parts={
+      all:['封装层次示意 · 选择部件查看参数','arch','查看逻辑架构全图'],
+      die:['计算裸片 · SM 负责调度和运算','flow','跟踪核内数据流',
+        [['流式多处理器',device.sm+' SM'],['L2 缓存',device.l2+' MB'],['FP32 峰值',device.fp32+' TFLOPS']]],
+      hbm:['HBM · 当前 GPU 的本地显存','memory','查看存储层次',
+        [['显存类型',device.type],['容量',device.memory+' GB'],['峰值带宽',device.bandwidth+' TB/s']]],
+      io:['金色区域表示对外互联，位置仅作示意','fabric','估算卡间传输时间',
+        [['双向合计',device.nvlink+' GB/s'],['单向估计',device.nvlink/2+' GB/s'],['节点内交换','NVSwitch']]]
+    };
+    function focus(key){
+      const node=['八卡理论合计 · 图示为其中一张卡','node','查看 HGX 整机',
+        [['节点配置','8 × '+model],['各卡显存合计',device.memory*8+' GB'],['BF16 稠密合计',device.bf16*8+' TFLOPS']]];
+      const [tip,link,label,fields]=count===8&&key==='all'?node:parts[key];
+      scene.dataset.focus=inspector.dataset.focus=key;
+      all('[data-part]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===key)));
+      put('partRead',tip);
+      el('morePart').firstChild.textContent=label+' ';
+      el('morePart').href='#'+link;
+      el('attributes').innerHTML=fields?fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''):initial;
+    }
+    all('[data-part],[data-pick]').forEach(button=>button.onclick=()=>{
+      const key=button.dataset.part||button.dataset.pick;
+      focus(key===scene.dataset.focus&&!inspector.contains(button)?'all':key);
+    });
+    document.querySelector('.hotspots').hidden=false;
+    el('explode').onclick=()=>{
+      const open=scene.classList.toggle('exploded');
+      el('explode').setAttribute('aria-pressed',String(open));
+      el('explode').querySelector('span').textContent=open?'合并查看':'分层查看';
+      focus('all');
+      if(open)put('partRead','计算裸片与 HBM · 互连层 · 封装基板');
+    };
+    choice('[data-unit]',button=>{
+      count=Number(button.dataset.unit);
+      focus('all');
+      put('scopeLabel',device.arch+(count===1?' · 单卡规格':' · 八卡理论合计'));
+      all('[data-rate-key]').forEach(b=>{
+        const value=device[b.dataset.rateKey];
+        b.textContent=count===1?value:String(value*count);
+      });
+    });
+  }
+
+  function resources(){
+    choice('[data-hint]',b=>put('memHint',b.dataset.hint));
+    const tile=el('tile');
+    function updateTile(){
+      const kb=tile.value**2*8/1024;
+      put('tileRead',tile.value+' × '+tile.value);
+      el('tileFill').style.width=Math.min(kb/227*100,100)+'%';
+      el('tileFill').classList.toggle('over',kb>227);
+      put('tileNote',`双缓冲需要 ${kb} KiB。`+(kb>227?'超过单个线程块的共享内存上限。':`仅按共享内存，每个 SM 最多容纳 ${Math.min(32,Math.floor(228/kb))} 个这样的块。`));
+    }
+    tile.oninput=updateTile;
+    updateTile();
+    const fields=['paramsB','bits','tokens'].map(el);
+    function update(){
+      if(fields.some(field=>!field.validity.valid)){
+        for(const id of ['weight','kv','used','remaining'])put(id,'—');
+        put('fit','请输入有效的非负参数量和正整数序列长度。');
+        el('fill').style.width='0';
+        return;
+      }
+      const {weights,kv,total}=kvBudget(...fields.map(field=>+field.value));
+      const remaining=device.memory-total;
+      for(const [key,size] of Object.entries({weight:weights,kv,used:total,remaining})){
+        put(key,format.format(size)+' GB');
+      }
+      el('fill').style.width=Math.min(100,total/device.memory*100)+'%';
+      el('fill').classList.toggle('over',remaining<=0);
+      put('fit',remaining>0?'权重与单条序列的 KV 缓存可放入标称容量，仍需预留运行空间。':remaining===0?'恰好用完标称容量，未留运行空间。':'超出标称容量，请降低位宽、缩短序列或分片到多卡。');
+    }
+    fields.forEach(field=>field.oninput=update);
+    update();
+  }
+
+  function network(){
+    choice('[data-size]',b=>{
+      const rates=[device.bandwidth*1000,device.nvlink/2];
+      all('.xfer').forEach((row,i)=>{
+        row.querySelector('i').style.width=100*rates[i]/rates[0]+'%';
+        row.querySelector('output').textContent=(b.dataset.size*2**20/(rates[i]*1000)).toFixed(2)+' μs';
+      });
+    });
+    choice('[data-op]',b=>{
+      const op=b.dataset.op;
+      const hints={AllReduce:'按列求和，每个 rank 都拿到完整和。',ReduceScatter:'按列归约后，第 i 个 rank 只保留第 i 个分片。',AllGather:'每个 rank 按顺序拼接所有输入，保留全部元素。',AllToAll:'第 i 个 rank 从每个发送方各收取第 i 个分片。'};
+      const tiles=values=>values.map(n=>`<b>${n}</b>`).join('');
+      el('ranks').innerHTML=[0,1,2,3].map(r=>`<tr><td>${r}</td><td>${tiles([1,2,3,4].map(n=>4*r+n))}</td><td>${tiles(outputBlock(op,r))}</td></tr>`).join('');
+      put('opNote',hints[op]);
+    });
+  }
+
+  function chart(peak,bandwidth,i){
+    const svg=el('roof');
+    const result=estimate(peak,bandwidth,i);
+    svg.setAttribute('viewBox','0 0 520 275');
+    if(!result){
+      svg.onclick=null;
+      put('ridge','—');put('rate','—');put('limit','无原生支持');
+      svg.innerHTML='<text x="260" y="130" text-anchor="middle">此卡无原生 FP4 峰值，请切换精度</text>';
+      return;
+    }
+    const ridge=peak/bandwidth;
+    put('ridge',format.format(ridge)+' FLOP/B');
+    put('rate',format.format(result.throughput)+' TFLOPS');
+    put('limit',result.bound);
+    el('limit').classList.toggle('compute',result.bound==='计算峰值');
+    const max=Math.max(2*ridge,i*1.1);
+    const x=v=>65+430*v/max;
+    const y=v=>224-177*v/peak;
+    const label=(u,v,s,anchor='middle')=>`<text x="${u}" y="${v}" text-anchor="${anchor}">${s}</text>`;
+    const grid=[0,1,2,3,4].map(k=>{
+      const a=max*k/4,t=peak*k/4;
+      return `<path d="M65 ${y(t)}H495M${x(a)} 47V224" stroke="#d5e3e6"/>`+label(56,y(t)+4,format.format(+t.toFixed(1)),'end')+label(x(a),246,format.format(+a.toFixed(1)),k===4?'end':'middle');
+    }).join('');
+    svg.innerHTML=grid+label(65,26,'理论吞吐 (TFLOPS)','start')+label(284,270,'算术强度 (FLOP/B)')+
+      `<path d="M65 224L${x(ridge)} 47H495" fill="none" stroke="#008671" stroke-width="4"/>
+       <path d="M${x(ridge)} 47V224" stroke="#718897" stroke-dasharray="4 4"/>
+       <circle cx="${x(i)}" cy="${y(result.throughput)}" r="7" fill="#ca5c18" stroke="#fff" stroke-width="2"/>`;
+    svg.onclick=e=>{
+      const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      input.value=Math.max(0,Math.min(1e6,max*(pos.x-65)/430)).toFixed(2);
+      render();
+    };
+  }
+
+  function architectureViewer(){
+    const figure=el('archtrigger').querySelector('svg');
+    const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(figure));
+    el('saveSvg').href=el('archpng').href=uri;
+    reader.architectureViewer({src:uri},{
+      die:[600,290,1150],link:[600,840,1100],cube:[314,630,570],vector:[945,555,535]
+    },1200,1000);
+  }
+
   function render() {
+    document.querySelector('.chartRow').hidden=!input.validity.valid;
     if (!input.validity.valid) {
       results.textContent = '请输入 0 到 1,000,000 之间的算术强度。';
       return;
     }
     const peaks = stats[precision.value];
+    chart(peaks[active],stats.bandwidth[active],input.valueAsNumber);
     const ceiling = Math.max(...peaks.filter(Number.isFinite));
     results.innerHTML = models.map((model, i) => {
       const result = estimate(peaks[i], stats.bandwidth[i], input.valueAsNumber);
@@ -457,6 +1989,15 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
   input.addEventListener('input', render);
   render();
   document.querySelector('.gpuLab').hidden = false;
+  overview();
+  architectureViewer();
+  resources();
+  network();
+  reader.start(referenceRows(),{
+    title:'NVIDIA '+model,filename:'NVIDIA-'+model,onView,
+    header:['型号','分类','参数名称','单卡','八卡合计','配置与口径','来源'],
+    row:r=>r.fields
+  });
 })();
 </script>
 </body></html>

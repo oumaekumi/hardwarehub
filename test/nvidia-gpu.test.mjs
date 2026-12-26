@@ -62,3 +62,62 @@ test('NVIDIA · CSV 使用 UTF-8 签名并保留中文、逗号和双引号', ()
   assert.equal(model.csv([['型号', 'H20'], ['项目,"值"', '148']]),
     '\uFEFF"型号","H20"\r\n"项目,""值""","148"\r\n');
 });
+
+test('NVIDIA · 总览、侧栏与深链接覆盖 14 个视图，保留原专题锚点', () => {
+  for (const entry of category('hardware/gpu').entries.filter(e => e.gpu)) {
+    const {body, anchors, layout} = entry;
+    assert.equal(layout, 'explorer');
+    const sections = ['chip','params','arch','compare','node','fabric','collectives','flow',
+      'memory','model','inference','spec','check','refs'];
+    for (const id of sections) {
+      assert.ok(anchors.includes(id), id);
+      assert.ok(body.includes('href="#' + id + '" data-keys='), id);
+    }
+    assert.ok(anchors.includes('roofline'));
+    assert.equal([...body.matchAll(/class="flowpath"/g)].length, 4);
+    const rows = [...body.matchAll(/<tr data-key="([^"]+)" data-group="([^"]+)"[^>]*>(.*?)<\/tr>/gs)];
+    const keys = new Set(rows.map(r => r[1]));
+    assert.equal(keys.size, rows.length);
+    for (const k of ['sm','bf16','hbm','band','nvlink','shared','ridge','regs','p2p']) assert.ok(keys.has(k));
+    for (const [, key, group, html] of rows) {
+      assert.ok(body.includes('data-filter="' + group + '"'));
+      assert.match(html, /<a href="https:\/\//, key);
+      const link = html.match(/<a href="#([a-z]+)"/);
+      assert.ok(link && anchors.includes(link[1]), key);
+    }
+    assert.doesNotMatch(body, /昇腾|NPU|SIO 互联|\{\{gpu\./);
+    const offline = read('downloads/' + entry.offline);
+    assert.match(offline, /window\.HardwareExplorer=api/);
+    assert.doesNotMatch(offline, /<script[^>]+src=|<link rel="stylesheet"/);
+  }
+});
+
+test('NVIDIA · 参数表按型号取值，单卡和八卡聚合范围分开', () => {
+  for (const entry of category('hardware/gpu').entries.filter(e => e.gpu)) {
+    const index = models.indexOf(entry.gpu);
+    for (const [key, stat] of [['hbm','memory'], ['band','bandwidth'], ['nvlink','nvlink'], ['bf16','bf16']]) {
+      const row = entry.body.split('data-key="' + key + '"')[1].split('</tr>')[0];
+      const values = [...row.matchAll(/<td>([\d.]+)/g)].map(m => Number(m[1]));
+      const value = stats[stat][index];
+      assert.deepEqual(values.slice(0, 2), [value, value * 8]);
+    }
+    assert.match(entry.body, /data-key="shared".*?<td>228 KB<\/td><td>—<\/td>/);
+  }
+});
+
+test('NVIDIA · 推理预算区分十进制权重 GB 和二进制缓存 GiB', () => {
+  const {weights, kv, total} = model.kvBudget(70, 16, 32768);
+  assert.equal(weights, 140);
+  assert.equal(kv * 1e9, 10 * 2 ** 30);
+  assert.equal(total, weights + kv);
+  assert.equal(model.kvBudget(70, 4, 1).weights, 35);
+});
+
+test('NVIDIA · 四种集合通信遵循分片次序和归约关系', () => {
+  for (let r = 0; r < 4; r++) {
+    assert.deepEqual(model.outputBlock('AllReduce',r), [28,32,36,40]);
+    assert.deepEqual(model.outputBlock('ReduceScatter',r), [28 + 4 * r]);
+    assert.deepEqual(model.outputBlock('AllGather',r), Array.from({length:16},(_,i)=>i + 1));
+    assert.deepEqual(model.outputBlock('AllToAll',r), [1,5,9,13].map(n=>n + r));
+  }
+});

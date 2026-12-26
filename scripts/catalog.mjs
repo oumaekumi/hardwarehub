@@ -85,8 +85,15 @@ for(const c of categories){
       const parts=item.viewSource.split('/');
       check(parts.length===3 && parts.every(p=>slug.test(p)) && cats.has(parts.slice(0,2).join('/')), '共享视图路径无效 '+path);
       const source=JSON.parse(read(item.viewSource+'/module.json'));
-      check(source.published===true && body.includes('{{sharedViews}}'),'共享视图尚未发布或缺少插入位置 '+path);
-      body=body.replace('{{sharedViews}}',()=>read(item.viewSource+'/views.html').trim());
+      check(source.published===true,'共享视图尚未发布 '+path);
+      const template=read(item.viewSource+'/views.html').trim();
+      if(item.gpu){
+        const {renderGpu}=await import('./gpu.mjs');
+        body=renderGpu(item,template,body,esc);
+      }else{
+        check(body.includes('{{sharedViews}}'),'缺少共享视图插入位置 '+path);
+        body=body.replace('{{sharedViews}}',()=>template);
+      }
     }
     check(!body.includes('{{sharedViews}}'),'共享视图未解析 '+path);
     const anchors=[...body.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);

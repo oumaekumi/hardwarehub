@@ -25,26 +25,48 @@
     "NVL",
     "KV Cache",
     "长上下文",
-    "GQA"
+    "GQA",
+    "参数查询",
+    "架构全图",
+    "SM",
+    "寄存器",
+    "共享内存",
+    "NCCL",
+    "集合通信",
+    "卡间通信",
+    "KV Cache",
+    "GEMM",
+    "TMA",
+    "分块"
   ],
   "shortcuts": [
     [
-      "单卡规格",
-      "spec"
+      "参数查询",
+      "params"
+    ],
+    [
+      "架构全图",
+      "arch"
     ],
     [
       "型号对比",
       "compare"
     ],
     [
-      "性能估算",
-      "roofline"
+      "核内数据流",
+      "flow"
     ],
     [
-      "数据来源",
-      "refs"
+      "卡间通信",
+      "fabric"
+    ],
+    [
+      "性能估算",
+      "model"
     ]
   ],
   "offline": "NVIDIA-H200.html",
-  "viewSource": "hardware/gpu/nvidia-h20"
+  "viewSource": "hardware/gpu/nvidia-h20",
+  "layout": "explorer",
+  "gpu": "H200"
 }
