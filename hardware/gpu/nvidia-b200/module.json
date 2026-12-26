@@ -1,0 +1,49 @@
+{
+  "title": "NVIDIA B200",
+  "subtitle": "Blackwell · SXM",
+  "summary": "180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-27",
+  "published": true,
+  "tags": [
+    "HGX B200",
+    "sm_100",
+    "计算能力 10.0",
+    "CUDA",
+    "MIG",
+    "NVLink",
+    "Tensor Core",
+    "TF32",
+    "BF16",
+    "FP16",
+    "FP8",
+    "HBM",
+    "算力",
+    "显存",
+    "Roofline",
+    "NVFP4",
+    "FP4",
+    "NVSwitch",
+    "卡间通信"
+  ],
+  "shortcuts": [
+    [
+      "单卡规格",
+      "spec"
+    ],
+    [
+      "型号对比",
+      "compare"
+    ],
+    [
+      "性能估算",
+      "roofline"
+    ],
+    [
+      "数据来源",
+      "refs"
+    ]
+  ],
+  "offline": "NVIDIA-B200.html",
+  "viewSource": "hardware/gpu/nvidia-h20"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "NVIDIA B300",
+  "subtitle": "Blackwell Ultra · SXM",
+  "summary": "按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-27",
+  "published": true,
+  "tags": [
+    "HGX B300",
+    "sm_103",
+    "计算能力 10.3",
+    "CUDA",
+    "MIG",
+    "NVLink",
+    "Tensor Core",
+    "TF32",
+    "BF16",
+    "FP16",
+    "FP8",
+    "HBM",
+    "算力",
+    "显存",
+    "Roofline",
+    "NVFP4",
+    "FP4",
+    "7.7 TB/s",
+    "NVSwitch"
+  ],
+  "shortcuts": [
+    [
+      "单卡规格",
+      "spec"
+    ],
+    [
+      "型号对比",
+      "compare"
+    ],
+    [
+      "性能估算",
+      "roofline"
+    ],
+    [
+      "数据来源",
+      "refs"
+    ]
+  ],
+  "offline": "NVIDIA-B300.html",
+  "viewSource": "hardware/gpu/nvidia-h20"
+}

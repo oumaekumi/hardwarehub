@@ -1,0 +1,13 @@
+<section class="gpuProfile" id="spec" data-model="B200">
+  <h2>Blackwell <small>单卡规格 · HGX B200</small></h2>
+  <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>180</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>8.0</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>2250</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
+  </dl>
+  <h3>跨卡发送 9 GB 数据需要多久？</h3>
+  <p>第五代 NVLink 每卡双向合计 1,800 GB/s。按收发对称、链路独占估算，单向上限为 900 GB/s。一次单向发送 9 GB，理想耗时下限为 <strong>9 ÷ 900 = 10 ms</strong>。实际耗时还取决于拓扑、协议和并发通信。</p>
+  <p class="note">HGX B200 的 14.4 TB/s 是 8 张卡的双向带宽之和。估算单卡发送时间时，先确定参与传输的端点和方向。 <a href="#refs">查看来源</a></p>
+</section>
+{{sharedViews}}
