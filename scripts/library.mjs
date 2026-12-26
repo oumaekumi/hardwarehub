@@ -18,6 +18,7 @@ const tile=(base,c)=>`<a class="tile" data-search="${key(c.group.name,c.name,c.s
 </a>`;
 function card(base,e){
   const href=base+e.path+'/';
+  const preview=e.body.match(/<dl data-preview\b[^>]*>[\s\S]*?<\/dl>/)?.[0]||'';
   return `<article class="feature" data-search="${key(e.category.name,e.category.group.name,e.title,e.vendor,e.subtitle,e.summary,...(e.tags||[]))}">
     <div class="copy">
       <div class="eyebrow"><span>${esc(e.category.name)}</span> ${esc(e.vendor||e.category.group.name)} <i></i> <time>${esc(e.date)}</time></div>
@@ -27,7 +28,7 @@ function card(base,e){
         ${(e.shortcuts||[]).slice(0,3).map(([title,hash])=>`<a href="${href}#${esc(hash)}">${esc(title)}</a>`).join('')}
       </div>
     </div>
-    ${e.cover?`<a class="art" href="${href}" aria-label="阅读${esc(e.title)}专题"><img src="${base+esc(e.cover)}" alt=""></a>`:''}
+    ${e.cover?`<a class="art" href="${href}" aria-label="阅读${esc(e.title)}专题"><img src="${base+esc(e.cover)}" alt=""></a>`:preview}
   </article>`;
 }
 export function library(group=null,cat=null){

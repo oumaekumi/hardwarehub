@@ -10,7 +10,7 @@
 | 方向 | 分类 | 专题 |
 | --- | --- | --- |
 | [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [NPU](https://oumaekumi.github.io/hardwarehub/hardware/npu/) | [昇腾 910C](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/) |
-| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [GPU](https://oumaekumi.github.io/hardwarehub/hardware/gpu/) | 待收录 |
+| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [GPU](https://oumaekumi.github.io/hardwarehub/hardware/gpu/) | [NVIDIA B200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/) · [NVIDIA B300](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/) · [NVIDIA H20](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/) · [NVIDIA H200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/) |
 | [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [整机](https://oumaekumi.github.io/hardwarehub/hardware/systems/) | [Atlas A3](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/) |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CANN](https://oumaekumi.github.io/hardwarehub/software/cann/) | 待收录 |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CUDA](https://oumaekumi.github.io/hardwarehub/software/cuda/) | 待收录 |
@@ -50,6 +50,19 @@
 | [Atlas 800I A3](https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3) | 8 | 4.48 PFLOPS | 560 TFLOPS |
 
 训练机名称中的 800T 是机型标识。[Ascend GHA Runners 设备清单](https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md)标注了 800T A3 的 752T 配置，按 8 颗合计为 6.016 PFLOPS。产品页仅列一位小数。三档算力用于比较公开配置，完整芯片料号以华为产品资料为准。
+
+## NVIDIA 数据中心 GPU
+
+[单卡对照表与 CSV 导出](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#compare)　·　[Roofline 估算](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#roofline)　·　[规格来源](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/#refs)
+
+| 型号 | 架构 | 显存 | 带宽 (TB/s) | 稠密 BF16 / FP16 (TFLOPS) | 双向 NVLink (GB/s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [H20](hardware/gpu/nvidia-h20/) | Hopper | 96 GB HBM3 | 4.0 | 148 | 900 |
+| [H200 SXM](hardware/gpu/nvidia-h200/) | Hopper | 141 GB HBM3e | 4.8 | 989.5 | 900 |
+| [B200 SXM](hardware/gpu/nvidia-b200/) | Blackwell | 180 GB HBM3e | 8.0 | 2250 | 1800 |
+| [B300 SXM](hardware/gpu/nvidia-b300/) | Blackwell Ultra | 288 GB HBM3e | 8.0 | 2250 | 1800 |
+
+带宽与算力均为单卡理论峰值。H20 的算力与带宽参考[公开报道](https://www.tomshardware.com/news/nvidias-latest-regulation-compliant-gpu-for-china-has-been-delayed-to-early-next-year)。B 系列显存采用 [NVIDIA HGX 参考架构表 1](https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components) 的上限。[Blackwell Ultra 规格表第 5 页](https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf#page=5) 另列 HGX B300 单卡 270 GB、7.7 TB/s。
 
 ## 本地维护
 

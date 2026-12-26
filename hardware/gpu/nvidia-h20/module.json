@@ -1,0 +1,47 @@
+{
+  "title": "NVIDIA H20",
+  "subtitle": "Hopper · 96 GB",
+  "summary": "96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-27",
+  "published": true,
+  "tags": [
+    "HGX H20 96GB",
+    "sm_90",
+    "计算能力 9.0",
+    "CUDA",
+    "MIG",
+    "NVLink",
+    "Tensor Core",
+    "TF32",
+    "BF16",
+    "FP16",
+    "FP8",
+    "HBM",
+    "算力",
+    "显存",
+    "Roofline",
+    "解码",
+    "权重读取"
+  ],
+  "shortcuts": [
+    [
+      "单卡规格",
+      "spec"
+    ],
+    [
+      "型号对比",
+      "compare"
+    ],
+    [
+      "性能估算",
+      "roofline"
+    ],
+    [
+      "数据来源",
+      "refs"
+    ]
+  ],
+  "offline": "NVIDIA-H20.html",
+  "viewSource": "hardware/gpu/nvidia-h20"
+}

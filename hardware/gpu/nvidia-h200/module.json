@@ -1,0 +1,50 @@
+{
+  "title": "NVIDIA H200",
+  "subtitle": "Hopper · SXM",
+  "summary": "SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-27",
+  "published": true,
+  "tags": [
+    "H200 SXM",
+    "sm_90",
+    "计算能力 9.0",
+    "CUDA",
+    "MIG",
+    "NVLink",
+    "Tensor Core",
+    "TF32",
+    "BF16",
+    "FP16",
+    "FP8",
+    "HBM",
+    "算力",
+    "显存",
+    "Roofline",
+    "SXM5",
+    "NVL",
+    "KV Cache",
+    "长上下文",
+    "GQA"
+  ],
+  "shortcuts": [
+    [
+      "单卡规格",
+      "spec"
+    ],
+    [
+      "型号对比",
+      "compare"
+    ],
+    [
+      "性能估算",
+      "roofline"
+    ],
+    [
+      "数据来源",
+      "refs"
+    ]
+  ],
+  "offline": "NVIDIA-H200.html",
+  "viewSource": "hardware/gpu/nvidia-h20"
+}

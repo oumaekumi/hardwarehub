@@ -28,6 +28,7 @@ node scripts/new.mjs software/cuda/example-kernel "内核优化"
 还可以设置以下选项，参考 [昇腾 910C 的配置](hardware/npu/ascend-910c/module.json)。
 
 - `vendor` 和 `subtitle` 用于卡片展示与搜索。`cover` 为相对仓库根目录的封面文件路径。
+- 没有封面时，可在正文中用 `<dl data-preview>` 标记一组简短的文字规格。目录卡片会复用这组内容，示例见 [NVIDIA H20](hardware/gpu/nvidia-h20/article.html)。
 - `shortcuts` 形如 `[["架构图", "arch"], ["参考资料", "refs"]]`，对应正文里的 `id="arch"` 和 `id="refs"`。卡片显示前三个入口。
 - `offline` 填写唯一文件名，如 `Example-GPU.html`。离线版内嵌样式、脚本及正文图片，交互所用数据也应随文件提供。外部参考资料链接仍需联网。
 - 需要完全自定义版式时，在正文中提供 `<main>`，用 `{{breadcrumb}}` 插入分类路径，用 `{{root}}` 指向站点根目录。`legacyRoot` 专供 910C 兼容旧首页锚点，其他专题请留空。
@@ -52,7 +53,9 @@ node scripts/new.mjs software/cuda/example-kernel "内核优化"
 
 910C 和 Atlas A3 在各自的 `module.json` 内设置 `"viewSource": "hardware/systems/atlas-a3"`，在 `article.html` 中用 `{{sharedViews}}` 标出插入位置。构建器会从该已发布专题读取 `views.html`、`views.css` 和 `views.js`，同步写入两个入口及各自的离线版。整机参数、交换路径、通信算例与来源集中在这个目录。芯片参数表如需引用相同数值，请同时核对搜索、CSV 和参数行跳转。
 
-普通专题无需设置 `viewSource`。新增共享视图时，在两个入口中登记相同的章节 ID，保持已有深链接有效，并用 `node --test` 检查两个入口。
+NVIDIA H20、H200、B200 和 B300 共用 [H20 目录下的规格表](hardware/gpu/nvidia-h20/views.html)。性能估算和 CSV 导出直接读取该表。更新数值时请一并核对各型号的单卡摘要、算例和 README。
+
+普通专题无需设置 `viewSource`。新增共享视图时，在各入口中登记相同的章节 ID，保持已有深链接有效，并用 `node --test` 检查各入口。
 
 ## 构建与发布
 

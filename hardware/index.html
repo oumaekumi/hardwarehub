@@ -33,7 +33,7 @@
 </a><a class="tile" data-search="硬件 GPU 图形处理器" href="../hardware/gpu/">
   <span class="symbol" data-icon="gpu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3ZM1 3h2v16m3 0v2h8v-2M10 11a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm9 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg></span>
   <span class="tileinfo"><b>GPU</b><small>图形处理器</small></span>
-  <span class="count">待收录</span>
+  <span class="count has">4 篇</span>
 </a><a class="tile" data-search="硬件 整机 服务器与超节点" href="../hardware/systems/">
   <span class="symbol" data-icon="layers"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span>
   <span class="tileinfo"><b>整机</b><small>服务器与超节点</small></span>
@@ -41,8 +41,72 @@
 </a></div></section></div>
   <div role="status" id="result" hidden></div>
   <section id="reports">
-    <h2>专题图解<span>2 篇</span></h2>
-    <article class="feature" data-search="NPU 硬件 昇腾 910C 华为 架构与参数查询 对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。 Ascend 910C 910C Atlas A3 CloudMatrix384 HBM CANN 算力 带宽 DeepSeek-R1 Roofline 数据流 NPU KV Cache 推理 AI Core SIO HCCS FP16 MoE 显存 AIC AIV 矩阵核 L0 L1 L2 RDMA 参数查询 缓存 Vector Cube Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T SuperPoD 卡间通信 互联 UB RoCE HCCL AllReduce AlltoAll 灵衢 超节点 整机 卡间带宽 训练">
+    <h2>专题图解<span>6 篇</span></h2>
+    <article class="feature" data-search="GPU 硬件 NVIDIA B200 NVIDIA Blackwell · SXM 180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。 HGX B200 sm_100 计算能力 10.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 NVSwitch 卡间通信">
+    <div class="copy">
+      <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
+      <h3><a href="../hardware/gpu/nvidia-b200/">NVIDIA B200</a><small>Blackwell · SXM</small></h3>
+      <p>180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。</p>
+      <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-b200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/gpu/nvidia-b200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b200/#compare">型号对比</a><a href="../hardware/gpu/nvidia-b200/#roofline">性能估算</a>
+      </div>
+    </div>
+    <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>180</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>8.0</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>2250</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
+  </dl>
+  </article>
+<article class="feature" data-search="GPU 硬件 NVIDIA B300 NVIDIA Blackwell Ultra · SXM 按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。 HGX B300 sm_103 计算能力 10.3 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 7.7 TB/s NVSwitch">
+    <div class="copy">
+      <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
+      <h3><a href="../hardware/gpu/nvidia-b300/">NVIDIA B300</a><small>Blackwell Ultra · SXM</small></h3>
+      <p>按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。</p>
+      <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-b300/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/gpu/nvidia-b300/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b300/#compare">型号对比</a><a href="../hardware/gpu/nvidia-b300/#roofline">性能估算</a>
+      </div>
+    </div>
+    <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>288</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>8.0</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>2250</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
+  </dl>
+  </article>
+<article class="feature" data-search="GPU 硬件 NVIDIA H20 NVIDIA Hopper · 96 GB 96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。 HGX H20 96GB sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline 解码 权重读取">
+    <div class="copy">
+      <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
+      <h3><a href="../hardware/gpu/nvidia-h20/">NVIDIA H20</a><small>Hopper · 96 GB</small></h3>
+      <p>96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。</p>
+      <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-h20/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/gpu/nvidia-h20/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h20/#compare">型号对比</a><a href="../hardware/gpu/nvidia-h20/#roofline">性能估算</a>
+      </div>
+    </div>
+    <dl data-preview class="gpuStats">
+    <div><dt>HBM3 容量</dt><dd><b>96</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>4.0</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>148</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
+  </dl>
+  </article>
+<article class="feature" data-search="GPU 硬件 NVIDIA H200 NVIDIA Hopper · SXM SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。 H200 SXM sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline SXM5 NVL KV Cache 长上下文 GQA">
+    <div class="copy">
+      <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
+      <h3><a href="../hardware/gpu/nvidia-h200/">NVIDIA H200</a><small>Hopper · SXM</small></h3>
+      <p>SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。</p>
+      <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-h200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/gpu/nvidia-h200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h200/#compare">型号对比</a><a href="../hardware/gpu/nvidia-h200/#roofline">性能估算</a>
+      </div>
+    </div>
+    <dl data-preview class="gpuStats">
+    <div><dt>HBM3e 容量</dt><dd><b>141</b> GB</dd></div>
+    <div><dt>显存峰值带宽</dt><dd><b>4.8</b> TB/s</dd></div>
+    <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
+    <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
+  </dl>
+  </article>
+<article class="feature" data-search="NPU 硬件 昇腾 910C 华为 架构与参数查询 对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。 Ascend 910C 910C Atlas A3 CloudMatrix384 HBM CANN 算力 带宽 DeepSeek-R1 Roofline 数据流 NPU KV Cache 推理 AI Core SIO HCCS FP16 MoE 显存 AIC AIV 矩阵核 L0 L1 L2 RDMA 参数查询 缓存 Vector Cube Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T SuperPoD 卡间通信 互联 UB RoCE HCCL AllReduce AlltoAll 灵衢 超节点 整机 卡间带宽 训练">
     <div class="copy">
       <div class="eyebrow"><span>NPU</span> 华为 <i></i> <time>2026-12-26</time></div>
       <h3><a href="../hardware/npu/ascend-910c/">昇腾 910C</a><small>架构与参数查询</small></h3>
