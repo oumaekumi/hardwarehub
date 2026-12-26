@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="昇腾 910C 技术图解。从双裸片、HBM、Cube 和 Vector，到灵衢互联、Roofline 估算与 DeepSeek-R1 推理实测。">
-  <meta name="theme-color" content="#0b373e">
-  <title>昇腾 910C · 双裸片架构与推理性能 | HardwareHub</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>昇腾 910C · 双裸片架构与推理性能 · HardwareHub</title>
+<meta name="description" content="从一块权重的搬运出发，读懂双裸片封装、Cube 与 Vector 的协作，以及带宽对大模型推理速度的影响。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/">
+<style>
 /* HardwareHub · hardware field guides */
 :root{--ink:#102e39;--mut:#536a75;--line:#dce6e8;--teal:#006e65;--mint:#e1f5ed;--orange:#ab4816;--paper:#fff;--mono:Consolas,monospace;--top:68px;scroll-padding-top:calc(var(--top) + 22px)}
 *{box-sizing:border-box}
@@ -23,7 +23,7 @@ svg{flex:none;vertical-align:middle}
 .skip:focus{top:8px}
 .frame{margin:auto;width:min(1180px,90%)}
 .mast{position:sticky;top:0;z-index:10;background:#fffffff5;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
-.mastin,.links,.shortcuts,.heroactions,.logo,.endbar .frame,.endbar a,.links a,.heroactions a,.metriclabel,.seg,.navtitle,.calchead{display:flex;align-items:center}
+.mastin,.links,.shortcuts,.heroactions,.logo,.endbar .frame,.endbar a,.links a,.heroactions a,.navtitle{display:flex;align-items:center}
 .mastin{height:var(--top);gap:55px}
 .mast a,.endbar a{color:var(--ink);text-decoration:none}
 .logo{font:720 21px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.7px;gap:9px}
@@ -48,16 +48,6 @@ h1 span{color:#087669;letter-spacing:-.04em}
 .solid{background:var(--teal);color:white;border:1px solid var(--teal)}
 .solid:hover{background:#00564d;color:white}
 .outline{color:var(--ink);border:1px solid #bdcfd1;background:#ffffffb8}
-.package{position:relative}
-.package img{width:108%;height:auto;margin:-3% -4%;display:block}
-.quick{display:grid;grid-template-columns:220px 1fr;align-items:center;padding:28px 0;border-bottom:1px solid var(--line);gap:18px}
-.metriclabel{gap:8px;font-size:15px;line-height:1.3}
-.metriclabel svg{color:var(--teal)}
-.seg{display:inline-flex;gap:2px;border-radius:8px;background:#eff4f5;padding:3px;margin-top:9px}
-.seg button{font:550 13px/1.5 "Segoe UI",system-ui;padding:5px 12px;color:var(--mut);border-radius:6px}
-.seg button[aria-pressed="true"]{background:white;box-shadow:0 1px 4px #19354221;color:var(--teal)}
-#metrics{display:grid;grid-template-columns:1.14fr .95fr 1fr 1fr}
-#metrics div{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,44px);line-height:1.35}
 dt{font-size:14px;color:var(--mut)}
 dd{font-size:14px;font-weight:550;margin-top:7px;white-space:nowrap}
 dd b{font:650 30px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.035em}
@@ -97,8 +87,117 @@ th{background:#f1f6f7;color:#405763;font-size:14px;font-weight:600}
 tr:hover td{background:#f7fafb}
 .num{text-align:right;white-space:nowrap}
 .wide{min-width:685px}
-#inference .wrap:last-of-type table{min-width:680px}
 .panel{background:#f5f9fa;border-radius:12px;padding:22px;margin:20px 0}
+code{font: .94em/1.6 var(--mono);background:#edf2f4;padding:.12em .28em;border-radius:4px}
+button{border:1px solid #99b9c0;color:var(--ink);background:#fff;font:600 15px/1.7 var(--mono);padding:6px 15px;border-radius:6px;cursor:pointer;min-width:52px}
+button[aria-pressed=true]{background:#075f62;border-color:#075f62;color:white}
+button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
+#refs{font-size:15px}
+#refs p{font-size:14px;color:var(--mut);margin-top:25px}
+.endbar{border-top:1px solid var(--line);padding:25px 0;background:#f7fafa}
+.endbar .frame{justify-content:space-between}
+.endbar a{text-decoration:none;gap:8px;font-size:14px}
+.endbar .logo{font-size:18px}
+
+@media(max-width:1130px){
+ .mastin{gap:35px}.shortcuts{gap:20px}
+ .layout{grid-template-columns:170px minmax(0,1fr);gap:30px}
+ .cover{grid-template-columns:49% 51%}.lede{max-width:420px}dd b{font-size:25px}dd{font-size:13px}
+}
+@media(max-width:1020px){
+ .layout{display:block;padding-top:0}
+ .contents{position:sticky;top:var(--top);z-index:5;background:white;max-height:none;margin:0 0 28px;overflow:visible}
+ .navtitle,.notemeta,.shortcuts{display:none}
+ #toc{display:flex;overflow:auto;border-bottom:1px solid var(--line);padding:8px 0;scrollbar-width:none}
+ #toc a{white-space:nowrap;padding:7px 12px;font-size:14px;gap:8px}
+ #toc span{font-size:13px}
+ :root{scroll-padding-top:calc(var(--top) + 75px)}
+ .lede{font-size:15px}
+ .cover{padding:40px 0}
+}
+@media(max-width:860px){
+ .heroactions a{padding:10px 13px;font-size:14px}
+ .links{gap:16px}
+}
+@media(max-width:720px){
+ :root{--top:58px}
+ .mastin{gap:8px}
+ .cover{display:flex;flex-direction:column;align-items:stretch;padding:30px 0 0}
+ h1{font-size:46px;margin:12px 0 6px}
+ .kicker{font-size:12px}
+ .lede{margin-top:11px;line-height:1.7;max-width:480px}
+ .heroactions{margin-top:17px}
+ .logo{font-size:18px;gap:6px}.logo img{width:29px;height:29px}
+ .links{font-size:14px;gap:12px}.links a{gap:3px}.links .download{padding:7px 9px;font-size:13px}
+ dt{font-size:13px}dd{margin-top:4px;font-size:13px}dd b{font-size:23px}
+ h2{font-size:23px}h3{font-size:18px}section{padding-bottom:32px;margin-bottom:32px}
+ article{font-size:15px}
+ .aside{padding:13px 15px;font-size:14px}
+ figcaption,.note,.source{font-size:13px}
+ th,td{font-size:14px;padding:9px}
+ .wide{min-width:610px}
+ .wrap table:not(.wide){min-width:475px}
+}
+@media(max-width:385px){
+ .links .download span{display:none}
+ .heroactions{gap:8px}.heroactions a{padding:10px 12px;gap:5px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .frame{width:100%}
+ .mast,.skip,.contents,.heroactions,.endbar,button[aria-pressed="false"]{display:none!important}
+ .layout{display:block;padding:15px 0}
+ article{font-size:10pt;line-height:1.6}
+ .cover{display:grid;grid-template-columns:1fr 1fr;padding:15px}
+ h1{font-size:36px}h2{font-size:19pt}h3{font-size:14pt}h2,h3{break-after:avoid}
+ figure,tr,.aside{break-inside:avoid}
+ table,.wrap table:not(.wide){min-width:0}
+ .wrap{overflow:visible}.wrap td,.wrap th{font-size:9pt;padding:6px}
+ a{text-decoration:none}
+}
+.kicker a{color:inherit;text-decoration:none}.kicker a:hover{text-decoration:underline}.kicker i{font-style:normal;color:#779490}
+.plain{max-width:820px;padding:60px 0}.plain h1{font-size:clamp(32px,5vw,52px)}.plain .lede{max-width:none;margin-bottom:34px}
+.plain p,.plain li,.plain h1,.plain h2{overflow-wrap:anywhere}.plain h2{margin-top:34px}.plain img{max-width:100%;height:auto}
+.endbar .return-library{color:var(--teal);font-weight:600}
+@media(max-width:600px){.endbar .logo{display:none}}
+</style>
+<style>
+/* Package illustration and device metrics */
+.metriclabel,.seg,.calchead{display:flex;align-items:center}
+.package{position:relative}
+.package img{width:108%;height:auto;margin:-3% -4%;display:block}
+.quick{display:grid;grid-template-columns:220px 1fr;align-items:center;padding:28px 0;border-bottom:1px solid var(--line);gap:18px}
+.metriclabel{gap:8px;font-size:15px;line-height:1.3}
+.metriclabel svg{color:var(--teal)}
+.seg{display:inline-flex;gap:2px;border-radius:8px;background:#eff4f5;padding:3px;margin-top:9px}
+.seg button{font:550 13px/1.5 "Segoe UI",system-ui;padding:5px 12px;color:var(--mut);border-radius:6px}
+.seg button[aria-pressed="true"]{background:white;box-shadow:0 1px 4px #19354221;color:var(--teal)}
+#metrics{display:grid;grid-template-columns:1.14fr .95fr 1fr 1fr}
+#metrics div{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,44px);line-height:1.35}
+@media(max-width:1130px){
+ .quick{grid-template-columns:180px 1fr;gap:12px}
+ #metrics div{padding-left:18px}
+}
+@media(max-width:1020px){
+ .quick{grid-template-columns:1fr;gap:15px;padding:17px 0 24px}
+ .metricunit{display:flex;align-items:center;justify-content:space-between}
+ .seg{margin:0}
+ #metrics div:first-child{border:0;padding-left:0}
+}
+@media(max-width:720px){
+ .package{width:100%;max-width:465px;margin:9px auto 0}
+ .package img{width:100%;margin:0}
+ .quick{gap:18px}
+ .seg button{padding:7px 11px;font-size:13px}
+ #metrics{grid-template-columns:1fr 1fr;gap:18px 0}
+ #metrics div:nth-child(odd){border:0;padding-left:0}
+ .flowpath p,.flowpath figcaption{font-size:13px}
+}
+@media(max-width:385px){
+ .metriclabel{font-size:14px}
+}
+#inference .wrap:last-of-type table{min-width:680px}
 .dies{display:grid;grid-template-columns:minmax(0,1fr) 165px minmax(0,1fr);align-items:center}
 .die{border-radius:10px;border:1.5px solid #789399;background:#fff;padding:14px;text-align:center;line-height:1.5}
 .die b,.die small{display:block}.die b{font-size:17px}.die small{font-size:13px;color:#455e6b}
@@ -123,12 +222,8 @@ tr:hover td{background:#f7fafb}
 .trace small{display:block;font-weight:400;font-size:13px;line-height:1.55;margin-top:3px}
 .trace>span{display:grid;align-content:center;color:#526a77;font-size:12px;text-align:center;min-width:43px;line-height:1.35}
 .trace>span:after{content:"⟶";font-size:22px;line-height:1.05}
-code{font: .94em/1.6 var(--mono);background:#edf2f4;padding:.12em .28em;border-radius:4px}
 .calc{background:#f5f9fa;border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
 .opts{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.opts span{margin-right:8px;font-weight:600}
-button{border:1px solid #99b9c0;color:var(--ink);background:#fff;font:600 15px/1.7 var(--mono);padding:6px 15px;border-radius:6px;cursor:pointer;min-width:52px}
-button[aria-pressed=true]{background:#075f62;border-color:#075f62;color:white}
-button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
 .bars{display:grid;grid-template-columns:max-content minmax(30px,1fr) 99px;align-items:center;gap:10px 16px;font-size:15px;margin:21px 0}
 .bars b{text-align:right;font:600 15px var(--mono)}
 .track{height:17px;background:#dfebee;border-radius:2px}.track div{height:100%;background:var(--teal);border-radius:2px}.track #bf{background:#316cab}
@@ -182,34 +277,9 @@ html:has(#archview[open]){overflow:hidden}
 .bars{margin:24px 0}
 .track,.track div{border-radius:4px}
 #calcResult{border-top:1px solid var(--line);padding-top:18px}
-#refs{font-size:15px}
-#refs p{font-size:14px;color:var(--mut);margin-top:25px}
-.endbar{border-top:1px solid var(--line);padding:25px 0;background:#f7fafa}
-.endbar .frame{justify-content:space-between}
-.endbar a{text-decoration:none;gap:8px;font-size:14px}
-.endbar .logo{font-size:18px}
-
 @media(max-width:1130px){
- .mastin{gap:35px}.shortcuts{gap:20px}.quick{grid-template-columns:180px 1fr;gap:12px}
- #metrics div{padding-left:18px}.layout{grid-template-columns:170px minmax(0,1fr);gap:30px}
- .cover{grid-template-columns:49% 51%}.lede{max-width:420px}dd b{font-size:25px}dd{font-size:13px}
  .dies,.fabric{grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)}
  .die{padding:8px}.die b{font-size:15px}
-}
-@media(max-width:1020px){
- .layout{display:block;padding-top:0}
- .contents{position:sticky;top:var(--top);z-index:5;background:white;max-height:none;margin:0 0 28px;overflow:visible}
- .navtitle,.notemeta,.shortcuts{display:none}
- #toc{display:flex;overflow:auto;border-bottom:1px solid var(--line);padding:8px 0;scrollbar-width:none}
- #toc a{white-space:nowrap;padding:7px 12px;font-size:14px;gap:8px}
- #toc span{font-size:13px}
- :root{scroll-padding-top:calc(var(--top) + 75px)}
- .quick{grid-template-columns:1fr;gap:15px;padding:17px 0 24px}
- .metricunit{display:flex;align-items:center;justify-content:space-between}
- .seg{margin:0}
- #metrics div:first-child{border:0;padding-left:0}
- .lede{font-size:15px}
- .cover{padding:40px 0}
 }
 @media(max-width:860px){
  .trace{flex-direction:column;gap:3px}
@@ -217,39 +287,14 @@ html:has(#archview[open]){overflow:hidden}
  .trace>span:after{content:"↓"}
  .trace>div{display:block;padding:8px}
  .trace small{display:inline;margin-left:8px}
- .heroactions a{padding:10px 13px;font-size:14px}
- .links{gap:16px}
 }
 @media(max-width:720px){
- :root{--top:58px}
- .mastin{gap:8px}
- .cover{display:flex;flex-direction:column;align-items:stretch;padding:30px 0 0}
- .package{width:100%;max-width:465px;margin:9px auto 0}
- .package img{width:100%;margin:0}
- h1{font-size:46px;margin:12px 0 6px}
- .kicker{font-size:12px}
- .lede{margin-top:11px;line-height:1.7;max-width:480px}
- .heroactions{margin-top:17px}
- .quick{gap:18px}
- .logo{font-size:18px;gap:6px}.logo img{width:29px;height:29px}
- .links{font-size:14px;gap:12px}.links a{gap:3px}.links .download{padding:7px 9px;font-size:13px}
- .seg button{padding:7px 11px;font-size:13px}
- #metrics{grid-template-columns:1fr 1fr;gap:18px 0}
- #metrics div:nth-child(odd){border:0;padding-left:0}
- dt{font-size:13px}dd{margin-top:4px;font-size:13px}dd b{font-size:23px}
- h2{font-size:23px}h3{font-size:18px}section{padding-bottom:32px;margin-bottom:32px}
- article{font-size:15px}
- .aside{padding:13px 15px;font-size:14px}
  .flowpath,.calc{padding:14px}
  .flowchoices button{font-size:13px;padding:12px 0}
- .flowpath p,.flowpath figcaption,figcaption,.note,.source{font-size:13px}
  .bars{gap:11px 8px;grid-template-columns:max-content minmax(30px,1fr) 85px;font-size:13px}
  .bars b{font-size:13px}.opts span{flex-basis:100%;font-size:14px}
  .opts button{min-width:43px;padding:9px 10px;font-size:14px}
  #calcResult{font-size:16px}
- th,td{font-size:14px;padding:9px}
- .wide{min-width:610px}
- .wrap table:not(.wide){min-width:475px}
  #inference .wrap:last-of-type table{min-width:630px}
  #arch .act strong{width:100%}#arch .act,#archview .act{gap:7px}#arch .act button,#arch .act a,#archview button{padding:7px 9px;min-height:42px;font-size:13px}#archview{padding:8px}#archview .act strong{display:none}
 }
@@ -261,46 +306,32 @@ html:has(#archview[open]){overflow:hidden}
  .fabric{display:flex;flex-direction:column;gap:3px;font-size:13px}.bus{font-size:14px}.key{gap:5px 12px}
 }
 @media(max-width:385px){
- .links .download span{display:none}
- .heroactions{gap:8px}.heroactions a{padding:10px 12px;gap:5px}
- .metriclabel{font-size:14px}
  #arch .act button svg{display:none}
  .calchead{display:block}.calchead span{display:block}
 }
 @media print{
- @page{size:A4;margin:14mm}
- *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .frame{width:100%}
- .mast,.skip,.contents,.heroactions,.endbar,.flowchoices,#arch .act,#archview,#shortarch,button[aria-pressed="false"]{display:none!important}
- .layout{display:block;padding:15px 0}
- article{font-size:10pt;line-height:1.6}
- .cover{display:grid;grid-template-columns:1fr 1fr;padding:15px}
- h1{font-size:36px}h2{font-size:19pt}h3{font-size:14pt}h2,h3{break-after:avoid}
- figure,.flowpath,tr,.aside,.calc{break-inside:avoid}
+ .flowchoices,#arch .act,#archview,#shortarch{display:none!important}
+ .flowpath,.calc{break-inside:avoid}
  .flowpath[hidden]{display:block!important}
- table,.wrap table:not(.wide),#inference .wrap:last-of-type table{min-width:0}
- .wrap{overflow:visible}.wrap td,.wrap th{font-size:9pt;padding:6px}
- a{text-decoration:none}
+ #inference .wrap:last-of-type table{min-width:0}
 }
 </style>
-
 </head>
 <body id="top">
-<a class="skip" href="#spec">跳到正文</a>
+<a class="skip" href="#content">跳到正文</a>
 <div class="mast">
-  <div class="frame mastin">
-    <a class="logo" href="#top"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a>
-    <nav class="shortcuts" aria-label="快速访问">
-      <a href="#arch">架构全图</a><a href="#flow">数据通路</a><a href="#model">性能估算</a><a href="#refs">参考资料</a>
-    </nav>
-    <div class="links"><a href="https://github.com/oumaekumi/hardwarehub" aria-label="查看 GitHub 仓库">GitHub <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a class="download" href="#arch">架构图</a></div>
-  </div>
-  <div class="progressline" aria-hidden="true"></div>
+ <div class="frame mastin">
+  <a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a>
+  <nav class="shortcuts" aria-label="快速访问"><a href="#arch">架构全图</a><a href="#flow">数据通路</a><a href="#model">性能估算</a><a href="#refs">参考资料</a></nav>
+  <div class="links"><a href="https://oumaekumi.github.io/hardwarehub/hardware/npu/">NPU 目录</a></div>
+ </div>
+ <div class="progressline" aria-hidden="true"></div>
 </div>
+<div id="content">
 <header class="opening">
   <div class="frame cover">
     <div class="intro">
-      <div class="kicker"><span></span> 硬件图解　/　NPU　/　Atlas A3</div>
+      <div class="kicker"><span></span> <a href="https://oumaekumi.github.io/hardwarehub/hardware/">硬件</a> <i>/</i> <a href="https://oumaekumi.github.io/hardwarehub/hardware/npu/">NPU</a> <i>/</i> Atlas A3</div>
       <h1>昇腾 <span>910C</span></h1>
       <p class="subtitle">双裸片架构与推理性能</p>
       <p class="lede">一颗 NPU 为什么会显示为两个设备？从一块权重的搬运过程，看懂矩阵核、片上缓存与跨设备互联如何影响推理速度。</p>
@@ -539,7 +570,38 @@ html:has(#archview[open]){overflow:hidden}
     </article>
   </div>
 </main>
-<div class="endbar"><div class="frame"><a class="logo" href="#top"><img alt="" width="28" height="28" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a><a href="#top">回到顶部 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a></div></div>
+</div>
+<div class="endbar"><div class="frame"><a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a><a class="return-library" href="https://oumaekumi.github.io/hardwarehub/">返回资料库</a><a href="#top">回到顶部 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a></div></div>
+<script>
+// Reading progress and chapter selection are shared by all guides.
+(()=>{
+ const all = selector => [...document.querySelectorAll(selector)];
+ if(!document.querySelector('article'))return;
+ const nav=document.getElementById('toc'),links=all('#toc a');
+ const chapters=links.map(a=>document.querySelector(a.hash));
+ const progress=document.querySelector('.progressline');
+ let current=-1,frame=0;
+ function update(){
+   frame=0;
+   const bottom=document.documentElement.scrollHeight-innerHeight;
+   const atBottom=scrollY>=bottom-3;
+   const idx=!links.length ? -1 : atBottom ? links.length-1 : Math.max(0,chapters.findLastIndex(s=>s.getBoundingClientRect().top<155));
+   if(idx>=0 && idx!==current){
+     links.forEach((a,n)=>n===idx?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+     current=idx;
+     const active=links[idx];
+     if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.clientWidth)/2;
+   }
+   progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/Math.max(1,bottom)))+')';
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('load',schedule);
+ new ResizeObserver(schedule).observe(document.querySelector('article'));
+ update();
+})();
+</script>
 <script>
 (()=>{
  const el=id=>document.getElementById(id);
@@ -619,30 +681,6 @@ calculate(1)
  choose('[data-unit]', b => views[b.dataset.unit].forEach((v,i)=>stats[i].textContent=v));
  const paths=all('.flowpath');
  choose('[data-path]', b => paths.forEach(panel=>panel.hidden=panel.id!==b.getAttribute('aria-controls')));
- const nav=document.getElementById('toc'),links=all('#toc a');
- const chapters=links.map(a=>document.querySelector(a.hash));
- const progress=document.querySelector('.progressline');
- let current=-1,frame=0;
- function update(){
-   frame=0;
-   const bottom=document.documentElement.scrollHeight-innerHeight;
-   const atBottom=scrollY>=bottom-3;
-   const idx=atBottom ? links.length-1 : Math.max(0,chapters.findLastIndex(s=>s.getBoundingClientRect().top<155));
-   if(idx!==current){
-     links.forEach((a,n)=>n===idx?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
-     current=idx;
-     const active=links[idx];
-     if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-(nav.clientWidth-active.clientWidth)/2;
-   }
-   progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/Math.max(1,bottom)))+')';
- }
- function schedule(){if(!frame)frame=requestAnimationFrame(update)}
- window.addEventListener('scroll',schedule,{passive:true});
- window.addEventListener('resize',schedule);
- window.addEventListener('load',schedule);
- new ResizeObserver(schedule).observe(document.querySelector('article'));
- update();
 })();
 </script>
-</body>
-</html>
+</body></html>

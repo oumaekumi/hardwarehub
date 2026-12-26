@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>昇腾 910C · 双裸片架构与推理性能 · HardwareHub</title>
+<meta name="description" content="从一块权重的搬运出发，读懂双裸片封装、Cube 与 Vector 的协作，以及带宽对大模型推理速度的影响。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../hardware/npu/ascend-910c/style.css">
+</head>
+<body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<div class="mast">
+ <div class="frame mastin">
+  <a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a>
+  <nav class="shortcuts" aria-label="快速访问"><a href="#arch">架构全图</a><a href="#flow">数据通路</a><a href="#model">性能估算</a><a href="#refs">参考资料</a></nav>
+  <div class="links"><a href="../../../hardware/npu/">NPU 目录</a><a class="download" aria-label="下载离线报告" href="../../../downloads/Ascend-910C.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div>
+ </div>
+ <div class="progressline" aria-hidden="true"></div>
+</div>
+<div id="content">
+<header class="opening">
+  <div class="frame cover">
+    <div class="intro">
+      <div class="kicker"><span></span> <a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/npu/">NPU</a> <i>/</i> Atlas A3</div>
+      <h1>昇腾 <span>910C</span></h1>
+      <p class="subtitle">双裸片架构与推理性能</p>
+      <p class="lede">一颗 NPU 为什么会显示为两个设备？从一块权重的搬运过程，看懂矩阵核、片上缓存与跨设备互联如何影响推理速度。</p>
+      <div class="heroactions"><a class="solid" href="#arch">查看架构全图 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="outline" href="#model">估算计算瓶颈</a></div>
+    </div>
+    <div class="package"><img width="720" height="395" src="../../../assets/ascend-910c/package.svg" alt="昇腾 910C 的双计算裸片和八栈 HBM 封装示意，非物理版图"></div>
+  </div>
+</header>
+<main>
+  <div class="frame quick">
+    <div class="metricunit">
+      <div class="metriclabel"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5Zm4 4h6v6H9Zm-7 0h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3M9 19v3m6-3v3"/></svg> <b>规格速览</b></div>
+      <div class="seg" role="group" aria-label="选择规格统计范围"><button type="button" data-unit="npu" aria-pressed="true">整颗 NPU</button><button type="button" data-unit="die" aria-pressed="false">单个 Die</button></div>
+    </div>
+    <dl id="metrics" aria-live="polite">
+      <div><dt>矩阵核 · 向量核</dt><dd><b>48</b> AIC <i>/</i> <b>96</b> AIV</dd></div>
+      <div><dt>HBM 容量</dt><dd><b>128</b> GB</dd></div>
+      <div><dt>HBM 峰值带宽</dt><dd><b>3.2</b> TB/s</dd></div>
+      <div><dt>灵衢单向带宽</dt><dd><b>392</b> GB/s</dd></div>
+    </dl>
+  </div>
+  <div class="frame layout">
+    <aside class="contents">
+      <div class="navtitle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12"/></svg> 文章目录</div>
+      <nav aria-label="文章目录" id="toc">
+        <a href="#spec" aria-current="location"><span>01</span>算力与型号</a>
+        <a href="#chip"><span>02</span>双裸片架构</a>
+        <a href="#flow"><span>03</span>核内数据流</a>
+        <a href="#network"><span>04</span>互联与时延</a>
+        <a href="#model"><span>05</span>计算瓶颈估算</a>
+        <a href="#inference"><span>06</span>大模型推理</a>
+        <a href="#check"><span>07</span>实机验证</a>
+        <a href="#refs"><span>08</span>参考资料</a>
+      </nav>
+      <div class="notemeta">参考配置　CloudMatrix384<br>资料整理　2026-12-26</div>
+    </aside>
+    <article>
+<section id="spec">
+<h2><span>01　/　规格</span>为什么同是 A3，算力却有多个数值？</h2>
+<p>华为公布的 Atlas 900 A3 有两档 FP16 峰值。按满配 384 颗物理 NPU 折算，每颗约为 <strong>800 或 752 TFLOPS</strong>。估算矩阵乘耗时，还要单独看矩阵核的算力。</p>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
+<thead><tr><th>华为产品与资料</th><th class="num">物理 NPU</th><th class="num">整机 FP16 峰值</th><th class="num">折合每颗 FP16</th><th class="num">整机 INT8</th></tr></thead>
+<tbody>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">Atlas 900 A3</a> 高配</td><td class="num">384</td><td class="num">307.2 PFLOPS</td><td class="num">800 TFLOPS</td><td class="num">未列</td></tr>
+<tr><td>Atlas 900 A3 另一配置</td><td class="num">384</td><td class="num">288.7 PFLOPS</td><td class="num">约 752 TFLOPS</td><td class="num">未列</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">Atlas 800T A3</a> 训练机型</td><td class="num">8</td><td class="num">6.0 PFLOPS</td><td class="num">约 750 TFLOPS</td><td class="num">12.0 POPS</td></tr>
+<tr><td><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">Atlas 800I A3</a> 推理机型</td><td class="num">8</td><td class="num">4.48 PFLOPS</td><td class="num">560 TFLOPS</td><td class="num">8.96 POPS</td></tr>
+</tbody></table></div>
+<p class="source">华为在<a href="https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech">全联接大会演讲</a>中确认 Atlas 900 A3 满配使用 384 颗 910C。800 系列产品页标为“昇腾 910”，这里作为 A3 整机配置对照。产品页保留的小数位有限，不能靠 6.0 PFLOPS 区分 750T 与 752T。INT8 折合每颗约为 1,500 或 1,120 TOPS，按整数操作计数。</p>
+<h3>算力要和执行单元对应</h3>
+<p>按<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南第 5 节</a>给出的 752T 示例，两个裸片合计约有 <strong>708 TFLOPS 的 FP16 Cube 算力</strong>和约 44 TFLOPS 的 FP16 Vector 算力。只调用 Cube 的矩阵乘，按每裸片约 354 TFLOPS 估算更合适。这组分项是工程近似值。</p>
+<p>CloudMatrix384 的 910C 支持 FP16、BF16 和 INT8。论文中的 8 位推理使用 INT8 权重和激活，部分敏感算子保留 BF16 或 FP32。推理框架能加载 FP8 权重文件，并不能证明硬件以原生 FP8 做乘法。<a href="https://arxiv.org/pdf/2506.12708v2#page=11">芯片说明</a> · <a href="https://arxiv.org/pdf/2506.12708v2#page=38">量化方法</a></p>
+<div class="aside"><strong>另一个实测平台</strong>　<a href="https://arxiv.org/pdf/2607.20120#page=5">《Ascend to Science》表 1</a>列出每裸片 25 个 AIC、50 个 AIV，Cube 的 FP16、HF32、FP32 峰值依次为 378.9、189.4、94.7 TFLOPS，向量 FP32 为 11.8 TFLOPS。该文还列出每裸片 L2 标称带宽 7.86 TB/s，并报告<a href="https://arxiv.org/pdf/2607.20120#page=9">单裸片 FP16 矩阵乘实测约 324 TFLOPS</a>。这个核数与下文的 24/48 配置不同，公开材料不足以把两组数字归为同一型号。</div>
+</section>
+<section id="chip">
+<h2><span>02　/　硬件架构</span>一个物理封装，两个本地存储区</h2>
+<p>以华为云 CloudMatrix384 论文公开的 910C 为例，两个计算裸片（Die）合计有 <strong>48 个矩阵核 AIC、96 个向量核 AIV</strong>。封装上有 8 组 16 GB 高带宽内存。图中的核心按数量示意，位置不代表物理版图。</p>
+<figure id="arch">
+<div class="act"><strong>910C 逻辑架构全图</strong><button type="button" id="archopen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> 放大查看</button><a href="../../../assets/ascend-910c/architecture.svg" download="Ascend-910C-Architecture.svg" id="archsvg">下载 SVG</a><a href="../../../assets/ascend-910c/architecture.png" download="Ascend-910C-Architecture.png" id="archpng">下载 PNG</a></div>
+<button type="button" class="archpic" id="archtrigger" aria-label="放大查看昇腾 910C 逻辑架构与数据流">
+<img id="a910diagram" src="../../../assets/ascend-910c/architecture.svg" alt="910C 的双裸片封装与核内数据通路，选择图片可放大" width="1800" height="1790">
+</button>
+<figcaption>上半图按<a href="https://arxiv.org/pdf/2506.12708v2#page=11">CloudMatrix384 论文图 3</a>标注封装和各接口的带宽，片内环形总线参考<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南 §5.2</a>。下半图依据<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">华为 Ascend C 文档</a>展开常见路径。模块位置、互联走线和辅助单元的图标数量仅作功能示意，不能据此判断实际芯片版图。</figcaption>
+</figure>
+<dialog id="archview" aria-label="昇腾 910C 架构图大图">
+<div class="act"><strong>昇腾 910C　逻辑架构全图</strong><button type="button" id="archout" aria-label="缩小">−</button><span id="archread" aria-live="polite"></span><button type="button" id="archin" aria-label="放大">＋</button><button type="button" id="archfit">适宽</button><button type="button" id="archclose">关闭</button></div>
+<div id="archpane"><img id="archlarge" alt="昇腾 910C 逻辑架构全图，可拖动查看各部分" width="1800" height="1790" draggable="false"></div>
+</dialog>
+<p><strong>按任务找模块。</strong> 主机通过 CANN 提交任务，设备侧 TS 负责调度。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/commopdev/hcclopdevapi_07_0076.html">AI CPU 可参与通信任务的展开</a>。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">SDMA</a> 承担数据传输，<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/aclcppdevg_000049.html">DVPP</a> 提供图像缩放、视频解码等媒体处理能力。下半图的 Scalar 位于计算核内，负责单个核的指令控制。</p>
+<details id="shortarch"><summary>展开双裸片和显存带宽简图</summary>
+<figure>
+<div class="panel">
+<div class="key"><span><i></i>矩阵核 AIC</span><span><i></i>向量核 AIV</span><span>每组 1 AIC + 2 AIV</span></div>
+<div class="dies">
+<div class="die"><div class="memory"><div class="hbm"><i></i><i></i><i></i><i></i></div><b>本地 HBM · 64 GB</b><small>4 组 × 16 GB</small></div>
+<div class="local">↕　1.6 TB/s</div>
+<div class="core"><b>Die 0 · Device 0</b><small>共享 L2 缓存</small><div class="cores" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>24 AIC　48 AIV</b></div></div>
+<div class="bridge"><b>SIO</b><svg viewBox="0 0 106 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 7H103L97 2M103 7L97 12M105 19H3L9 24M3 19L9 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>270 GB/s<br>每个方向</span></div>
+<div class="die"><div class="memory"><div class="hbm"><i></i><i></i><i></i><i></i></div><b>本地 HBM · 64 GB</b><small>4 组 × 16 GB</small></div>
+<div class="local">↕　1.6 TB/s</div>
+<div class="core"><b>Die 1 · Device 1</b><small>共享 L2 缓存</small><div class="cores" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>24 AIC　48 AIV</b></div></div>
+</div>
+<div class="fabric"><div>Die 0　↓ 196 GB/s</div><div>Die 1　↓ 196 GB/s</div></div>
+<div class="bus">灵衢互联 · 整颗单向合计 392 GB/s</div>
+</div>
+<figcaption><span class="figid">简图</span>封装内 SIO 和超节点互联是两组独立通路。下方仅绘出发送方向，省略了 RDMA 接口。依据<a href="https://arxiv.org/pdf/2506.12708v2#page=11">论文图 3 与 §3.3.1</a>、<a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html">华为 MindCluster 组网说明</a>重绘。</figcaption>
+</figure>
+</details>
+<h3>操作系统和推理框架怎么看这颗芯片？</h3>
+<p>按<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html">华为集合通信库 HCCL 的 A3 rank table 说明</a>，每颗物理 NPU 包含两个 Device，每个 Device 对应一个通信进程编号（rank）。在这个配置下，一台 8 颗 NPU 的计算节点有 16 个 Device，满配 48 台共有 768 个 Device。容器实际可见数量取决于分配情况。</p>
+<div class="aside"><strong>部署例子</strong>　假设一份稠密权重有 400 亿个 BF16 参数，裸权重就占 80 GB。单个 64 GB Device 放不下。若算子支持两路张量并行，理想均分后每侧约 40 GB，还要给 KV 缓存、工作区、通信缓冲和运行时留空间。优先核对两个 rank 是否在同一物理封装。</div>
+<p class="source">物理封装、模组、处理器和 Device 在不同产品文档中命名可能不同。本文用“物理 NPU”表示双计算裸片封装。GB、TB 和带宽沿用来源标注，算例中 1 GB = 10⁹ B，1 MiB = 2²⁰ B。</p>
+</section>
+<section id="flow">
+<h2><span>03　/　达芬奇架构</span>数据怎样到达 Cube 和 Vector？</h2>
+<p>Host 侧的框架通过 CANN 提交算子和数据地址。设备侧的标量单元（Scalar）处理循环、分支与地址计算，向计算、搬运等独立队列发指令。A3 采用分离架构，矩阵核与向量核有各自的控制逻辑和本地缓冲，可以并行工作。<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">Ascend C 硬件架构与指令流</a></p>
+<div class="flowdeck">
+<div class="flowchoices" role="group" aria-label="选择数据通路">
+<button type="button" data-path="0" aria-controls="path0" aria-pressed="true">矩阵乘法</button>
+<button type="button" data-path="1" aria-controls="path1" aria-pressed="false">向量计算</button>
+<button type="button" data-path="2" aria-controls="path2" aria-pressed="false">核间交接</button>
+<button type="button" data-path="3" aria-controls="path3" aria-pressed="false">专家分发</button>
+</div>
+<div id="path0" class="flowpath"><h3>矩阵乘法　Y = XW</h3>
+<figure>
+<div class="trace">
+<div class="s">GM / L2<small>输入与权重</small></div><span>MTE2</span><div>L1<small>保留复用块</small></div><span>MTE1</span><div>L0A / L0B<small>左、右操作数</small></div><span>送入</span><div class="c">Cube<small>矩阵乘加</small></div><span>累加</span><div>L0C<small>部分和</small></div><span>FixPipe</span><div class="s">GM<small>输出 Y</small></div>
+</div>
+<figcaption><span class="figid">图 2</span>常见分块路径。MTE 是数据搬运引擎。部分指令可以从 GM 直接载入 L0A/B，也可以让 FixPipe 将 L0C 结果送回 L1 复用。路径选择取决于算子和数据布局。</figcaption>
+</figure>
+<p>以 FP16 为例，Cube 可对两个 16 × 16 小矩阵做乘加。工程上把大矩阵沿 M、N、K 三个维度切块，多个核分担不同输出区域。同一输出块在 K 方向反复累加，等结果完成再写出。若权重块还在 L1 中，下一组输入可以复用它。</p>
+</div>
+<div id="path1" class="flowpath"><h3>向量计算　以 RMSNorm 为例</h3>
+<figure>
+<div class="trace">
+<div class="s">GM / L2<small>输入行</small></div><span>MTE2</span><div>UB<small>输入分块</small></div><span>读取</span><div class="c">Vector<small>平方、归约、缩放</small></div><span>暂存</span><div>UB<small>结果分块</small></div><span>MTE3</span><div class="s">GM<small>归一化结果</small></div>
+</div>
+<figcaption><span class="figid">图 3</span>这里的 UB 是向量核本地的 Unified Buffer。网络架构中 UB 则指 Unified Bus，即灵衢总线。</figcaption>
+</figure>
+<p>RMSNorm 要对输入行求平方均值，再根据缩放系数归一化。把中间值留在本地 UB，可以减少重复读取同一行的次数。</p></div>
+<div id="path2" class="flowpath"><h3>矩阵乘后紧跟激活函数，结果怎么传递？</h3>
+<div class="trace"><div class="c">AIC<small>L0C 部分和</small></div><span>FixPipe</span><div class="s">GM / L2<small>共享工作区</small></div><span>MTE2</span><div>UB<small>读取中间值</small></div><span>计算</span><div class="c">AIV<small>激活函数</small></div></div>
+<p>A3 上常见做法是 AIC 经 FixPipe 把 L0C 结果写到约定的全局地址，按块同步后，AIV 用 MTE2 把数据读到 UB。GM 是全局地址空间，L2 会缓存普通 DMA 访问，命中时能减少实际 HBM 流量。不能把每次逻辑上的 GM 读写都算成一次完整的 HBM 往返。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems §1</a> · <a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">硬件指南 §4</a></p>
+</div>
+<div id="path3" class="flowpath"><h3>混合专家　从本地到远端</h3>
+<div class="trace"><div class="s">本地 HBM<small>待分发 token</small></div><span>MTE2</span><div>本地 UB<small>输入分块</small></div><span>处理</span><div class="c">AIV<small>偏移与量化</small></div><span>灵衢</span><div class="s">远端 HBM<small>专家接收区</small></div></div>
+<p>CloudMatrix-Infer 的 AIV-direct 方案让向量核把处理好的 token 直接写入目标专家的预分配缓冲区，减少一次本地中转。专家完成计算后，再由 Combine 送回结果。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></p></div>
+</div>
+<h3>存储层次与分块预算</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<thead><tr><th>存储层</th><th>参考容量</th><th>范围与作用</th></tr></thead><tbody>
+<tr><td>HBM / GM</td><td>64 GB / Die</td><td>存放权重、输入、KV 缓存和大工作区。GM 是编程视角。</td></tr>
+<tr><td>L2 Cache</td><td>192 MiB / Die</td><td>示例型号 Ascend910_9382 的核间共享缓存，由硬件管理。</td></tr>
+<tr><td>L1 Buffer</td><td>512 KiB / AIC</td><td>显式存放可重复使用的输入矩阵块。</td></tr>
+<tr><td>L0A、L0B</td><td>各 64 KiB / AIC</td><td>分别供 Cube 读取左右矩阵块。</td></tr>
+<tr><td>L0C</td><td>128 KiB / AIC</td><td>保存乘加结果与部分和，可用更高精度累加。</td></tr>
+<tr><td>Unified Buffer</td><td>192 KiB / AIV</td><td>向量输入、输出、中间结果和多缓冲区共同占用。</td></tr>
+</tbody></table></div>
+<p class="source">HBM 取自论文图 3。片上容量按<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems 的 910_93 配置表和 9382 示例</a>列出。部分 93xx 型号的 L2、内存、核数有所不同，实际开发应使用 <a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/850/API/ascendcopapi/atlasascendc_api_07_1034.html">GetCoreMemSize</a> 按目标芯片查询。</p>
+<div class="aside"><strong>怎么算一个分块能不能放下？</strong>　若 M = N = 128、K 分块为 128，两个 FP16 输入块各占 32 KiB。给 L0A、L0B 分别开双缓冲，各占 64 KiB。一个 FP32 输出块占 L0C 的 64 KiB。这样可让 Cube 计算当前块时，MTE1 预取下一块。容量刚好装下只是第一步，还要检查数据布局、对齐、同步及其他临时空间。</div>
+</section>
+<section id="network">
+<h2><span>04　/　带宽与时延</span>先看数据跨过了哪一层</h2>
+<p>CloudMatrix384 包含 48 个计算节点，每节点有 8 颗 910C、4 颗鲲鹏 CPU 和 7 颗一级交换芯片。同节点跨模组走 HCCS 一级交换，跨节点再经过二级交换，跨超节点则可以走独立的 RDMA 网络。这里的一级、二级指交换层级，与片上缓存 L1、L2 无关。</p>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<thead><tr><th>数据路径</th><th>峰值或线速</th><th>使用时要注意</th></tr></thead><tbody>
+<tr><td>本地 HBM</td><td>1,600 GB/s 每裸片</td><td>两侧并发访问本地内存，聚合上限 3,200 GB/s。</td></tr>
+<tr><td>封装内 SIO</td><td>单向 270 GB/s</td><td>反向另有 270 GB/s，双向合计 540 GB/s。</td></tr>
+<tr><td>超节点内灵衢</td><td>单向 196 GB/s 每裸片</td><td>每侧 7 条 224 Gb/s 链路。每颗单向 392 GB/s，收发合计 784 GB/s。</td></tr>
+<tr><td>跨超节点 RDMA</td><td>单向 200 Gb/s 每裸片</td><td>每颗单向 400 Gb/s，即 50 GB/s。实际有效载荷还需扣除协议开销。</td></tr>
+</tbody></table></div>
+<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=10">论文图 2–5</a> · <a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">华为 D2D 双向带宽</a> · <a href="https://www.hiascend.com/doc_center/source/zh/mindcluster/70rc1/clustersched/dlug/dl_affinity_0007.html">SIO 与 HCCS 拓扑</a>。Gb/s 表示比特，GB/s 表示字节，前者除以 8 得到后者。</p>
+<h3>跨节点读一个小块要多等多久？</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table class="wide">
+<thead><tr><th>每裸片，单向</th><th class="num">同节点带宽</th><th class="num">跨节点带宽</th><th class="num">同节点 512 B</th><th class="num">跨节点 512 B</th></tr></thead>
+<tbody><tr><td>读另一颗 NPU</td><td class="num">167 GB/s</td><td class="num">164 GB/s</td><td class="num">1.2 μs</td><td class="num">1.9 μs</td></tr>
+<tr><td>写另一颗 NPU</td><td class="num">137 GB/s</td><td class="num">135 GB/s</td><td class="num">1.3 μs</td><td class="num">2.1 μs</td></tr>
+<tr><td>读 CPU 内存</td><td class="num">151 GB/s</td><td class="num">147 GB/s</td><td class="num">1.0 μs</td><td class="num">1.7 μs</td></tr>
+</tbody></table></div>
+<p class="source">摘算自 <a href="https://arxiv.org/pdf/2506.12708v2#page=9">CloudMatrix384 v2 表 1</a>。带宽和 512 B 访问时延分开测试。所有“跨节点”均在同一个超节点内，表中没有测跨超节点 RDMA。</p>
+<p>同一超节点内跨节点读取另一颗 NPU 时，带宽下降约 1.8%，但单次小块读取时延增加 0.7 μs，约为 58%。因此，评估大量小消息时应测端到端时延和同步等待。只看大块传输带宽很容易低估代价。</p>
+</section>
+<section id="model">
+<h2><span>05　/　可调算例</span>复用多少次权重，才有机会用满矩阵核？</h2>
+<p>用 Roofline 模型做一次量级判断。定义算术强度 I 为总浮点运算数除以搬过 HBM 的字节数。理想吞吐上限为 <strong>min（计算峰值，I × HBM 带宽）</strong>。以 752T 配置中每裸片约 354 TFLOPS 的 FP16 Cube 峰值、1.6 TB/s 的本地带宽估算，分界约为 <strong>221 FLOP/B</strong>。</p>
+<p>固定一个 FP16 线性层，权重 W 的形状为 8,192 × 8,192，大小为 128 MiB。让一次乘法中的输入行数 M 从 1 增加到 2,048，观察同一份权重被更多 token 共用时，计算和搬运的相对耗时怎样变化。</p>
+<div class="calc">
+<div class="calchead"><b>FP16 线性层</b><span>单 Die　·　K = N = 8192</span></div>
+<div class="opts" role="group" aria-label="选择矩阵的输入行数"><span>输入行数 M</span>
+<button type="button" aria-pressed="true" data-m="1">1</button>
+<button type="button" aria-pressed="false" data-m="16">16</button>
+<button type="button" aria-pressed="false" data-m="64">64</button>
+<button type="button" aria-pressed="false" data-m="128">128</button>
+<button type="button" aria-pressed="false" data-m="256">256</button>
+<button type="button" aria-pressed="false" data-m="512">512</button>
+<button type="button" aria-pressed="false" data-m="2048">2048</button>
+</div>
+<div class="bars">
+<span>HBM 搬运</span><div class="track"><div id="bm" style="width:100%"></div></div><b id="tm">83.91 μs</b>
+<span>Cube 计算</span><div class="track"><div id="bf" style="width:0.45%"></div></div><b id="tf">0.38 μs</b>
+</div>
+<div aria-live="polite"><p id="calcResult">理想下限约 83.91 μs，主要受 HBM 带宽限制。</p><p id="detail">算术强度约 1.00 FLOP/B。两条柱以本组较长的耗时为满刻度。</p></div>
+</div>
+<p class="note"><strong>计算假设</strong>　单裸片、冷数据、FP16 输入和输出、K = N = 8,192。X、W 各读一次，Y 写一次，每次乘加计 2 FLOP。运算量 F = 2MKN，流量 D = 2(MK + KN + MN) 字节。两个时间下限分别为 F / (354 × 10¹²) 和 D / (1.6 × 10¹²) 秒。如果计算和搬运可以完全重叠，总下限取二者的较大值。估算忽略启动、填充、重复加载、跨核同步、跨卡通信和缓存预热，不能直接预测整模型速度。<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">建模与峰值参考</a></p>
+<div class="aside"><strong>读图要点</strong>　M = 1 时，单次乘法几乎都在等权重。M = 256 时，算术强度约 241 FLOP/B，超过这个模型的分界点。总时间有可能变长，但每行分摊的时间大幅减少。这也解释了为什么增大批次能提高吞吐，同时可能增加单个请求的等待。</div>
+</section>
+<section id="inference">
+<h2><span>06　/　推理实测</span>从算子到 DeepSeek-R1 服务</h2>
+<h3>同一套硬件，三组测试看不同指标</h3>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<thead><tr><th>单裸片测试</th><th>论文结果</th><th>怎样解读</th></tr></thead>
+<tbody>
+<tr><td>INT8 矩阵乘</td><td>5 组形状，计算利用率 77.4%–82.7%，带宽 195–327 GB/s</td><td>复用充分时，用较少 HBM 流量就能维持较高的矩阵计算率。</td></tr>
+<tr><td>计算密集型 MLA</td><td>BF16 / FP16 计算利用率 65.4%</td><td>除了矩阵计算，归一化、张量变换和流水调度也占时间。</td></tr>
+<tr><td>访存密集型 MLA</td><td>1,346 GB/s，达到 1,600 GB/s 的 84.1%</td><td>减少 KV 读写和额外格式转换更值得优先验证。</td></tr>
+</tbody></table></div>
+<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=48">论文 §5.5.2–3，表 8–10</a>。MLA 是多头潜在注意力。两种 MLA 数据对应不同工作负载。INT8 测试输出为 BF16，其中 4 组矩阵、M/N/K = 7168/4096/8192 时，利用率 82.7%，带宽 195 GB/s。</p>
+<h3>一次注意力和专家计算如何流动</h3>
+<ol>
+<li><strong>预填充（Prefill）</strong>　把输入中的多个 token 组成矩阵。AIC 计算线性投影和注意力矩阵乘，AIV 可做归一化、位置变换或 Softmax 中的归约与逐元素运算。多个输入行共用权重，可提高算术强度。</li>
+<li><strong>写 KV 缓存</strong>　CloudMatrix-Infer 将部分投影、RMSNorm 和 RoPE 等融合在 MLAProlog 内。写入 KV 时采用适配 Cube 的分块 NZ 布局，后续复用时可省去显式 ND 转 NZ 的步骤。<a href="https://arxiv.org/pdf/2506.12708v2#page=25">论文 §4.2.2</a></li>
+<li><strong>逐步解码（Decode）</strong>　新查询要访问保留的历史 KV。小批量时，线性层每次读到的权重能服务的输入行较少。上下文变长时，注意力读取的历史数据也会增加。具体瓶颈取决于批量、注意力结构、量化方式和缓存命中。</li>
+<li><strong>混合专家（MoE）</strong>　路由器选择专家后，Dispatch 将 token 发给专家所在的 rank，专家执行前馈网络，Combine 把结果送回并加权合并。论文使用 AIV-direct，向量核将本地 HBM 中的 token 搬到核内 UB，计算远端偏移并按需量化，再经灵衢写入对端预留缓冲区。<a href="https://arxiv.org/pdf/2506.12708v2#page=22">论文图 11–12</a></li>
+</ol>
+<h3>系统吞吐和个人生成速度相差多少？</h3>
+<p>论文运行的是 INT8 量化的 671B DeepSeek-R1，预填充和解码分开部署。预填充使用 96 颗物理 NPU，解码实例使用 160 颗、320 个裸片，专家并行度 EP320。下面是各阶段按物理 NPU 归一化后的吞吐。</p>
+<div class="wrap" tabindex="0" role="region" aria-label="数据表格，可左右滚动"><table>
+<thead><tr><th>测试</th><th>论文批量</th><th>输入 / 输出长度</th><th>每颗 NPU 吞吐</th><th>每输出 token 耗时</th></tr></thead>
+<tbody><tr><td>预填充，默认</td><td>16,384</td><td>4,096 / —</td><td>5,655 token/s</td><td>—</td></tr>
+<tr><td>解码，50 ms 目标</td><td>96</td><td>4,096 / 256</td><td>1,943 token/s</td><td>49.4 ms</td></tr>
+<tr><td>解码，15 ms 目标</td><td>8</td><td>4,096 / 256</td><td>538 token/s</td><td>14.9 ms</td></tr></tbody></table></div>
+<p class="source"><a href="https://arxiv.org/pdf/2506.12708v2#page=39">论文 §5.1–5.2，表 3–5</a>。摘要引用的预填充 6,688 token/s 是表 3 的理想专家负载均衡估计值，默认配置实测为 5,655 token/s。</p>
+<div class="aside">取 49.4 ms 的平均输出间隔估算，一条持续生成的请求约为 <strong>20.2 token/s</strong>，未计排队和首 token 等待。1,943 token/s 是服务多条请求的聚合吞吐按物理 NPU 折算的结果。两者分别回答用户等待多久、系统一共能处理多少。</div>
+</section>
+<section id="check">
+<h2><span>07　/　实机核对</span>拿到一台 A3 后，先测什么？</h2>
+<ol>
+<li><strong>确认设备与拓扑。</strong> 查看 <code>npu-smi info</code> 和 <a href="https://www.hiascend.com/doc_center/source/zh/HDK/2610/A3/A3npu/npusmia3_0072.html"><code>npu-smi info -t topo</code></a>，核对物理模组、Device 与 rank 的映射，记录芯片型号、可用显存、驱动和 CANN 版本。容器内若看不到完整拓扑，需结合宿主机配置。</li>
+<li><strong>测本地带宽。</strong> 在单个 Device 上预热后重复拷贝大于 L2 的不同缓冲区，计时前后同步。若按读写合计，复制 S 字节记为 2S / t，同时注明统计口径。再让同封装两个 Device 同时处理各自本地的数据，看聚合带宽怎样变化。</li>
+<li><strong>测实际矩阵形状。</strong> 固定 K、N，扫描 M 和精度，按 2MKN / t 比较。报告中分开列 FP16、BF16 和 INT8，注明是否包含量化、转置、类型转换与同步。测稳定阶段的中位数和高分位时延。</li>
+<li><strong>划分通信范围。</strong> 对同封装、同节点不同封装、同超节点不同节点分别测点对点和实际使用的 AllReduce、AllToAll。小消息看微秒数和尾时延，大消息看有效带宽，记录参与 rank 数和消息分布。</li>
+<li><strong>定位慢算子。</strong> 用 <a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/devaids/devtools/profiling/CANN%E5%95%86%E7%94%A8%E7%89%88%208.1.RC1%20%E6%80%A7%E8%83%BD%E8%B0%83%E4%BC%98%E5%B7%A5%E5%85%B7%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97%2001.pdf#page=50">msprof 性能调优工具</a>核对 Cube、Vector、搬运流水、访存及 L2 命中，再对照时间线看集合通信是否阻塞下一层。做用户侧对比时固定模型、量化、输入输出长度、批量和并行方式，分别报首 token 延迟、输出间隔与吞吐。</li>
+</ol>
+</section>
+<footer id="refs">
+<h2><span>08　/　索引</span>原始资料与适用范围</h2>
+<ul>
+<li><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod">华为 Atlas 900 A3 SuperPoD</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3">800T A3</a>、<a href="https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3">800I A3</a>，用于查整机峰值、互联及内存。</li>
+<li><a href="https://arxiv.org/pdf/2506.12708v2">Zuo 等，Serving Large Language Models on Huawei CloudMatrix384，v2</a>，重点看第 9–13、22–25、39–41、47–49 页。硬件数值引用 2025 年 6 月 18 日的 v2，<a href="https://arxiv.org/abs/2506.12708">后续 v3</a> 简化了部分芯片命名和带宽披露。</li>
+<li><a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html">华为 Ascend C 基础架构</a>、<a href="https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/850/opdevg/Ascendcopdevg/atlas_ascendc_10_00048.html">硬件约束</a>、<a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html">HCCL 的 A3 设备定义</a>，用于查搬运方向、对齐与进程映射。</li>
+<li><a href="https://arxiv.org/pdf/2607.20120#page=5">Ascend to Science</a> 提供另一套 910C 测试配置及科学计算实测。<a href="https://flagos-ai.github.io/FlagGems/zh-cn/optimization/ascend/">FlagGems</a> 与<a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/">昇腾推理硬件指南</a>用于核对分型号容量、核内通路和分项算力。</li>
+<li><a href="https://www.investing.com/news/stock-market-news/huawei-used-components-from-large-asian-tech-names-in-leading-ai-chips--bloomberg-4270012">TechInsights 样品拆解报道</a>只覆盖特定样品。未将样品的代工厂、内存供应商推及全部批次，也未用机柜供电反推芯片功耗。</li>
+</ul>
+<p>阅读约定　产品页给出规格上限，论文数据对应特定机器和软件环境，分项算力与耗时模型是估算。本文未在 910C 真机上重新跑分。</p>
+</footer>
+    </article>
+  </div>
+</main>
+</div>
+<div class="endbar"><div class="frame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><a class="return-library" href="../../../">返回资料库</a><a href="#top">回到顶部 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a></div></div>
+<script defer src="../../../assets/site.js"></script>
+<script defer src="../../../hardware/npu/ascend-910c/script.js"></script>
+</body></html>

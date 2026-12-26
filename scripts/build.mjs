@@ -1,36 +1,88 @@
-// Rebuild the self-contained report and the GitHub cover using only Node.js.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-const root = new URL('../', import.meta.url);
-const read = (file) => readFileSync(new URL(file, root), 'utf8').replaceAll('\r\n','\n');
-const save = (file, data) => writeFileSync(new URL(file, root), data);
-const svg = (file) => 'data:image/svg+xml;base64,' + Buffer.from(read(file)).toString('base64');
+import {read,save,has,esc,data,groups,categories,entries,url,check} from './catalog.mjs';
+import {library,cover,icon} from './library.mjs';
 
-const base = 'assets/ascend-910c/';
-const art = base + 'package.svg';
-const arch = base + 'architecture.svg';
-const html = read('index.html')
-  .replace('<link rel="stylesheet" href="assets/site.css">', () => '<style>\n' + read('assets/site.css') + '</style>')
-  .replace('  <script defer src="assets/site.js"></script>', '')
-  .replace('</body>', () => '<script>\n' + read('assets/site.js') + '</script>\n</body>')
-  .replaceAll('assets/mark.svg', svg('assets/mark.svg'))
-  .replaceAll(art, svg(art))
-  .replaceAll(arch, svg(arch))
-  .replace(base + 'architecture.png', 'https://oumaekumi.github.io/hardwarehub/' + base + 'architecture.png')
-  .replace(/<a class="download" [^>]+>.*?<\/a>/, '<a class="download" href="#arch">架构图</a>');
-if (/\b(?:href|src)="(?:assets|downloads)\//.test(html)) throw Error('Report still depends on local files');
-mkdirSync(new URL('downloads/',root),{recursive:true});
-save('downloads/Ascend-910C.html', html);
+function guide(entry, offline) {
+  const {path,category:c,title,body,shortcuts=[],subtitle='',summary}=entry;
+  const base=offline?url:'../../../';
+  const link=(dest,label)=>`<a href="${base}${dest}/">${esc(label)}</a>`;
+  const breadcrumb=link(c.group.id,c.group.name)+' <i>/</i> '+link(c.path,c.name);
+  const image=p=>offline?data(p):base+p;
+  function asset(p){
+    const css=p.endsWith('.css');
+    if(offline)return css?`<style>\n${read(p)}</style>`:`<script>\n${read(p)}</script>`;
+    return css?`<link rel="stylesheet" href="${base+p}">`:`<script defer src="${base+p}"></script>`;
+  }
+  const extra=ext=>has(path+'/'+ext)?asset(path+'/'+ext):'';
+  const brand=`<a class="logo" href="${base}"><img alt="" width="34" height="34" src="${image('assets/mark.svg')}">HardwareHub</a>`;
+  const nav=shortcuts.map(([name,id])=>`<a href="#${esc(id)}">${esc(name)}</a>`).join('');
+  const download=!offline && entry.offline?`<a class="download" aria-label="下载离线报告" href="${base}downloads/${entry.offline}" download>${icon('download')}<span>离线版</span></a>`:'';
+  let content=body.replaceAll('{{breadcrumb}}',breadcrumb);
+  if(!content.includes('<main>')){
+    content=`<main class="frame plain"><div class="kicker">${breadcrumb}</div><h1>${esc(title)}</h1><p class="lede">${esc(summary)}</p><article>${content}</article></main>`;
+  }
+  content=content.replaceAll('{{root}}','../../../');
+  if(offline)content=content.replace(/(src|href)="([^"#]+)"/g,(match,attr,value)=>{
+    if(/^https:/.test(value))return match;
+    const p=value.startsWith('../../../')?value.slice(9):path+'/'+value;
+    if(attr==='src'||p.endsWith('.svg'))return attr+'="'+data(p)+'"';
+    return 'href="'+url+p+'"';
+  });
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc([title,subtitle,'HardwareHub'].filter(Boolean).join(' · '))}</title>
+<meta name="description" content="${esc(summary)}">
+<link rel="icon" href="${image('assets/mark.svg')}">
+<link rel="canonical" href="${url+path}/">
+${asset('assets/site.css')}
+${extra('style.css')}
+</head>
+<body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<div class="mast">
+ <div class="frame mastin">
+  ${brand}
+  <nav class="shortcuts" aria-label="快速访问">${nav}</nav>
+  <div class="links">${link(c.path,c.name+' 目录')}${download}</div>
+ </div>
+ <div class="progressline" aria-hidden="true"></div>
+</div>
+<div id="content">
+${content.trim()}
+</div>
+<div class="endbar"><div class="frame">${brand}<a class="return-library" href="${base}">返回资料库</a><a href="#top">回到顶部 ${icon('up')}</a></div></div>
+${asset('assets/site.js')}
+${extra('script.js')}
+</body></html>`;
+}
 
-const drawing = read(art).replace('<svg ', '<svg x="580" y="-10" width="610" height="350" ');
-save('assets/cover.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
-  <title>HardwareHub · 昇腾 910C 双裸片架构与推理性能</title>
-  <rect width="1200" height="330" rx="16" fill="#eef8f6"/>
-  <defs><pattern id="lines" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="#dfedea"/></pattern></defs>
-  <rect x="570" width="630" height="330" fill="url(#lines)"/>
-  <g transform="translate(60 49)">${read('assets/mark.svg')}</g>
-  <text x="114" y="79" font-size="30" font-weight="700" fill="#112f3b">HardwareHub</text>
-  <text x="59" y="181" font-size="76" font-weight="700" fill="#112f3b">昇腾 <tspan fill="#067367">910C</tspan></text>
-  <text x="62" y="239" font-size="33" font-weight="600" fill="#112f3b">双裸片架构与推理性能</text>
-  <text x="63" y="285" font-size="21" fill="#46636c">Atlas A3    /    CloudMatrix384</text>
-  ${drawing}
-</svg>\n`);
+// Build both forms from the same source. No runtime network requests are required.
+const pages=new Map([['index.html',library()]]);
+for(const g of groups)pages.set(g.id+'/index.html',library(g));
+for(const c of categories)pages.set(c.path+'/index.html',library(c.group,c));
+for(const e of entries){
+  pages.set(e.path+'/index.html',guide(e,false));
+  if(e.offline)pages.set('downloads/'+e.offline,guide(e,true));
+}
+for(const [name,text] of pages){
+  check(!text.includes('{{root}}')&&!text.includes('{{breadcrumb}}'),'未解析的模板字段 '+name);
+  if(name.startsWith('downloads/'))check(!/\bsrc="(?!data:)/.test(text),'离线资源缺失 '+name);
+}
+for(const [name,text] of pages)save(name,text);
+save('assets/cover.svg',cover());
+const label=s=>s.replace(/[\\|[\]]/g,ch=>'\\'+ch).replace(/[\r\n]+/g,' ');
+const list=categories.map(c=>{
+  const reports=c.entries.map(e=>`[${label(e.title)}](${url}${e.path}/)`).join(' · ');
+  return `| [${label(c.group.name)}](${url}${c.group.id}/) | [${label(c.name)}](${url}${c.path}/) | ${reports||'待收录'} |`;
+}).join('\n');
+const block=/<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/;
+const readme=read('README.md');
+check(block.test(readme),'README.md 缺少目录占位符');
+save('README.md',readme.replace(block,()=>`<!-- catalog:start -->
+| 方向 | 分类 | 专题 |
+| --- | --- | --- |
+${list}
+<!-- catalog:end -->`));
+console.log(`已构建 ${groups.length} 个方向、${categories.length} 个分类、${entries.length} 篇专题，共 ${pages.size} 个页面（含离线版）。`);

@@ -1,0 +1,86 @@
+{
+  "groups": [
+    {
+      "id": "hardware",
+      "name": "硬件",
+      "summary": "从计算单元、存储层次到互联拓扑，按处理器类型查找型号与架构。",
+      "categories": [
+        {
+          "id": "npu",
+          "name": "NPU",
+          "subtitle": "神经网络处理器",
+          "icon": "chip",
+          "summary": "沿着张量的数据流，理解矩阵核、向量核、片上缓存与跨设备互联。",
+          "related": [
+            "software/cann"
+          ],
+          "links": [
+            [
+              "华为 Atlas 900 A3 产品规格",
+              "https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod"
+            ]
+          ]
+        },
+        {
+          "id": "gpu",
+          "name": "GPU",
+          "subtitle": "图形处理器",
+          "icon": "gpu",
+          "summary": "按型号整理并行计算单元、显存层次和多卡互联。",
+          "related": [
+            "software/cuda"
+          ],
+          "links": [
+            [
+              "NVIDIA 数据中心平台",
+              "https://www.nvidia.com/en-us/data-center/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "软件栈",
+      "summary": "从硬件能力到算子实现，按开发平台查找编程模型、工具链和性能分析资料。",
+      "categories": [
+        {
+          "id": "cann",
+          "name": "CANN",
+          "subtitle": "昇腾异构计算架构",
+          "icon": "layers",
+          "summary": "昇腾算子开发与部署，涵盖 Ascend C 编程、集合通信和性能调优。",
+          "related": [
+            "hardware/npu"
+          ],
+          "links": [
+            [
+              "昇腾 CANN 文档",
+              "https://www.hiascend.com/cann/document"
+            ],
+            [
+              "Ascend C 硬件架构",
+              "https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0008.html"
+            ]
+          ]
+        },
+        {
+          "id": "cuda",
+          "name": "CUDA",
+          "subtitle": "NVIDIA 并行计算平台",
+          "icon": "code",
+          "summary": "GPU 编程与优化，涵盖线程组织、内存访问和内核性能分析。",
+          "related": [
+            "hardware/gpu"
+          ],
+          "links": [
+            [
+              "NVIDIA CUDA Toolkit 文档",
+              "https://docs.nvidia.com/cuda/"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

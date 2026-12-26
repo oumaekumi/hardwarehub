@@ -1,0 +1,50 @@
+{
+  "title": "昇腾 910C",
+  "subtitle": "双裸片架构与推理性能",
+  "summary": "从一块权重的搬运出发，读懂双裸片封装、Cube 与 Vector 的协作，以及带宽对大模型推理速度的影响。",
+  "vendor": "华为",
+  "date": "2026-12-26",
+  "published": true,
+  "cover": "assets/ascend-910c/package.svg",
+  "tags": [
+    "Ascend 910C",
+    "910C",
+    "Atlas A3",
+    "CloudMatrix384",
+    "HBM",
+    "CANN",
+    "算力",
+    "带宽",
+    "DeepSeek-R1",
+    "Roofline",
+    "数据流",
+    "NPU",
+    "KV Cache",
+    "推理",
+    "AI Core",
+    "SIO",
+    "HCCS",
+    "FP16",
+    "MoE"
+  ],
+  "shortcuts": [
+    [
+      "架构全图",
+      "arch"
+    ],
+    [
+      "数据通路",
+      "flow"
+    ],
+    [
+      "性能估算",
+      "model"
+    ],
+    [
+      "参考资料",
+      "refs"
+    ]
+  ],
+  "offline": "Ascend-910C.html",
+  "legacyRoot": true
+}
