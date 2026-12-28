@@ -234,6 +234,13 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
   #gpuCsv{display:none}
   .gpuLab,.gpuStats{break-inside:avoid}
 }
+.machineJump{margin:20px 0;padding:14px 18px;border:1px solid #c5e1dc;border-radius:12px;background:#f2faf7;display:flex;align-items:center;gap:12px 23px;flex-wrap:wrap}
+.machineJump>div{margin-right:auto}
+.machineJump small{display:block;color:#496673;font-size:13px}
+.machineJump a{text-decoration:none;font-weight:610;font-size:14px}
+.machineJump a:hover{text-decoration:underline}
+.machineJump>div a{font-size:18px}
+@media(max-width:600px){.machineJump>div{width:100%}}
 </style>
 </head>
 <body id="top">
@@ -241,7 +248,7 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
 <div class="mast">
  <div class="frame mastin">
   <a class="logo" href="https://oumaekumi.github.io/hardwarehub/"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iIzBCMzczRSIvPjxwYXRoIGZpbGw9IiM2Q0UyQkYiIGQ9Ik05IDEwaDZ2N2gxMHY2SDE1djdIOXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMjUgMTBoNnYyMGgtNnoiLz48cGF0aCBmaWxsPSIjNkNFMkJGIiBkPSJNMTggMTBoNHY0aC00em0wIDE2aDR2NGgtNHoiLz48L3N2Zz4K">HardwareHub</a>
-  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
+  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#machine">对应整机</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
   <div class="links"><a href="https://oumaekumi.github.io/hardwarehub/hardware/gpu/">GPU 目录</a></div>
  </div>
  <div class="progressline" aria-hidden="true"></div>
@@ -255,7 +262,8 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
     <div><dt>BF16 稠密峰值</dt><dd><b>2250</b> TFLOPS</dd></div>
     <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
   </dl>
-  <h3>B300 的 FP4 峰值提升了多少？</h3>
+  <div class="machineJump" id="machine"><div><small>对应整机 · 8 × B300</small><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b300/">DGX B300 ↗</a></div><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b300/#links">卡间通信 →</a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b300/#compare">机型对比 →</a></div>
+  <h3>FP4 稠密峰值对照</h3>
   <p>NVIDIA 在 HGX 平台表中分别列出稀疏和稠密 FP4 算力。取稠密一列，8 卡 HGX B300 为 108 PFLOPS，折合每卡 <strong>13.5 PFLOPS</strong>。同口径下 B200 为 9 PFLOPS，B300 提升 50%。两者的 BF16 稠密峰值相同。</p>
   <p class="note">Blackwell Ultra 规格表第 5 页把 HGX B300 单卡 FP4 稠密峰值写作 14 PFLOPS，整板列为 108 PFLOPS。这里保留整板除以 8 的结果。GB300 NVL72 的单卡数字另列。 <a href="#refs">查看来源</a></p>
 </section>
@@ -300,7 +308,7 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
   <p class="note">H20 取 96 GB 版，H200、B200 和 B300 取 SXM 版。FP64、FP32 列常规浮点峰值，TF32 至 FP4 列 Tensor Core 峰值。“—”表示没有该原生精度的 Tensor Core 峰值。功耗取对应配置的设计值，实机功率限制可变。</p>
   <p class="aside"><strong>核对 B 系列的显存规格。</strong> 表中采用 NVIDIA HGX 参考架构表 1 的容量和最高带宽。联想的 HGX B200 产品指南列出 180 GB、7.7 TB/s，NVIDIA 的 Blackwell Ultra 规格表在 HGX B300 一栏列出 270 GB、7.7 TB/s。做容量规划时请核对服务器型号和设备可用显存。<a href="#refs">对照原始资料</a></p>
   <details class="gpuDetails">
-    <summary>算力如何折算到单卡？</summary>
+    <summary>单卡算力折算依据</summary>
     <ul>
       <li>H20 直接采用公开资料中的稠密值。H200 SXM 的 TF32、BF16、FP16 和 FP8 数据取 NVIDIA 带稀疏加速的数字除以 2，例如 BF16 为 1,979 ÷ 2 = 989.5 TFLOPS。</li>
       <li>HGX B200 和 B300 各有 8 张卡。TF32、BF16 / FP16、FP8 的整板稀疏峰值分别为 18、36、72 PFLOPS。换算成单卡稠密峰值时，分别乘以 1,000，再除以 8 和 2。计算结果保留原表舍入产生的近似值。</li>
@@ -308,13 +316,13 @@ button:focus-visible{outline:3px solid #bd652d;outline-offset:3px}
     </ul>
   </details>
   <details class="gpuDetails">
-    <summary>CUDA 算子可以用多少片上资源？</summary>
+    <summary>CUDA 算子可用的片上资源</summary>
     <p>这四款 GPU 的整卡配置都支持最多 7 个 MIG 实例。按计算能力 9.0、10.0 和 10.3 的架构上限，每个 SM 最多驻留 64 个 warp，拥有 65,536 个 32 位寄存器，最多可划出 228 KB 共享内存。单个线程块最多使用其中 227 KB。</p>
     <p>例如，每个线程块占用 120 KB 共享内存时，两个块共需 240 KB，超过单个 SM 的容量。实际驻留数量还受寄存器、线程数和共享内存配置限制。</p>
   </details>
 </section>
 <section id="roofline">
-  <h2>算力和带宽，哪个先到上限？</h2>
+  <h2>计算与带宽瓶颈估算</h2>
   <p>算术强度是每读写 1 字节显存数据执行的浮点运算次数。给定强度后，取<strong>算力峰值</strong>和<strong>显存带宽 × 算术强度</strong>中的较小值，得到简化 Roofline 模型的吞吐上限。</p>
   <div class="gpuLab" hidden>
     <div class="gpuControls">

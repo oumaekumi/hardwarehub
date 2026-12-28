@@ -1,0 +1,82 @@
+{
+  "title": "PowerEdge XE9680",
+  "subtitle": "HGX H20 · 8 卡",
+  "summary": "戴尔 6U 服务器，选配 8 张 96 GB H20。查看 NVLink、PCIe 扩展和内存容量。",
+  "vendor": "Dell",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "H20",
+    "HGX",
+    "Hopper",
+    "SXM5",
+    "Dell",
+    "戴尔",
+    "XE9680",
+    "NVIDIA",
+    "96GB",
+    "8卡",
+    "NVLink",
+    "推理",
+    "带宽",
+    "算力",
+    "整机",
+    "服务器"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "PowerEdge-XE9680-H20.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "GPU",
+    "count": 8,
+    "chip": "H20",
+    "family": "Hopper",
+    "form": "6U",
+    "cpu": "2 × 第四或第五代 Intel Xeon 可扩展处理器",
+    "ram": "32 个 DDR5 插槽，最高 4 TB",
+    "storage": "可选 NVMe 存储与双 M.2 启动盘",
+    "memory": "HBM3",
+    "mem": 96,
+    "band": 4,
+    "link": 900,
+    "fabric": "NVLink",
+    "wire": "HGX · NVLink",
+    "network": null,
+    "netText": "按网卡选配，平台最多提供 10 个 PCIe Gen5 插槽",
+    "power": "H20 选件 500 W / 卡，整机依配置",
+    "peaks": {
+      "BF16 / FP16": 1.184,
+      "FP8": 2.368
+    },
+    "inside": "Dell 列出 8 张 SXM5 H20，通过 NVLink 全互联。单卡 900 GB/s 为公开参考值，实际双卡吞吐受消息大小和拓扑影响。",
+    "sourceNote": "该页选用 Dell 列出的 96 GB、500 W SXM5 选件。单卡页中的 400 W 是另一公开参考值。峰值和带宽为公开单卡数据乘 8 的估算，网卡速率未固定。",
+    "refs": [
+      [
+        "Dell · XE9680 技术指南第 8 页",
+        "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe9680-technical-guide.pdf#page=8"
+      ],
+      [
+        "Dell · XE9680 规格表",
+        "https://www.delltechnologies.com/asset/en-pr/products/servers/technical-support/poweredge-xe9680-spec-sheet.pdf#page=2"
+      ],
+      [
+        "H20 芯片 · 公开规格报道",
+        "https://www.tomshardware.com/news/nvidias-latest-regulation-compliant-gpu-for-china-has-been-delayed-to-early-next-year"
+      ]
+    ]
+  }
+}

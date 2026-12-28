@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGX H200 · Hopper · 8 卡 · HardwareHub</title>
+<meta name="description" content="8U 训练与推理服务器，8 张 H200 SXM 合计 1,128 GB HBM3e，可查机内 NVLink 和机间网络。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-h200/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/profiles.css">
+</head>
+<body id="top">
+<a class="skip" href="#work">跳到正文</a>
+<header class="specBar"><div class="specFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="specCrumb"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/systems/">整机</a></div>
+ <div class="specTools"><a href="../../../hardware/gpu/nvidia-h200/">查看 H200 单卡 <span aria-hidden="true">↗</span></a><a class="download" aria-label="下载离线报告" href="../../../downloads/DGX-H200.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
+<main><div class="specFrame" id="work" tabindex="-1" data-title="DGX H200">
+ <div class="profileTitle"><div><h1>DGX H200</h1><span>Hopper · 8 卡</span></div>
+ <nav class="peers" aria-label="切换型号"><a href="../../../hardware/systems/dell-xe9680-h20/">H20</a><a aria-current="page" href="../../../hardware/systems/dgx-h200/">H200</a><a href="../../../hardware/systems/dgx-b200/">B200</a><a href="../../../hardware/systems/dgx-b300/">B300</a></nav></div>
+ <nav class="profileNav" aria-label="页面目录"><a href="#map">整机配置</a><a href="#compute">理论算力</a><a href="#links">卡间通信</a><a href="#compare">机型对比</a><a href="#refs">来源</a></nav>
+ <dl data-preview class="profileMetrics"><div><dt>物理 GPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>141</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>1,128</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>38.4</b> TB/s</dd></div></dl>
+ <section id="map" class="topology">
+   <div class="board" data-parts="{&quot;core&quot;:[&quot;8 × H200&quot;,&quot;每颗 141 GB HBM3e，共 1,128 GB。模型并行可以分摊权重，实际可用容量还要扣除运行时和缓存开销。&quot;],&quot;fabric&quot;:[&quot;第四代 NVLink&quot;,&quot;8 张 H200 SXM 经 NVSwitch 互联，每卡 NVLink 双向上限 900 GB/s。跨节点传输还需经过集群网卡。&quot;],&quot;host&quot;:[&quot;主机与内存&quot;,&quot;2 × Intel Xeon 8480C，每颗 56 核。2 TB · 32 条 DIMM。主机内存和加速器本地内存分别计量。&quot;],&quot;net&quot;:[&quot;网络与扩展&quot;,&quot;8 × ConnectX-7，每路最高 400 Gb/s（InfiniBand）。图中为逻辑分组，接口数量与位置以设备清单为准。&quot;]}">
+    <div class="boardHead"><h2>整机结构</h2><span>逻辑示意 · 点选部件</span></div>
+
+    <div class="serverMap ">
+   <button type="button" data-zone="host" class="hostSlots" aria-label="主机处理器与内存" aria-pressed="false"><span>CPU 0</span><small>DDR</small><span>CPU 1</span></button>
+   <div class="tray"><button type="button" data-zone="core" class="slots" aria-label="加速卡" aria-pressed="false"><i class="unit"><b>1</b><em></em></i><i class="unit"><b>2</b><em></em></i><i class="unit"><b>3</b><em></em></i><i class="unit"><b>4</b><em></em></i><i class="unit"><b>5</b><em></em></i><i class="unit"><b>6</b><em></em></i><i class="unit"><b>7</b><em></em></i><i class="unit"><b>8</b><em></em></i></button><div class="traces"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" data-zone="fabric" class="backplane" aria-label="设备间互联" aria-pressed="false"><span>第四代 NVLink</span></button></div>
+   <button type="button" data-zone="net" class="netPorts" aria-label="网络扩展" aria-pressed="false"><span>集群网络</span><em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></em><b>400 Gb/s</b></button>
+  </div>
+    <div class="partTabs"><button type="button" data-zone="core" class="partKey" aria-label="8 × H200" aria-pressed="false">8 × H200</button><button type="button" data-zone="fabric" class="partKey" aria-label="第四代 NVLink" aria-pressed="false">第四代 NVLink</button><button type="button" data-zone="host" class="partKey" aria-label="主机与内存" aria-pressed="false">主机与内存</button><button type="button" data-zone="net" class="partKey" aria-label="网络与扩展" aria-pressed="false">网络与扩展</button></div>
+    <p id="partText" aria-live="polite">每颗 141 GB HBM3e，共 1,128 GB。模型并行可以分摊权重，实际可用容量还要扣除运行时和缓存开销。</p>
+   </div>
+   <div class="plate inventory"><h2>硬件清单</h2><dl><div><dt>设备规模</dt><dd>8 × H200 · 8U</dd></div><div><dt>处理器</dt><dd>2 × Intel Xeon 8480C，每颗 56 核</dd></div><div><dt>系统内存</dt><dd>2 TB · 32 条 DIMM</dd></div><div><dt>加速器内存</dt><dd>8 × 141 GB HBM3e</dd></div><div><dt>本地存储</dt><dd>2 × 1.92 TB 系统盘 + 8 × 3.84 TB NVMe 数据盘</dd></div><div><dt>集群网络</dt><dd>8 × ConnectX-7，每路最高 400 Gb/s（InfiniBand）</dd></div><div><dt>电源与功耗</dt><dd>最高 10.2 kW</dd></div></dl></div>
+  </section>
+ <section id="compute" class="plate">
+  <div class="headRow"><h2>单机理论峰值</h2><span>Tensor Core · 稠密口径</span></div>
+  <div class="peakList"><div><span>BF16 / FP16</span><b>7.916 PFLOPS</b></div><div><span>FP8</span><b>15.832 PFLOPS</b></div></div>
+  <p class="fine">按 H200 SXM 的稀疏峰值折半再乘 8，得到八卡稠密理论值。NVIDIA 的 NVL 卡与此处的 SXM 配置分开统计。</p></section>
+ <section id="links" class="plate">
+  <div class="headRow"><h2>卡间通信</h2><span>带宽分别按本地读取、双向互联、单向网络标注</span></div>
+  <div class="route"><span>GPU 1</span><i>↔</i><span>第四代 NVLink</span><i>↔</i><span>GPU 2</span></div>
+  <p>8 张 H200 SXM 经 NVSwitch 互联，每卡 NVLink 双向上限 900 GB/s。跨节点传输还需经过集群网卡。</p>
+  <dl class="linkMetrics"><div><dt>单颗 HBM</dt><dd>4.8 TB/s</dd></div><div><dt>每颗双向</dt><dd>900 GB/s</dd></div><div><dt>每路网络单向</dt><dd>50 GB/s</dd></div></dl>
+  <div class="estimate" data-rates="[[&quot;同卡 HBM&quot;,4800],[&quot;机内互联&quot;,450],[&quot;对外网络&quot;,50]]">
+    <div class="headRow"><h3>单段传输下限</h3><div class="pills" role="group" aria-label="数据块大小"><button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="false">16 MiB</button><button type="button" data-size="128" aria-pressed="true">128 MiB</button><button type="button" data-size="1024" aria-pressed="false">1024 MiB</button></div></div>
+    <div id="times" aria-live="polite"></div>
+    <p class="fine">相同数据量 ÷ 单向速率。互联暂按收发对称取双向值的一半，网络按一条端口线速折算。各段独立估计，不含启动、协议及争用开销，不能视作点对点实测。</p>
+  </div>
+ </section>
+ <section class="plate" id="compare" data-machines="[[&quot;DGX B200&quot;,&quot;B200&quot;,8,180,1440,64,1800,400,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:72}],[&quot;DGX B300&quot;,&quot;B300&quot;,8,288,2304,64,1800,800,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:108}],[&quot;PowerEdge XE9680&quot;,&quot;H20&quot;,8,96,768,32,900,null,{&quot;BF16 / FP16&quot;:1.184,&quot;FP8&quot;:2.368}],[&quot;DGX H200&quot;,&quot;H200&quot;,8,141,1128,38.4,900,400,{&quot;BF16 / FP16&quot;:7.916,&quot;FP8&quot;:15.832}],[&quot;Atlas 650E&quot;,&quot;950DT&quot;,8,96,768,32,784,400,{&quot;BF16 / FP16&quot;:3.4,&quot;MXFP8 / FP8 / HiF8&quot;:6.43,&quot;MXFP4&quot;:12.48}],[&quot;Atlas 850E&quot;,&quot;950DT&quot;,8,96,768,32,1680,400,{&quot;BF16 / FP16&quot;:3.88,&quot;MXFP8 / HiF8&quot;:7.35,&quot;MXFP4&quot;:14.27}],[&quot;Atlas 850&quot;,&quot;950PR&quot;,8,null,null,null,null,null,{&quot;FP8&quot;:7.352,&quot;MXFP4&quot;:14.274}],[&quot;Atlas 950 SuperPoD&quot;,&quot;950DT&quot;,1024,96,98304,4096,1680,null,{&quot;MXFP8 / FP8 / HiF8&quot;:1000,&quot;MXFP4&quot;:2000}]]">
+  <div class="headRow"><h2>机型对比</h2><label>对照机型 <select id="other"><option value="0">DGX B200 · B200</option><option value="1">DGX B300 · B300</option><option value="2">PowerEdge XE9680 · H20</option><option value="4">Atlas 650E · 950DT</option><option value="5">Atlas 850E · 950DT</option><option value="6">Atlas 850 · 950PR</option><option value="7">Atlas 950 SuperPoD · 950DT</option></select></label></div>
+  <dl id="comparison" aria-live="polite"></dl>
+  <p class="fine">容量按物理芯片加总，本地带宽按所有芯片同时访问各自内存计算。带宽合计无法代表单次跨卡传输能力。仅对照双方都列出的相同精度标签。不同架构对峰值的统计方法见各自的规格说明。横线表示缺少可比数据。</p>
+ </section>
+ <section class="plate" id="refs"><h2>资料来源</h2><div class="references"><a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html" target="_blank" rel="noopener">NVIDIA · DGX H200 用户指南 ↗</a><a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">H200 SXM · 规格与稀疏注释 ↗</a><a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components" target="_blank" rel="noopener">NVIDIA · HGX 参考架构表 1 ↗</a></div></section>
+ <div class="profileEnd"><a href="../../../hardware/gpu/nvidia-h200/">NVIDIA H200 <span aria-hidden="true">↗</span></a><a href="#top">回到顶部 ↑</a></div>
+</div></main>
+<script defer src="../../../assets/profiles.js"></script>
+</body></html>

@@ -1,0 +1,86 @@
+{
+  "title": "DGX B200",
+  "subtitle": "Blackwell · 8 卡",
+  "summary": "8 张 B200 通过第五代 NVLink 互联。查询 1,440 GB 显存、64 TB/s 聚合带宽与 400 Gb/s 网络。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "B200",
+    "Blackwell",
+    "180GB",
+    "8卡",
+    "NVLink",
+    "NVSwitch",
+    "InfiniBand",
+    "DGX",
+    "FP4",
+    "ConnectX-7",
+    "NVLink 5",
+    "带宽",
+    "算力",
+    "整机",
+    "服务器"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "DGX-B200.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "count": 8,
+    "storage": "2 × 1.92 TB 系统盘 + 8 × 3.84 TB NVMe 数据盘",
+    "ram": "2 TB，可扩至 4 TB",
+    "type": "GPU",
+    "network": 400,
+    "netText": "8 × ConnectX-7，每路最高 400 Gb/s（InfiniBand）",
+    "memory": "HBM3e",
+    "fabric": "NVLink 5",
+    "link": 1800,
+    "form": "10U",
+    "band": 8,
+    "inside": "单机经 2 颗第五代 NVLink 交换芯片连接 8 张卡。按每卡双向 1.8 TB/s 相加，八卡端点合计 14.4 TB/s。",
+    "wire": "NVSwitch × 2",
+    "sourceNote": "计算峰值按稠密口径展示。FP8 与 BF16 取 HGX 的结构化稀疏值折半，FP4 取 NVIDIA 标注的 dense 值。",
+    "chip": "B200",
+    "family": "Blackwell",
+    "cpu": "2 × Intel Xeon 8570，每颗 56 核",
+    "mem": 180,
+    "power": "最高约 14.3 kW",
+    "peaks": {
+      "BF16 / FP16": 18,
+      "FP8": 36,
+      "FP4": 72
+    },
+    "refs": [
+      [
+        "NVIDIA · DGX B200 用户指南",
+        "https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html"
+      ],
+      [
+        "DGX B200 · 性能与网络",
+        "https://www.nvidia.com/en-us/data-center/dgx-b200/"
+      ],
+      [
+        "NVIDIA · HGX 参考架构表 1",
+        "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+      ],
+      [
+        "NVIDIA · HGX 精度口径",
+        "https://www.nvidia.com/en-us/data-center/hgx/"
+      ]
+    ]
+  }
+}

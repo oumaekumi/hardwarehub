@@ -6,7 +6,8 @@
     <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
     <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
   </dl>
-  <h3>一条长序列要占多少 KV 缓存？</h3>
+  <div class="machineJump" id="machine"><div><small>对应整机 · 8 × H200</small><a href="{{root}}hardware/systems/dgx-h200/">DGX H200 ↗</a></div><a href="{{root}}hardware/systems/dgx-h200/#links">卡间通信 →</a><a href="{{root}}hardware/systems/dgx-h200/#compare">机型对比 →</a></div>
+  <h3>长序列 KV 缓存估算</h3>
   <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
   <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p>
 </section>

@@ -58,6 +58,7 @@ function dirs(p) {
 for(const group of groups){
   for(const dir of dirs(group.id)) category(group.id+'/'+dir);
 }
+const published=[];
 for(const c of categories){
   for(const ref of c.related||[]) category(ref);
   for(const [,href] of c.links||[])check(new URL(href).protocol==='https:','请使用 HTTPS 资料链接');
@@ -80,7 +81,14 @@ for(const c of categories){
       check(/^[\w-]+\.html$/.test(item.offline) && !downloads.has(item.offline.toLowerCase()),'离线文件名重复或格式无效 '+path);
       downloads.add(item.offline.toLowerCase());
     }
-    let body=read(path+'/article.html');
+    published.push({...item,path,category:c});
+  }
+}
+for(const item of published){
+    const {path,category:c}=item;
+    let body=item.profile
+      ? (await import('./profiles.mjs')).renderProfile(item,published)
+      : read(path+'/article.html');
     if(item.viewSource){
       const parts=item.viewSource.split('/');
       check(parts.length===3 && parts.every(p=>slug.test(p)) && cats.has(parts.slice(0,2).join('/')), '共享视图路径无效 '+path);
@@ -95,7 +103,6 @@ for(const c of categories){
     const entry={...item,path,category:c,body,anchors};
     entries.push(entry);
     c.entries.push(entry);
-  }
 }
 export const newest=(a,b)=>b.date.localeCompare(a.date)||a.path.localeCompare(b.path);
 entries.sort(newest);

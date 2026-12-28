@@ -10,7 +10,7 @@
           "name": "NPU",
           "subtitle": "神经网络处理器",
           "icon": "chip",
-          "summary": "沿着张量的数据流，理解矩阵核、向量核、片上缓存与跨设备互联。",
+          "summary": "对照昇腾 910C、950PR 与 950DT 的计算架构、存储层次与服务器配置。",
           "related": [
             "software/cann",
             "hardware/systems"
@@ -19,6 +19,10 @@
             [
               "华为 Atlas 900 A3 产品规格",
               "https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod"
+            ],
+            [
+              "华为 · 昇腾 950 NPU 架构白皮书",
+              "https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf"
             ]
           ]
         },
@@ -29,7 +33,8 @@
           "icon": "gpu",
           "summary": "按型号整理并行计算单元、显存层次和多卡互联。",
           "related": [
-            "software/cuda"
+            "software/cuda",
+            "hardware/systems"
           ],
           "links": [
             [
@@ -43,9 +48,10 @@
           "name": "整机",
           "subtitle": "服务器与超节点",
           "icon": "layers",
-          "summary": "按整机查询处理器配置、机柜结构、跨卡通信和超节点拓扑。",
+          "summary": "从 H20、H200、B200、B300 到昇腾 910C、950PR 和 950DT，查找整机配置、卡间通信与超节点。",
           "related": [
-            "hardware/npu"
+            "hardware/npu",
+            "hardware/gpu"
           ],
           "links": [
             [
@@ -59,6 +65,14 @@
             [
               "Atlas 800I A3",
               "https://e.huawei.com/cn/products/computing/ascend/atlas-800i-a3"
+            ],
+            [
+              "NVIDIA · HGX 参考架构",
+              "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+            ],
+            [
+              "华为 · Atlas 950 SuperPoD",
+              "https://www.hiascend.com/hardware/cluster"
             ]
           ]
         }

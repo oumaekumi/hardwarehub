@@ -57,6 +57,14 @@ NVIDIA H20、H200、B200 和 B300 共用 [H20 目录下的规格表](hardware/gp
 
 普通专题无需设置 `viewSource`。新增共享视图时，在各入口中登记相同的章节 ID，保持已有深链接有效，并用 `node --test` 检查各入口。
 
+## 增加芯片与整机资料
+
+保留常规专题的 `article.html` 写法。需要复用整机结构图、机型对比或分档算力表时，也可以参考 `hardware/systems/dgx-h200/module.json` 与 `hardware/npu/ascend-950dt/module.json`，在元数据中增加 `profile`。构建器会按 `profile.kind` 渲染 `system` 或 `chip`，这些专题不需要单独维护 HTML。
+
+- 整机使用 `chip` 关联处理器，`count` 是物理设备数。每颗内存用 GB，每颗本地带宽用 TB/s，每颗双向互联用 GB/s，单路外部网络用 Gb/s。尚无装机证据的数值填写 `null`。单机算力按 PFLOPS 录入，区分稠密和稀疏。
+- 950 芯片的 `bins` 按白皮书表 3-1 的核心档位列出总算力、矩阵与向量分项，`mem`、`bw` 分别记录可用内存与带宽规格。使用不同架构时应增加相应渲染模板。
+- 关联机型的渲染逻辑位于 `scripts/profiles.mjs`，浏览器交互与样式位于 `assets/profiles.js` 和 `assets/profiles.css`。补齐 `refs` 后执行构建和测试，检查单卡页反向链接、离线版及窄屏布局。
+
 ## 构建与发布
 
 ```sh

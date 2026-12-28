@@ -1,0 +1,89 @@
+{
+  "title": "Atlas 850",
+  "subtitle": "950PR · 风冷节点",
+  "summary": "8 颗 950PR 与双路鲲鹏 950 组成预填充节点。对照芯片可选容量，查看节点内全互联与异构推理。",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "华为",
+    "NPU",
+    "Ascend",
+    "A5",
+    "950PR",
+    "整机",
+    "灵衢",
+    "UB",
+    "服务器",
+    "FP8",
+    "MXFP4",
+    "超节点",
+    "互联",
+    "带宽",
+    "Prefill",
+    "预填充",
+    "8卡",
+    "PD分离",
+    "14U"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "Atlas-850.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "NPU",
+    "family": "第三代达芬奇",
+    "count": 8,
+    "memory": "HBM",
+    "fabric": "灵衢",
+    "form": "14U · 风冷",
+    "cpu": "2 × 鲲鹏 950",
+    "chip": "950PR",
+    "mem": null,
+    "band": null,
+    "link": null,
+    "network": null,
+    "netText": "经灵衢互联设备扩展，单机对外带宽待核实",
+    "storage": "1 个 CPU 抽屉、2 个 NPU 抽屉",
+    "ram": "双路 CPU，每路 12 个 DDR DIMM 插槽",
+    "power": "设计最大输入 15.6 kW",
+    "peaks": {
+      "FP8": 7.352,
+      "MXFP4": 14.274
+    },
+    "wire": "UB · 全互联",
+    "inside": "8 颗 950PR 通过灵衢全互联。白皮书摘要给出的 96 卡方案由 12 个八卡计算节点和 4 台灵衢互联设备组网。",
+    "sourceNote": "华为确认 Atlas 850 使用 950PR。节点参数根据白皮书公开摘要与技术解读整理，尚未核实该节点的具体内存版本。按每颗 112 或 128 GB 可分别估算 896 或 1,024 GB，均不作为装机承诺。",
+    "refs": [
+      [
+        "昇腾 · Atlas 850 与 850E 的分工",
+        "https://www.hiascend.com/activities/dynamic-news/783"
+      ],
+      [
+        "Atlas 850 技术白皮书摘要 · 转载",
+        "https://www.fxbaogao.com/detail/5847625"
+      ],
+      [
+        "Atlas 850 供电与算力 · 白皮书解读",
+        "https://www.dianyuan.com/eestar/article-13768.html"
+      ],
+      [
+        "华为 · 昇腾 950 NPU 架构白皮书",
+        "https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13"
+      ]
+    ]
+  }
+}

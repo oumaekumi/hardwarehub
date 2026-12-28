@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>昇腾 950PR · 预填充与推荐 · HardwareHub</title>
+<meta name="description" content="查看双计算裸片与 8 个存储模块的数据通路，切换 32 核、28 核规格，关联 Atlas 850 计算节点。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950pr/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/profiles.css">
+</head>
+<body id="top">
+<a class="skip" href="#work">跳到正文</a>
+<header class="specBar"><div class="specFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="specCrumb"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/npu/">NPU</a></div>
+ <div class="specTools"><a href="../../../hardware/systems/atlas-850/">查看 Atlas 850 <span aria-hidden="true">↗</span></a><a class="download" aria-label="下载离线报告" href="../../../downloads/Ascend-950PR.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
+<main><div class="specFrame" id="work" tabindex="-1" data-title="昇腾 950PR">
+ <div class="profileTitle"><div><h1>昇腾 950PR</h1><span>预填充与推荐</span></div>
+ <nav class="peers" aria-label="切换型号"><a aria-current="page" href="../../../hardware/npu/ascend-950pr/">950PR</a><a href="../../../hardware/npu/ascend-950dt/">950DT</a></nav></div>
+ <nav class="profileNav" aria-label="页面目录"><a href="#map">架构图</a><a href="#compute">算力档位</a><a href="#flow">数据流</a><a href="#systems">对应整机</a><a href="#refs">来源</a></nav>
+ <dl data-preview class="profileMetrics"><div><dt>Cube / Vector</dt><dd><b>32 / 64</b> 核</dd></div><div><dt>片上内存上限</dt><dd><b>128</b> GB</dd></div><div><dt>内存峰值带宽</dt><dd><b>1.6</b> TB/s</dd></div><div><dt>MXFP4 总峰值</dt><dd><b>1,784</b> TFLOPS</dd></div></dl>
+ <section id="map" class="topology">
+   <div class="board" data-parts="{&quot;core&quot;:[&quot;计算裸片&quot;,&quot;两颗 AI Die 通过 D2D Clink 与其他芯粒互联。每个亮格代表 1 个 Cube 和 2 个 Vector。两侧均分仅作数量示意，实际启用位置以设备为准。&quot;],&quot;memory&quot;:[&quot;HiBL 1.0&quot;,&quot;8 个片上内存模块，容量可选 128 或 112 GB。两颗 AI Die 共享统一内存地址空间，不能按两个独立设备重复计量。&quot;],&quot;cache&quot;:[&quot;全局 L2 Cache&quot;,&quot;128 MB 统一访问缓存。支持 Cache Hint、按 Way 锁定与驻留策略，优化离散访问和数据复用。&quot;],&quot;io&quot;:[&quot;互联与 I/O&quot;,&quot;两颗 IO Die，整芯片有 18 个 x4 HiLink 端口。灵衢 2.0 支持 URMA 与 UB Memory，物理端口可复用，PCIe 和 UBoE 峰值不能直接相加。&quot;]}">
+    <div class="boardHead"><h2>封装与数据通路</h2><span>逻辑示意 · 点选部件</span></div>
+    <div class="binPicker" role="group" aria-label="选择启用的 Cube 核数"><span>Cube 数量</span><button type="button" data-bin="32" data-peak="1,784" aria-pressed="true">32 核</button><button type="button" data-bin="28" data-peak="1,561" aria-pressed="false">28 核</button></div>
+    <div class="packageGrid">
+   <button type="button" data-zone="memory" class="memBank" aria-label="片上内存" aria-pressed="false"><i>HBM</i><i>HBM</i><i>HBM</i><i>HBM</i></button>
+   <div class="dieArea">
+    <button type="button" data-zone="io" class="chipIO" aria-label="IO Die 0" aria-pressed="false">IO Die 0 <small>· HiLink</small></button>
+    <button type="button" data-zone="core" class="diePair" aria-label="计算裸片" aria-pressed="false"><span>AI Die 0<em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></em><small>Cube + Vector</small></span><span>AI Die 1<em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></em><small>Cube + Vector</small></span></button>
+    <button type="button" data-zone="cache" class="chipL2" aria-label="统一 L2" aria-pressed="false">L2 Cache　128 MB</button>
+    <button type="button" data-zone="io" class="chipIO" aria-label="IO Die 1" aria-pressed="false">IO Die 1 <small>· HiLink</small></button>
+   </div>
+   <button type="button" data-zone="memory" class="memBank" aria-label="片上内存" aria-pressed="false"><i>HBM</i><i>HBM</i><i>HBM</i><i>HBM</i></button>
+  </div>
+    <div class="partTabs"><button type="button" data-zone="core" class="partKey" aria-label="计算裸片" aria-pressed="false">计算裸片</button><button type="button" data-zone="memory" class="partKey" aria-label="HiBL 1.0" aria-pressed="false">HiBL 1.0</button><button type="button" data-zone="cache" class="partKey" aria-label="全局 L2 Cache" aria-pressed="false">全局 L2 Cache</button><button type="button" data-zone="io" class="partKey" aria-label="互联与 I/O" aria-pressed="false">互联与 I/O</button></div>
+    <p id="partText" aria-live="polite">两颗 AI Die 通过 D2D Clink 与其他芯粒互联。每个亮格代表 1 个 Cube 和 2 个 Vector。两侧均分仅作数量示意，实际启用位置以设备为准。</p>
+   </div>
+   <div class="plate inventory"><h2>芯片规格</h2><dl><div><dt>芯片封装</dt><dd>2 × AI Die + 2 × IO Die</dd></div><div><dt>片上内存</dt><dd>8 个模块 · HiBL 1.0</dd></div><div><dt>容量档位</dt><dd>128 / 112 GB</dd></div><div><dt>内存带宽</dt><dd>1.6 / 1.4 TB/s</dd></div><div><dt>L2 Cache</dt><dd>128 MB · UMA 统一访问</dd></div><div><dt>编程模型</dt><dd>SIMD + SIMT</dd></div><div><dt>互联接口</dt><dd>灵衢 2.0 · 18 × x4 HiLink</dd></div><div><dt>协议能力</dt><dd>PCIe 5.0 x16 · 2 × 400 Gb/s UBoE</dd></div></dl></div>
+  </section>
+ <section class="plate" id="compute">
+  <div class="headRow"><h2>算力档位</h2><span>单颗芯片理论峰值 · 列头为 Cube / Vector 数量</span></div>
+  <div class="pills" role="group" aria-label="选择计算单元"><button type="button" data-engine="total" aria-pressed="true">Cube + Vector</button><button type="button" data-engine="matrix" aria-pressed="false">仅 Cube</button><button type="button" data-engine="vector" aria-pressed="false">仅 Vector</button></div>
+  <div class="matrixWrap" tabindex="0" role="region" aria-label="各精度峰值表"><table id="peaks"><thead><tr><th>精度</th><th scope="col">32 / 64 核</th><th scope="col">28 / 56 核</th></tr></thead>
+   <tbody data-kind="total"><tr><th scope="row">MXFP4 <small>TFLOPS</small></th><td>1,784</td><td>1,561</td></tr><tr><th scope="row">HiF8 / MXFP8 / FP8 <small>TFLOPS</small></th><td>919</td><td>804</td></tr><tr><th scope="row">INT8 <small>TOPS</small></th><td>919</td><td>804</td></tr><tr><th scope="row">BF16 / FP16 <small>TFLOPS</small></th><td>486</td><td>425</td></tr><tr><th scope="row">TF32 <small>TFLOPS</small></th><td>243</td><td>212</td></tr></tbody>
+   <tbody data-kind="matrix" hidden><tr><th scope="row">MXFP4 <small>TFLOPS</small></th><td>1,730</td><td>1,513</td></tr><tr><th scope="row">HiF8 / MXFP8 / FP8 <small>TFLOPS</small></th><td>865</td><td>756</td></tr><tr><th scope="row">INT8 <small>TOPS</small></th><td>865</td><td>756</td></tr><tr><th scope="row">BF16 / FP16 <small>TFLOPS</small></th><td>432</td><td>378</td></tr><tr><th scope="row">TF32 <small>TFLOPS</small></th><td>216</td><td>189</td></tr></tbody>
+   <tbody data-kind="vector" hidden><tr><th scope="row">FP16 / BF16 <small>TFLOPS</small></th><td>54</td><td>47</td></tr><tr><th scope="row">FP32 <small>TFLOPS</small></th><td>27</td><td>23</td></tr><tr><th scope="row">INT8 <small>TOPS</small></th><td>54</td><td>47</td></tr><tr><th scope="row">INT16 <small>TOPS</small></th><td>27</td><td>23</td></tr><tr><th scope="row">INT32 <small>TOPS</small></th><td>13</td><td>11</td></tr><tr><th scope="row">INT64 <small>TOPS</small></th><td>6</td><td>5</td></tr></tbody>
+  </table></div>
+  <p class="fine">高亮列对应结构图选择的核数。白皮书表 3-1 分别列出总峰值和分项，取整可能导致少量差异。仅使用矩阵单元时查看 Cube 列表。内存与核心档位分别列示，具体组合取决于产品。</p>
+ </section>
+ <section class="plate" id="flow">
+   <div class="headRow"><h2>数据流动</h2><span>以矩阵乘与向量后处理为例</span></div>
+   <div class="route"><span>HBM</span><i>→</i><span>L2 / L1</span><i>→</i><span>L0A · L0B</span><i>→</i><span>Cube → L0C</span><i>→</i><span>FixPipe → UB</span><i>→</i><span>Vector</span></div>
+   <p>分块权重和输入进入矩阵缓冲区，Cube 执行乘加并把结果累积到 L0C。可通过 FixPipe 直接传给向量侧的 Unified Buffer，再执行激活等操作。此处 UB 指核内缓冲区，跨设备的 UB 则指灵衢总线。</p>
+   <p class="fine">预填充阶段可并行处理输入序列。模型在 Atlas 850 上生成 KV 缓存，分离部署时再交给解码节点。</p>
+ </section>
+ <section class="plate" id="systems"><div class="headRow"><h2>对应整机</h2><span>950PR · 已收录配置</span></div>
+  <div class="relatedMachines"><div><a href="../../../hardware/systems/atlas-850/">Atlas 850 <span aria-hidden="true">↗</span></a><span>8 × 950PR · 14U · 风冷</span><b>14.274 PFLOPS MXFP4</b></div></div>
+  <p class="fine">Atlas 350 加速卡采用 112 GB、1.4 TB/s 配置，标称 MXFP4 为 1,561 TFLOPS。Atlas 850 是另一种产品形态，包含 8 颗 950PR。</p></section>
+ <section class="plate" id="refs"><h2>资料来源</h2><div class="references"><a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13" target="_blank" rel="noopener">华为 · 昇腾 950 NPU 架构白皮书 ↗</a><a href="https://www.hiascend.com/zh/hardware/processor" target="_blank" rel="noopener">昇腾 · 950PR 产品页 ↗</a><a href="https://www.hiascend.com/hardware/accelerator-card?tag=300I-Pro" target="_blank" rel="noopener">昇腾 · Atlas 350 加速卡规格 ↗</a><a href="https://www.hiascend.com/activities/dynamic-news/783" target="_blank" rel="noopener">昇腾 · Atlas 850 与 850E 的分工 ↗</a><a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">华为 · 昇腾 950 系列发布演讲 ↗</a><a href="https://ascend-inference-wiki.readthedocs.io/zh-cn/latest/explanations/ascend-npu-hardware/" target="_blank" rel="noopener">昇腾推理硬件指南 · 核内数据通路 ↗</a></div></section>
+ <div class="profileEnd"><a href="../../../hardware/systems/atlas-850/">Atlas 850 <span aria-hidden="true">↗</span></a><a href="#top">回到顶部 ↑</a></div>
+</div></main>
+<script defer src="../../../assets/profiles.js"></script>
+</body></html>

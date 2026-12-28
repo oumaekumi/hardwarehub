@@ -24,12 +24,20 @@
     "NVFP4",
     "FP4",
     "7.7 TB/s",
-    "NVSwitch"
+    "NVSwitch",
+    "DGX B300",
+    "整机",
+    "服务器",
+    "卡间通信"
   ],
   "shortcuts": [
     [
       "单卡规格",
       "spec"
+    ],
+    [
+      "对应整机",
+      "machine"
     ],
     [
       "型号对比",

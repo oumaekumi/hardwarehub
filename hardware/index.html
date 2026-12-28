@@ -29,7 +29,7 @@
   <div class="groups"><section class="group"><h2>硬件<span>3 个分类</span></h2><div class="tiles"><a class="tile" data-search="硬件 NPU 神经网络处理器" href="../hardware/npu/">
   <span class="symbol" data-icon="chip"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5Zm4 4h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></span>
   <span class="tileinfo"><b>NPU</b><small>神经网络处理器</small></span>
-  <span class="count has">1 篇</span>
+  <span class="count has">3 篇</span>
 </a><a class="tile" data-search="硬件 GPU 图形处理器" href="../hardware/gpu/">
   <span class="symbol" data-icon="gpu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3ZM1 3h2v16m3 0v2h8v-2M10 11a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm9 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg></span>
   <span class="tileinfo"><b>GPU</b><small>图形处理器</small></span>
@@ -37,18 +37,129 @@
 </a><a class="tile" data-search="硬件 整机 服务器与超节点" href="../hardware/systems/">
   <span class="symbol" data-icon="layers"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span>
   <span class="tileinfo"><b>整机</b><small>服务器与超节点</small></span>
-  <span class="count has">1 篇</span>
+  <span class="count has">9 篇</span>
 </a></div></section></div>
   <div role="status" id="result" hidden></div>
-  <section id="reports">
-    <h2>专题图解<span>6 篇</span></h2>
-    <article class="feature" data-search="GPU 硬件 NVIDIA B200 NVIDIA Blackwell · SXM 180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。 HGX B200 sm_100 计算能力 10.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 NVSwitch 卡间通信">
+  <section id="reports" class="multi">
+    <h2>专题图解<span>16 篇</span></h2>
+    <div class="scopeBar" aria-label="按分类筛选"><button type="button" data-scope="" aria-pressed="true">全部</button><button type="button" data-scope="npu" aria-pressed="false">NPU</button><button type="button" data-scope="systems" aria-pressed="false">整机</button><button type="button" data-scope="gpu" aria-pressed="false">GPU</button></div>
+    <article class="feature" data-category="npu" data-search="NPU 硬件 昇腾 950DT 华为 解码与训练 对照 36、32、28 核算力档位，查看 4 TB/s 存储通路，以及风冷节点和液冷超节点的互联。 Ascend 950 DT A5 950DT Atlas 850E 650E SuperPoD HiZQ 解码 训练 Decode CANN SIMD SIMT MXFP4 灵衢 2.0 带宽 算力 NPU 架构">
+    <div class="copy">
+      <div class="eyebrow"><span>NPU</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/npu/ascend-950dt/">昇腾 950DT</a><small>解码与训练</small></h3>
+      <p>对照 36、32、28 核算力档位，查看 4 TB/s 存储通路，以及风冷节点和液冷超节点的互联。</p>
+      <div class="actions"><a class="primary" href="../hardware/npu/ascend-950dt/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/npu/ascend-950dt/#map">架构图</a><a href="../hardware/npu/ascend-950dt/#compute">算力档位</a><a href="../hardware/npu/ascend-950dt/#systems">对应整机</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>Cube / Vector</dt><dd><b>36 / 72</b> 核</dd></div><div><dt>片上内存上限</dt><dd><b>144</b> GB</dd></div><div><dt>内存峰值带宽</dt><dd><b>4</b> TB/s</dd></div><div><dt>MXFP4 总峰值</dt><dd><b>2,007</b> TFLOPS</dd></div></dl>
+  </article>
+<article class="feature" data-category="npu" data-search="NPU 硬件 昇腾 950PR 华为 预填充与推荐 查看双计算裸片与 8 个存储模块的数据通路，切换 32 核、28 核规格，关联 Atlas 850 计算节点。 Ascend 950 PR A5 950PR Atlas 850 Atlas350 HiBL 预填充 推荐 Prefill 多模态 CANN SIMD SIMT MXFP4 灵衢 2.0 带宽 算力 NPU 架构">
+    <div class="copy">
+      <div class="eyebrow"><span>NPU</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/npu/ascend-950pr/">昇腾 950PR</a><small>预填充与推荐</small></h3>
+      <p>查看双计算裸片与 8 个存储模块的数据通路，切换 32 核、28 核规格，关联 Atlas 850 计算节点。</p>
+      <div class="actions"><a class="primary" href="../hardware/npu/ascend-950pr/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/npu/ascend-950pr/#map">架构图</a><a href="../hardware/npu/ascend-950pr/#compute">算力档位</a><a href="../hardware/npu/ascend-950pr/#systems">对应整机</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>Cube / Vector</dt><dd><b>32 / 64</b> 核</dd></div><div><dt>片上内存上限</dt><dd><b>128</b> GB</dd></div><div><dt>内存峰值带宽</dt><dd><b>1.6</b> TB/s</dd></div><div><dt>MXFP4 总峰值</dt><dd><b>1,784</b> TFLOPS</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 Atlas 650E 华为 950DT · 双机扩展 单机 8 颗 950DT，双机可组成 16 卡全互联。区分单机与双机模式的灵衢带宽。 华为 NPU Ascend A5 950DT 整机 灵衢 UB 服务器 FP8 MXFP4 超节点 互联 带宽 8卡 16卡 full-mesh 14U 双机 推理">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/atlas-650e/">Atlas 650E</a><small>950DT · 双机扩展</small></h3>
+      <p>单机 8 颗 950DT，双机可组成 16 卡全互联。区分单机与双机模式的灵衢带宽。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/atlas-650e/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/atlas-650e/#map">整机配置</a><a href="../hardware/systems/atlas-650e/#links">卡间通信</a><a href="../hardware/systems/atlas-650e/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>96</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>768</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>32</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 Atlas 850 华为 950PR · 风冷节点 8 颗 950PR 与双路鲲鹏 950 组成预填充节点。对照芯片可选容量，查看节点内全互联与异构推理。 华为 NPU Ascend A5 950PR 整机 灵衢 UB 服务器 FP8 MXFP4 超节点 互联 带宽 Prefill 预填充 8卡 PD分离 14U">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/atlas-850/">Atlas 850</a><small>950PR · 风冷节点</small></h3>
+      <p>8 颗 950PR 与双路鲲鹏 950 组成预填充节点。对照芯片可选容量，查看节点内全互联与异构推理。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/atlas-850/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/atlas-850/#map">整机配置</a><a href="../hardware/systems/atlas-850/#links">卡间通信</a><a href="../hardware/systems/atlas-850/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>8</b> 颗</dd></div><div><dt>处理器</dt><dd><b>2</b> 颗</dd></div><div><dt>FP8 峰值</dt><dd><b>7.352</b> PFLOPS</dd></div><div><dt>MXFP4 峰值</dt><dd><b>14.274</b> PFLOPS</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 Atlas 850E 华为 950DT · 风冷节点 8 颗 950DT，单机 768 GB HBM。对照 MXFP4 峰值、灵衢聚合带宽与异构解码部署。 华为 NPU Ascend A5 950DT 整机 灵衢 UB 服务器 FP8 MXFP4 超节点 互联 带宽 8卡 14U Decode 解码 PD分离">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/atlas-850e/">Atlas 850E</a><small>950DT · 风冷节点</small></h3>
+      <p>8 颗 950DT，单机 768 GB HBM。对照 MXFP4 峰值、灵衢聚合带宽与异构解码部署。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/atlas-850e/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/atlas-850e/#map">整机配置</a><a href="../hardware/systems/atlas-850e/#links">卡间通信</a><a href="../hardware/systems/atlas-850e/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>96</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>768</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>32</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 Atlas 950 SuperPoD 华为 950DT · 液冷超节点 按当前 1,024 卡产品规格查看 16 个计算柜、4 个灵衢互联柜，以及本地 HBM 和统一编址空间。 华为 NPU Ascend A5 950DT 整机 灵衢 UB 服务器 FP8 MXFP4 超节点 互联 带宽 1024卡 液冷 950DT 计算柜 统一编址 训练">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> 华为 <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/atlas-950-superpod/">Atlas 950 SuperPoD</a><small>950DT · 液冷超节点</small></h3>
+      <p>按当前 1,024 卡产品规格查看 16 个计算柜、4 个灵衢互联柜，以及本地 HBM 和统一编址空间。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/atlas-950-superpod/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/atlas-950-superpod/#map">整机配置</a><a href="../hardware/systems/atlas-950-superpod/#links">卡间通信</a><a href="../hardware/systems/atlas-950-superpod/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>1,024</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>96</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>98,304</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>4,096</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 PowerEdge XE9680 Dell HGX H20 · 8 卡 戴尔 6U 服务器，选配 8 张 96 GB H20。查看 NVLink、PCIe 扩展和内存容量。 H20 HGX Hopper SXM5 Dell 戴尔 XE9680 NVIDIA 96GB 8卡 NVLink 推理 带宽 算力 整机 服务器">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> Dell <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/dell-xe9680-h20/">PowerEdge XE9680</a><small>HGX H20 · 8 卡</small></h3>
+      <p>戴尔 6U 服务器，选配 8 张 96 GB H20。查看 NVLink、PCIe 扩展和内存容量。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/dell-xe9680-h20/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/dell-xe9680-h20/#map">整机配置</a><a href="../hardware/systems/dell-xe9680-h20/#links">卡间通信</a><a href="../hardware/systems/dell-xe9680-h20/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 GPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>96</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>768</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>32</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 DGX B200 NVIDIA Blackwell · 8 卡 8 张 B200 通过第五代 NVLink 互联。查询 1,440 GB 显存、64 TB/s 聚合带宽与 400 Gb/s 网络。 B200 Blackwell 180GB 8卡 NVLink NVSwitch InfiniBand DGX FP4 ConnectX-7 NVLink 5 带宽 算力 整机 服务器">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> NVIDIA <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/dgx-b200/">DGX B200</a><small>Blackwell · 8 卡</small></h3>
+      <p>8 张 B200 通过第五代 NVLink 互联。查询 1,440 GB 显存、64 TB/s 聚合带宽与 400 Gb/s 网络。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/dgx-b200/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/dgx-b200/#map">整机配置</a><a href="../hardware/systems/dgx-b200/#links">卡间通信</a><a href="../hardware/systems/dgx-b200/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 GPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>180</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>1,440</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>64</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 DGX B300 NVIDIA Blackwell Ultra · 8 卡 对照八卡 FP4 稠密峰值、HBM3e 容量与 800 Gb/s 集群网络，区分用户指南与产品页的容量口径。 B300 Blackwell Ultra 288GB 270GB 8卡 NVLink NVSwitch InfiniBand DGX FP4 ConnectX-8 NVLink 5 带宽 算力 整机 服务器">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> NVIDIA <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/dgx-b300/">DGX B300</a><small>Blackwell Ultra · 8 卡</small></h3>
+      <p>对照八卡 FP4 稠密峰值、HBM3e 容量与 800 Gb/s 集群网络，区分用户指南与产品页的容量口径。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/dgx-b300/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/dgx-b300/#map">整机配置</a><a href="../hardware/systems/dgx-b300/#links">卡间通信</a><a href="../hardware/systems/dgx-b300/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 GPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>288</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>2,304</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>64</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="systems" data-search="整机 硬件 DGX H200 NVIDIA Hopper · 8 卡 8U 训练与推理服务器，8 张 H200 SXM 合计 1,128 GB HBM3e，可查机内 NVLink 和机间网络。 H200 SXM Hopper DGX 141GB 8卡 NVLink IB InfiniBand ConnectX-7 NVLink 4 带宽 算力 整机 服务器">
+    <div class="copy">
+      <div class="eyebrow"><span>整机</span> NVIDIA <i></i> <time>2026-12-28</time></div>
+      <h3><a href="../hardware/systems/dgx-h200/">DGX H200</a><small>Hopper · 8 卡</small></h3>
+      <p>8U 训练与推理服务器，8 张 H200 SXM 合计 1,128 GB HBM3e，可查机内 NVLink 和机间网络。</p>
+      <div class="actions"><a class="primary" href="../hardware/systems/dgx-h200/">打开资料库 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="../hardware/systems/dgx-h200/#map">整机配置</a><a href="../hardware/systems/dgx-h200/#links">卡间通信</a><a href="../hardware/systems/dgx-h200/#compare">机型对比</a>
+      </div>
+    </div>
+    <dl data-preview class="profileMetrics"><div><dt>物理 GPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>141</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>1,128</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>38.4</b> TB/s</dd></div></dl>
+  </article>
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA B200 NVIDIA Blackwell · SXM 180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。 HGX B200 sm_100 计算能力 10.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 NVSwitch 卡间通信 DGX B200 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../hardware/gpu/nvidia-b200/">NVIDIA B200</a><small>Blackwell · SXM</small></h3>
       <p>180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。</p>
       <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-b200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../hardware/gpu/nvidia-b200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b200/#compare">型号对比</a><a href="../hardware/gpu/nvidia-b200/#roofline">性能估算</a>
+        <a href="../hardware/gpu/nvidia-b200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b200/#machine">对应整机</a><a href="../hardware/gpu/nvidia-b200/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -58,13 +169,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA B300 NVIDIA Blackwell Ultra · SXM 按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。 HGX B300 sm_103 计算能力 10.3 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 7.7 TB/s NVSwitch">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA B300 NVIDIA Blackwell Ultra · SXM 按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。 HGX B300 sm_103 计算能力 10.3 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 7.7 TB/s NVSwitch DGX B300 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../hardware/gpu/nvidia-b300/">NVIDIA B300</a><small>Blackwell Ultra · SXM</small></h3>
       <p>按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。</p>
       <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-b300/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../hardware/gpu/nvidia-b300/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b300/#compare">型号对比</a><a href="../hardware/gpu/nvidia-b300/#roofline">性能估算</a>
+        <a href="../hardware/gpu/nvidia-b300/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-b300/#machine">对应整机</a><a href="../hardware/gpu/nvidia-b300/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -74,13 +185,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA H20 NVIDIA Hopper · 96 GB 96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。 HGX H20 96GB sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline 解码 权重读取">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA H20 NVIDIA Hopper · 96 GB 96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。 HGX H20 96GB sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline 解码 权重读取 Dell PowerEdge XE9680 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../hardware/gpu/nvidia-h20/">NVIDIA H20</a><small>Hopper · 96 GB</small></h3>
       <p>96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。</p>
       <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-h20/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../hardware/gpu/nvidia-h20/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h20/#compare">型号对比</a><a href="../hardware/gpu/nvidia-h20/#roofline">性能估算</a>
+        <a href="../hardware/gpu/nvidia-h20/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h20/#machine">对应整机</a><a href="../hardware/gpu/nvidia-h20/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -90,13 +201,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA H200 NVIDIA Hopper · SXM SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。 H200 SXM sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline SXM5 NVL KV Cache 长上下文 GQA">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA H200 NVIDIA Hopper · SXM SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。 H200 SXM sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline SXM5 NVL KV Cache 长上下文 GQA DGX H200 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../hardware/gpu/nvidia-h200/">NVIDIA H200</a><small>Hopper · SXM</small></h3>
       <p>SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。</p>
       <div class="actions"><a class="primary" href="../hardware/gpu/nvidia-h200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../hardware/gpu/nvidia-h200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h200/#compare">型号对比</a><a href="../hardware/gpu/nvidia-h200/#roofline">性能估算</a>
+        <a href="../hardware/gpu/nvidia-h200/#spec">单卡规格</a><a href="../hardware/gpu/nvidia-h200/#machine">对应整机</a><a href="../hardware/gpu/nvidia-h200/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -106,7 +217,7 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="NPU 硬件 昇腾 910C 华为 架构与参数查询 对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。 Ascend 910C 910C Atlas A3 CloudMatrix384 HBM CANN 算力 带宽 DeepSeek-R1 Roofline 数据流 NPU KV Cache 推理 AI Core SIO HCCS FP16 MoE 显存 AIC AIV 矩阵核 L0 L1 L2 RDMA 参数查询 缓存 Vector Cube Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T SuperPoD 卡间通信 互联 UB RoCE HCCL AllReduce AlltoAll 灵衢 超节点 整机 卡间带宽 训练">
+<article class="feature" data-category="npu" data-search="NPU 硬件 昇腾 910C 华为 架构与参数查询 对照整颗 NPU 与单个 Die 的参数，展开 Atlas A3 整机、卡间通信拓扑与核内数据通路。 Ascend 910C 910C Atlas A3 CloudMatrix384 HBM CANN 算力 带宽 DeepSeek-R1 Roofline 数据流 NPU KV Cache 推理 AI Core SIO HCCS FP16 MoE 显存 AIC AIV 矩阵核 L0 L1 L2 RDMA 参数查询 缓存 Vector Cube Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T SuperPoD 卡间通信 互联 UB RoCE HCCL AllReduce AlltoAll 灵衢 超节点 整机 卡间带宽 训练">
     <div class="copy">
       <div class="eyebrow"><span>NPU</span> 华为 <i></i> <time>2026-12-26</time></div>
       <h3><a href="../hardware/npu/ascend-910c/">昇腾 910C</a><small>架构与参数查询</small></h3>
@@ -117,7 +228,7 @@
     </div>
     <a class="art" href="../hardware/npu/ascend-910c/" aria-label="阅读昇腾 910C专题"><img src="../assets/ascend-910c/package.svg" alt=""></a>
   </article>
-<article class="feature" data-search="整机 硬件 Atlas A3 华为 整机配置与卡间通信 对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。 Atlas A3 Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T 910C CloudMatrix384 SuperPoD 卡间通信 互联 HCCS SIO UB RoCE HCCL AllReduce AlltoAll 灵衢 算力 超节点 整机 卡间带宽 FP16 RDMA 训练 推理">
+<article class="feature" data-category="systems" data-search="整机 硬件 Atlas A3 华为 整机配置与卡间通信 对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。 Atlas A3 Atlas 900 A3 Atlas 800T A3 Atlas 800I A3 800T 752T 560T 910C CloudMatrix384 SuperPoD 卡间通信 互联 HCCS SIO UB RoCE HCCL AllReduce AlltoAll 灵衢 算力 超节点 整机 卡间带宽 FP16 RDMA 训练 推理">
     <div class="copy">
       <div class="eyebrow"><span>整机</span> 华为 <i></i> <time>2026-12-26</time></div>
       <h3><a href="../hardware/systems/atlas-a3/">Atlas A3</a><small>整机配置与卡间通信</small></h3>

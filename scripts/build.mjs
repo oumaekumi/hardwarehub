@@ -14,7 +14,7 @@ function guide(entry, offline) {
     return css?`<link rel="stylesheet" href="${base+p}">`:`<script defer src="${base+p}"></script>`;
   }
   const extra=ext=>has(path+'/'+ext)?asset(path+'/'+ext):'';
-  const shared=ext=>entry.viewSource?asset(entry.viewSource+'/views.'+ext):'';
+  const shared=ext=>entry.profile?asset('assets/profiles.'+ext):entry.viewSource?asset(entry.viewSource+'/views.'+ext):'';
   const brand=`<a class="logo" href="${base}"><img alt="" width="34" height="34" src="${image('assets/mark.svg')}">HardwareHub</a>`;
   const nav=shortcuts.map(([name,id])=>`<a href="#${esc(id)}">${esc(name)}</a>`).join('');
   const download=!offline && entry.offline?`<a class="download" aria-label="下载离线报告" href="${base}downloads/${entry.offline}" download>${icon('download')}<span>离线版</span></a>`:'';
@@ -23,7 +23,7 @@ function guide(entry, offline) {
     content=`<main class="frame plain"><div class="kicker">${breadcrumb}</div><h1>${esc(title)}</h1><p class="lede">${esc(summary)}</p><article>${content}</article></main>`;
   }
   content=content.replaceAll('{{root}}','../../../');
-  if(offline)content=content.replace(/(src|href)="([^"#]+)"/g,(match,attr,value)=>{
+  if(offline)content=content.replace(/(src|href)="([^"#][^"]*)"/g,(match,attr,value)=>{
     if(/^https:/.test(value))return match;
     const p=value.startsWith('../../../')?value.slice(9):path+'/'+value;
     if(attr==='src'||p.endsWith('.svg'))return attr+'="'+data(p)+'"';

@@ -25,15 +25,16 @@
 <main class="frame">
   <nav class="peers" aria-label="同类目录"><a href="../npu/" >NPU</a><a href="../gpu/" aria-current="page">GPU</a><a href="../systems/" >整机</a></nav>
   <div role="status" id="result" hidden></div>
-  <section id="reports">
+  <section id="reports" class="multi">
     <h2>分类专题<span>4 篇</span></h2>
-    <article class="feature" data-search="GPU 硬件 NVIDIA B200 NVIDIA Blackwell · SXM 180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。 HGX B200 sm_100 计算能力 10.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 NVSwitch 卡间通信">
+
+    <article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA B200 NVIDIA Blackwell · SXM 180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。 HGX B200 sm_100 计算能力 10.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 NVSwitch 卡间通信 DGX B200 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../../hardware/gpu/nvidia-b200/">NVIDIA B200</a><small>Blackwell · SXM</small></h3>
       <p>180 GB HBM3e 显存，单卡双向 NVLink 带宽 1,800 GB/s。用一次跨卡传输区分单向带宽和双向总带宽。</p>
       <div class="actions"><a class="primary" href="../../hardware/gpu/nvidia-b200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../../hardware/gpu/nvidia-b200/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-b200/#compare">型号对比</a><a href="../../hardware/gpu/nvidia-b200/#roofline">性能估算</a>
+        <a href="../../hardware/gpu/nvidia-b200/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-b200/#machine">对应整机</a><a href="../../hardware/gpu/nvidia-b200/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -43,13 +44,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA B300 NVIDIA Blackwell Ultra · SXM 按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。 HGX B300 sm_103 计算能力 10.3 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 7.7 TB/s NVSwitch">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA B300 NVIDIA Blackwell Ultra · SXM 按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。 HGX B300 sm_103 计算能力 10.3 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline NVFP4 FP4 7.7 TB/s NVSwitch DGX B300 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../../hardware/gpu/nvidia-b300/">NVIDIA B300</a><small>Blackwell Ultra · SXM</small></h3>
       <p>按 HGX 参考架构列出 288 GB HBM3e 与最高 8 TB/s 带宽。对照产品规格表的 270 GB 配置，拆解 FP4 稠密峰值。</p>
       <div class="actions"><a class="primary" href="../../hardware/gpu/nvidia-b300/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../../hardware/gpu/nvidia-b300/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-b300/#compare">型号对比</a><a href="../../hardware/gpu/nvidia-b300/#roofline">性能估算</a>
+        <a href="../../hardware/gpu/nvidia-b300/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-b300/#machine">对应整机</a><a href="../../hardware/gpu/nvidia-b300/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -59,13 +60,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>1800</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA H20 NVIDIA Hopper · 96 GB 96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。 HGX H20 96GB sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline 解码 权重读取">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA H20 NVIDIA Hopper · 96 GB 96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。 HGX H20 96GB sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline 解码 权重读取 Dell PowerEdge XE9680 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../../hardware/gpu/nvidia-h20/">NVIDIA H20</a><small>Hopper · 96 GB</small></h3>
       <p>96 GB HBM3 显存，峰值带宽 4.0 TB/s。用一次权重读取估算解码耗时，判断算子何时受显存带宽限制。</p>
       <div class="actions"><a class="primary" href="../../hardware/gpu/nvidia-h20/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../../hardware/gpu/nvidia-h20/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-h20/#compare">型号对比</a><a href="../../hardware/gpu/nvidia-h20/#roofline">性能估算</a>
+        <a href="../../hardware/gpu/nvidia-h20/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-h20/#machine">对应整机</a><a href="../../hardware/gpu/nvidia-h20/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -75,13 +76,13 @@
     <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
   </dl>
   </article>
-<article class="feature" data-search="GPU 硬件 NVIDIA H200 NVIDIA Hopper · SXM SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。 H200 SXM sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline SXM5 NVL KV Cache 长上下文 GQA">
+<article class="feature" data-category="gpu" data-search="GPU 硬件 NVIDIA H200 NVIDIA Hopper · SXM SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。 H200 SXM sm_90 计算能力 9.0 CUDA MIG NVLink Tensor Core TF32 BF16 FP16 FP8 HBM 算力 显存 Roofline SXM5 NVL KV Cache 长上下文 GQA DGX H200 整机 服务器 卡间通信">
     <div class="copy">
       <div class="eyebrow"><span>GPU</span> NVIDIA <i></i> <time>2026-12-27</time></div>
       <h3><a href="../../hardware/gpu/nvidia-h200/">NVIDIA H200</a><small>Hopper · SXM</small></h3>
       <p>SXM 版配备 141 GB HBM3e，峰值带宽 4.8 TB/s。对照 NVL 版，估算长上下文推理的 KV 缓存占用。</p>
       <div class="actions"><a class="primary" href="../../hardware/gpu/nvidia-h200/">阅读专题 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="../../hardware/gpu/nvidia-h200/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-h200/#compare">型号对比</a><a href="../../hardware/gpu/nvidia-h200/#roofline">性能估算</a>
+        <a href="../../hardware/gpu/nvidia-h200/#spec">单卡规格</a><a href="../../hardware/gpu/nvidia-h200/#machine">对应整机</a><a href="../../hardware/gpu/nvidia-h200/#compare">型号对比</a>
       </div>
     </div>
     <dl data-preview class="gpuStats">
@@ -98,6 +99,10 @@
   <span class="symbol" data-icon="code"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg></span>
   <span class="tileinfo"><b>CUDA</b><small>NVIDIA 并行计算平台</small></span>
   <span class="count">待收录</span>
+</a><a class="tile" data-search="硬件 整机 服务器与超节点" href="../../hardware/systems/">
+  <span class="symbol" data-icon="layers"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span>
+  <span class="tileinfo"><b>整机</b><small>服务器与超节点</small></span>
+  <span class="count has">9 篇</span>
 </a></section>
   </div>
 </main>

@@ -15,7 +15,7 @@
 <div class="mast">
  <div class="frame mastin">
   <a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a>
-  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
+  <nav class="shortcuts" aria-label="快速访问"><a href="#spec">单卡规格</a><a href="#machine">对应整机</a><a href="#compare">型号对比</a><a href="#roofline">性能估算</a><a href="#refs">数据来源</a></nav>
   <div class="links"><a href="../../../hardware/gpu/">GPU 目录</a><a class="download" aria-label="下载离线报告" href="../../../downloads/NVIDIA-H200.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div>
  </div>
  <div class="progressline" aria-hidden="true"></div>
@@ -29,7 +29,8 @@
     <div><dt>BF16 稠密峰值</dt><dd><b>989.5</b> TFLOPS</dd></div>
     <div><dt>NVLink 双向带宽</dt><dd><b>900</b> GB/s</dd></div>
   </dl>
-  <h3>一条长序列要占多少 KV 缓存？</h3>
+  <div class="machineJump" id="machine"><div><small>对应整机 · 8 × H200</small><a href="../../../hardware/systems/dgx-h200/">DGX H200 ↗</a></div><a href="../../../hardware/systems/dgx-h200/#links">卡间通信 →</a><a href="../../../hardware/systems/dgx-h200/#compare">机型对比 →</a></div>
+  <h3>长序列 KV 缓存估算</h3>
   <p>以 80 层、8 个 KV 头、头维度 128 的模型为例。K 和 V 都用 BF16 存储，单个 token 占 2 × 80 × 8 × 128 × 2 = 327,680 字节。单条序列累积到 32,768 个 token 时，缓存占 <strong>10 GiB</strong>，还需另计权重、临时张量和分配开销。</p>
   <p class="note">H200 NVL 同样配备 141 GB 显存。NVIDIA 标注的 BF16 稀疏峰值为 SXM 版 1,979 TFLOPS、NVL 版 1,671 TFLOPS，功耗上限分别为 700 W 和 600 W。下表采用 SXM 版。 <a href="#refs">查看来源</a></p>
 </section>
@@ -74,7 +75,7 @@
   <p class="note">H20 取 96 GB 版，H200、B200 和 B300 取 SXM 版。FP64、FP32 列常规浮点峰值，TF32 至 FP4 列 Tensor Core 峰值。“—”表示没有该原生精度的 Tensor Core 峰值。功耗取对应配置的设计值，实机功率限制可变。</p>
   <p class="aside"><strong>核对 B 系列的显存规格。</strong> 表中采用 NVIDIA HGX 参考架构表 1 的容量和最高带宽。联想的 HGX B200 产品指南列出 180 GB、7.7 TB/s，NVIDIA 的 Blackwell Ultra 规格表在 HGX B300 一栏列出 270 GB、7.7 TB/s。做容量规划时请核对服务器型号和设备可用显存。<a href="#refs">对照原始资料</a></p>
   <details class="gpuDetails">
-    <summary>算力如何折算到单卡？</summary>
+    <summary>单卡算力折算依据</summary>
     <ul>
       <li>H20 直接采用公开资料中的稠密值。H200 SXM 的 TF32、BF16、FP16 和 FP8 数据取 NVIDIA 带稀疏加速的数字除以 2，例如 BF16 为 1,979 ÷ 2 = 989.5 TFLOPS。</li>
       <li>HGX B200 和 B300 各有 8 张卡。TF32、BF16 / FP16、FP8 的整板稀疏峰值分别为 18、36、72 PFLOPS。换算成单卡稠密峰值时，分别乘以 1,000，再除以 8 和 2。计算结果保留原表舍入产生的近似值。</li>
@@ -82,13 +83,13 @@
     </ul>
   </details>
   <details class="gpuDetails">
-    <summary>CUDA 算子可以用多少片上资源？</summary>
+    <summary>CUDA 算子可用的片上资源</summary>
     <p>这四款 GPU 的整卡配置都支持最多 7 个 MIG 实例。按计算能力 9.0、10.0 和 10.3 的架构上限，每个 SM 最多驻留 64 个 warp，拥有 65,536 个 32 位寄存器，最多可划出 228 KB 共享内存。单个线程块最多使用其中 227 KB。</p>
     <p>例如，每个线程块占用 120 KB 共享内存时，两个块共需 240 KB，超过单个 SM 的容量。实际驻留数量还受寄存器、线程数和共享内存配置限制。</p>
   </details>
 </section>
 <section id="roofline">
-  <h2>算力和带宽，哪个先到上限？</h2>
+  <h2>计算与带宽瓶颈估算</h2>
   <p>算术强度是每读写 1 字节显存数据执行的浮点运算次数。给定强度后，取<strong>算力峰值</strong>和<strong>显存带宽 × 算术强度</strong>中的较小值，得到简化 Roofline 模型的吞吐上限。</p>
   <div class="gpuLab" hidden>
     <div class="gpuControls">

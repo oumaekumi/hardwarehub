@@ -9,9 +9,9 @@
 <!-- catalog:start -->
 | 方向 | 分类 | 专题 |
 | --- | --- | --- |
-| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [NPU](https://oumaekumi.github.io/hardwarehub/hardware/npu/) | [昇腾 910C](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/) |
+| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [NPU](https://oumaekumi.github.io/hardwarehub/hardware/npu/) | [昇腾 950DT](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950dt/) · [昇腾 950PR](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950pr/) · [昇腾 910C](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-910c/) |
 | [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [GPU](https://oumaekumi.github.io/hardwarehub/hardware/gpu/) | [NVIDIA B200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/) · [NVIDIA B300](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/) · [NVIDIA H20](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/) · [NVIDIA H200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/) |
-| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [整机](https://oumaekumi.github.io/hardwarehub/hardware/systems/) | [Atlas A3](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/) |
+| [硬件](https://oumaekumi.github.io/hardwarehub/hardware/) | [整机](https://oumaekumi.github.io/hardwarehub/hardware/systems/) | [Atlas 650E](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-650e/) · [Atlas 850](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850/) · [Atlas 850E](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850e/) · [Atlas 950 SuperPoD](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-950-superpod/) · [PowerEdge XE9680](https://oumaekumi.github.io/hardwarehub/hardware/systems/dell-xe9680-h20/) · [DGX B200](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b200/) · [DGX B300](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b300/) · [DGX H200](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-h200/) · [Atlas A3](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/) |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CANN](https://oumaekumi.github.io/hardwarehub/software/cann/) | 待收录 |
 | [软件栈](https://oumaekumi.github.io/hardwarehub/software/) | [CUDA](https://oumaekumi.github.io/hardwarehub/software/cuda/) | 待收录 |
 <!-- catalog:end -->
@@ -63,6 +63,19 @@
 | [B300 SXM](hardware/gpu/nvidia-b300/) | Blackwell Ultra | 288 GB HBM3e | 8.0 | 2250 | 1800 |
 
 带宽与算力均为单卡理论峰值。H20 的算力与带宽参考[公开报道](https://www.tomshardware.com/news/nvidias-latest-regulation-compliant-gpu-for-china-has-been-delayed-to-early-next-year)。B 系列显存采用 [NVIDIA HGX 参考架构表 1](https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components) 的上限。[Blackwell Ultra 规格表第 5 页](https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf#page=5) 另列 HGX B300 单卡 270 GB、7.7 TB/s。
+
+## 芯片与对应整机
+
+| 芯片 | 服务器与超节点 | 查询重点 |
+| --- | --- | --- |
+| [H20](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h20/) | [PowerEdge XE9680](https://oumaekumi.github.io/hardwarehub/hardware/systems/dell-xe9680-h20/) | Dell HGX H20 96 GB 选件 |
+| [H200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-h200/) | [DGX H200](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-h200/) | H200 SXM 八卡互联 |
+| [B200](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b200/) | [DGX B200](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b200/) | NVLink 5 与 ConnectX-7 |
+| [B300](https://oumaekumi.github.io/hardwarehub/hardware/gpu/nvidia-b300/) | [DGX B300](https://oumaekumi.github.io/hardwarehub/hardware/systems/dgx-b300/) | FP4 稠密峰值与 ConnectX-8 |
+| [昇腾 950PR](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950pr/) | [Atlas 850](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850/) | 预填充与推荐 |
+| [昇腾 950DT](https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950dt/) | [Atlas 850E](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850e/) · [Atlas 650E](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-650e/) · [Atlas 950 SuperPoD](https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-950-superpod/) | 解码、训练与多柜互联 |
+
+[昇腾 950 NPU 架构白皮书表 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13)给出芯片可选规格。整机采用对应型号的装机数据，未核实的容量或互联速率留空。
 
 ## 本地维护
 

@@ -1,0 +1,88 @@
+{
+  "title": "DGX B300",
+  "subtitle": "Blackwell Ultra · 8 卡",
+  "summary": "对照八卡 FP4 稠密峰值、HBM3e 容量与 800 Gb/s 集群网络，区分用户指南与产品页的容量口径。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "B300",
+    "Blackwell",
+    "Ultra",
+    "288GB",
+    "270GB",
+    "8卡",
+    "NVLink",
+    "NVSwitch",
+    "InfiniBand",
+    "DGX",
+    "FP4",
+    "ConnectX-8",
+    "NVLink 5",
+    "带宽",
+    "算力",
+    "整机",
+    "服务器"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "DGX-B300.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "count": 8,
+    "storage": "2 × 1.92 TB 系统盘 + 8 × 3.84 TB NVMe 数据盘",
+    "ram": "2 TB，可扩至 4 TB",
+    "type": "GPU",
+    "network": 800,
+    "netText": "8 × ConnectX-8，每路最高 800 Gb/s（IB 或以太网）",
+    "memory": "HBM3e",
+    "fabric": "NVLink 5",
+    "link": 1800,
+    "form": "10U",
+    "band": 8,
+    "inside": "单机经 2 颗第五代 NVLink 交换芯片连接 8 张卡。按每卡双向 1.8 TB/s 相加，八卡端点合计 14.4 TB/s。",
+    "wire": "NVSwitch × 2",
+    "sourceNote": "按 DGX B300 用户指南与 HGX 参考架构表 1，8 × 288 GB = 2,304 GB。产品营销页另列 2.1 TB，采购时需核对版本及实际可用容量。计算峰值按稠密口径展示。FP8 与 BF16 取 HGX 的结构化稀疏值折半，FP4 取 NVIDIA 标注的 dense 值。",
+    "chip": "B300",
+    "family": "Blackwell Ultra",
+    "cpu": "2 × Intel Xeon Platinum 6776P",
+    "mem": 288,
+    "power": "电气规格 14.5 kW，系统上限 15 kW",
+    "peaks": {
+      "BF16 / FP16": 18,
+      "FP8": 36,
+      "FP4": 108
+    },
+    "refs": [
+      [
+        "NVIDIA · DGX B300 用户指南",
+        "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html"
+      ],
+      [
+        "DGX B300 · 性能与网络",
+        "https://www.nvidia.com/en-us/data-center/dgx-b300/"
+      ],
+      [
+        "NVIDIA · HGX 参考架构表 1",
+        "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+      ],
+      [
+        "NVIDIA · HGX 精度口径",
+        "https://www.nvidia.com/en-us/data-center/hgx/"
+      ]
+    ]
+  }
+}

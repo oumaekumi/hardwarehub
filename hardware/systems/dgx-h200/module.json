@@ -1,0 +1,81 @@
+{
+  "title": "DGX H200",
+  "subtitle": "Hopper · 8 卡",
+  "summary": "8U 训练与推理服务器，8 张 H200 SXM 合计 1,128 GB HBM3e，可查机内 NVLink 和机间网络。",
+  "vendor": "NVIDIA",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "H200",
+    "SXM",
+    "Hopper",
+    "DGX",
+    "141GB",
+    "8卡",
+    "NVLink",
+    "IB",
+    "InfiniBand",
+    "ConnectX-7",
+    "NVLink 4",
+    "带宽",
+    "算力",
+    "整机",
+    "服务器"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "DGX-H200.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "count": 8,
+    "storage": "2 × 1.92 TB 系统盘 + 8 × 3.84 TB NVMe 数据盘",
+    "ram": "2 TB · 32 条 DIMM",
+    "type": "GPU",
+    "network": 400,
+    "netText": "8 × ConnectX-7，每路最高 400 Gb/s（InfiniBand）",
+    "memory": "HBM3e",
+    "fabric": "NVLink 4",
+    "link": 900,
+    "form": "8U",
+    "band": 4.8,
+    "inside": "8 张 H200 SXM 经 NVSwitch 互联，每卡 NVLink 双向上限 900 GB/s。跨节点传输还需经过集群网卡。",
+    "wire": "第四代 NVLink",
+    "sourceNote": "按 H200 SXM 的稀疏峰值折半再乘 8，得到八卡稠密理论值。NVIDIA 的 NVL 卡与此处的 SXM 配置分开统计。",
+    "chip": "H200",
+    "family": "Hopper",
+    "cpu": "2 × Intel Xeon 8480C，每颗 56 核",
+    "mem": 141,
+    "power": "最高 10.2 kW",
+    "peaks": {
+      "BF16 / FP16": 7.916,
+      "FP8": 15.832
+    },
+    "refs": [
+      [
+        "NVIDIA · DGX H200 用户指南",
+        "https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html"
+      ],
+      [
+        "H200 SXM · 规格与稀疏注释",
+        "https://www.nvidia.com/en-us/data-center/h200/"
+      ],
+      [
+        "NVIDIA · HGX 参考架构表 1",
+        "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+      ]
+    ]
+  }
+}

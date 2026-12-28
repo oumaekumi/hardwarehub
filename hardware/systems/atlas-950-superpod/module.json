@@ -1,0 +1,86 @@
+{
+  "title": "Atlas 950 SuperPoD",
+  "subtitle": "950DT · 液冷超节点",
+  "summary": "按当前 1,024 卡产品规格查看 16 个计算柜、4 个灵衢互联柜，以及本地 HBM 和统一编址空间。",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "华为",
+    "NPU",
+    "Ascend",
+    "A5",
+    "950DT",
+    "整机",
+    "灵衢",
+    "UB",
+    "服务器",
+    "FP8",
+    "MXFP4",
+    "超节点",
+    "互联",
+    "带宽",
+    "1024卡",
+    "液冷",
+    "950DT",
+    "计算柜",
+    "统一编址",
+    "训练"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "Atlas-950-SuperPoD.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "NPU",
+    "family": "第三代达芬奇",
+    "count": 1024,
+    "memory": "HBM",
+    "fabric": "灵衢",
+    "form": "20 柜 · 44OU",
+    "cpu": "最多 256 × 鲲鹏 950",
+    "chip": "950DT",
+    "mem": 96,
+    "band": 4,
+    "link": 1680,
+    "network": null,
+    "netText": "16 个计算柜与 4 个灵衢互联柜，外部网络按部署核对",
+    "storage": "最多 512 块 2.5 英寸硬盘",
+    "ram": "最多 3,072 个 DDR 插槽，单条最大 96 GB",
+    "power": "380 V AC 或 336 / 240 V DC，计算柜与互联柜均液冷",
+    "peaks": {
+      "MXFP8 / FP8 / HiF8": 1000,
+      "MXFP4": 2000
+    },
+    "wire": "4 个灵衢互联柜",
+    "inside": "每个计算柜有 64 颗 950DT，单柜端点合计 64 × 1.68 = 107.52 TB/s 双向。16 柜合计约 1.72 PB/s。",
+    "sourceNote": "按当前产品页的最高 1,024 卡配置。每颗 96 GB 的本地 HBM 合计 98,304 GB。官方另列 256 TB 全局统一编址空间，不能用这个数替代 HBM 总容量。",
+    "refs": [
+      [
+        "昇腾 · Atlas 950 SuperPoD 规格",
+        "https://www.hiascend.com/hardware/cluster"
+      ],
+      [
+        "华为 · Atlas 950 超节点实机",
+        "https://www.huawei.com/cn/news/2026/7/atlas-950-superpod"
+      ],
+      [
+        "华为 · 昇腾 950 NPU 架构白皮书",
+        "https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13"
+      ]
+    ]
+  }
+}

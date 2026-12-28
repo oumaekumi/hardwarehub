@@ -69,3 +69,10 @@
   #gpuCsv{display:none}
   .gpuLab,.gpuStats{break-inside:avoid}
 }
+.machineJump{margin:20px 0;padding:14px 18px;border:1px solid #c5e1dc;border-radius:12px;background:#f2faf7;display:flex;align-items:center;gap:12px 23px;flex-wrap:wrap}
+.machineJump>div{margin-right:auto}
+.machineJump small{display:block;color:#496673;font-size:13px}
+.machineJump a{text-decoration:none;font-weight:610;font-size:14px}
+.machineJump a:hover{text-decoration:underline}
+.machineJump>div a{font-size:18px}
+@media(max-width:600px){.machineJump>div{width:100%}}

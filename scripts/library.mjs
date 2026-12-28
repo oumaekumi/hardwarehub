@@ -19,7 +19,7 @@ const tile=(base,c)=>`<a class="tile" data-search="${key(c.group.name,c.name,c.s
 function card(base,e){
   const href=base+e.path+'/';
   const preview=e.body.match(/<dl data-preview\b[^>]*>[\s\S]*?<\/dl>/)?.[0]||'';
-  return `<article class="feature" data-search="${key(e.category.name,e.category.group.name,e.title,e.vendor,e.subtitle,e.summary,...(e.tags||[]))}">
+  return `<article class="feature" data-category="${esc(e.category.id)}" data-search="${key(e.category.name,e.category.group.name,e.title,e.vendor,e.subtitle,e.summary,...(e.tags||[]))}">
     <div class="copy">
       <div class="eyebrow"><span>${esc(e.category.name)}</span> ${esc(e.vendor||e.category.group.name)} <i></i> <time>${esc(e.date)}</time></div>
       <h3><a href="${href}">${esc(e.title)}</a>${e.subtitle?`<small>${esc(e.subtitle)}</small>`:''}</h3>
@@ -89,8 +89,9 @@ export function library(group=null,cat=null){
 <main class="frame">
   ${grid}
   <div role="status" id="result" hidden></div>
-  <section id="reports">
+  <section id="reports" ${list.length>3?'class="multi"':''}>
     <h2>${cat?'分类专题':'专题图解'}<span>${list.length} 篇</span></h2>
+    ${!cat&&list.length>3?'<div class="scopeBar" aria-label="按分类筛选"><button type="button" data-scope="" aria-pressed="true">全部</button>'+[...new Set(list.map(e=>e.category))].map(c=>'<button type="button" data-scope="'+esc(c.id)+'" aria-pressed="false">'+esc(c.name)+'</button>').join('')+'</div>':''}
     ${list.length?list.map(e=>card(base,e)).join('\n'):`<div class="empty"><b>${esc(title)} 专题待收录</b><p>${cat?.links?.length?'可先查阅下方官方资料，或浏览关联分类。':'可以先浏览其他分类的专题。'}</p><a href="${base}">查看全部专题 ${icon('arrow')}</a></div>`}
   </section>
   ${further}

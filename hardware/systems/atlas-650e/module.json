@@ -1,0 +1,83 @@
+{
+  "title": "Atlas 650E",
+  "subtitle": "950DT · 双机扩展",
+  "summary": "单机 8 颗 950DT，双机可组成 16 卡全互联。区分单机与双机模式的灵衢带宽。",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "华为",
+    "NPU",
+    "Ascend",
+    "A5",
+    "950DT",
+    "整机",
+    "灵衢",
+    "UB",
+    "服务器",
+    "FP8",
+    "MXFP4",
+    "超节点",
+    "互联",
+    "带宽",
+    "8卡",
+    "16卡",
+    "full-mesh",
+    "14U",
+    "双机",
+    "推理"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "Atlas-650E.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "NPU",
+    "family": "第三代达芬奇",
+    "count": 8,
+    "memory": "HBM",
+    "fabric": "灵衢",
+    "form": "14U · 风冷",
+    "cpu": "2 × 鲲鹏 950",
+    "chip": "950DT",
+    "mem": 96,
+    "band": 4,
+    "link": 784,
+    "network": 400,
+    "netText": "每颗 UBoE、RoCE 各 400 Gb/s，均为单向规格",
+    "storage": "8 × 2.5 英寸 NVMe + 2 × 2.5 英寸 SATA",
+    "ram": "24 个插槽，最高 6,400 MT/s，支持 64 或 96 GB 内存条",
+    "power": "最大输入 14.5 kW · 6 个 3 kW 模块，5+1 冗余",
+    "peaks": {
+      "BF16 / FP16": 3.4,
+      "MXFP8 / FP8 / HiF8": 6.43,
+      "MXFP4": 12.48
+    },
+    "wire": "灵衢 · 单机",
+    "inside": "单机按 8 × 784 GB/s 双向统计。双机模式支持 16 颗全互联，每颗双向 1.68 TB/s，16 颗端点合计 26.88 TB/s。",
+    "sourceNote": "本页主指标与对比表均采用单机模式。双机连接会改变可用互联资源，不能直接把单机数据乘二。",
+    "refs": [
+      [
+        "昇腾 · Atlas 650E 技术规格",
+        "https://www.hiascend.com/hardware/ai-server/"
+      ],
+      [
+        "华为 · 昇腾 950 NPU 架构白皮书",
+        "https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13"
+      ]
+    ]
+  }
+}
