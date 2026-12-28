@@ -68,8 +68,10 @@ if(selector){
     const target=models[selector.value];
     const list=one('#comparison');list.replaceChildren();
     const common=Object.keys(active[8]).filter(k=>Object.hasOwn(target[8],k));
-    const fields=[...labels,...common.map(k=>k+' · PFLOPS')];
-    const line=item=>[...item.slice(0,8),...common.map(k=>item[8][k])];
+    const fp16=m=>Object.entries(m[8]).find(([name])=>name.split(' / ').includes('FP16'))?.[1];
+    if(!common.some(k=>k.split(' / ').includes('FP16'))&&fp16(active)&&fp16(target))common.push('FP16');
+    const fields=[...labels,...common.map(k=>k+(k.startsWith('INT')?' · POPS':' · PFLOPS'))];
+    const line=item=>[...item.slice(0,8),...common.map(k=>k==='FP16'?fp16(item):item[8][k])];
     const columns=[line(active),line(target)];
     fields.forEach((label,i)=>{
       const row=make('div','');row.append(make('dt',label));
@@ -85,7 +87,12 @@ if(selector){
     });
   }
   const pair={H20:'H200',H200:'H20',B200:'B300',B300:'B200','950PR':'950DT','950DT':'950PR'};
-  const best=models.findIndex(m=>m[1]===pair[active[1]]&&(m[1]!=='950DT'||m[0]==='Atlas 850E'));
+  const best=models.findIndex(m=>{
+    if(m===active)return false;
+    if(active[2]>8)return m[2]>8;
+    if(active[1]==='910C')return m[1]==='910C'&&m[2]===active[2];
+    return m[1]===pair[active[1]]&&(m[1]!=='950DT'||m[0]==='Atlas 850E');
+  });
   if(best>=0)selector.value=String(best);
   selector.addEventListener('change',render);
   render();

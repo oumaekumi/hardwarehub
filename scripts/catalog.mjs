@@ -43,6 +43,7 @@ for(const g of groups){
     check(c.name && c.subtitle && c.summary,'分类资料不完整 '+c.path);
     c.group=g;
     c.entries=[];
+    c.series=[];
     cats.set(c.path,c);
   }
 }
@@ -84,9 +85,21 @@ for(const c of categories){
     published.push({...item,path,category:c});
   }
 }
+// A series is a navigation page. Only individual models count as systems.
+for(const group of published.filter(e=>e.models)){
+  check(Array.isArray(group.models)&&group.models.length>0,'系列缺少机型 '+group.path);
+  for(const [order,id] of group.models.entries()){
+    const entry=published.find(e=>e.path===group.category.path+'/'+id);
+    check(entry?.profile?.kind==='system'&&!entry.series,'机型缺失或重复归属 '+id);
+    check(Number.isFinite(entry.profile.peaks[group.precision]),'系列对照精度缺失 '+id);
+    entry.series={title:group.title,path:group.path,order};
+  }
+}
 for(const item of published){
     const {path,category:c}=item;
-    let body=item.profile
+    let body=item.models
+      ? (await import('./series.mjs')).renderSeries(item,published,item.viewSource?read(path+'/article.html'):'')
+      : item.profile
       ? (await import('./profiles.mjs')).renderProfile(item,published)
       : read(path+'/article.html');
     if(item.viewSource){
@@ -102,7 +115,7 @@ for(const item of published){
     for(const [,anchor] of item.shortcuts||[])check(anchors.includes(anchor),'快捷链接没有对应章节 '+path+'#'+anchor);
     const entry={...item,path,category:c,body,anchors};
     entries.push(entry);
-    c.entries.push(entry);
+    (item.models?c.series:c.entries).push(entry);
 }
 export const newest=(a,b)=>b.date.localeCompare(a.date)||a.path.localeCompare(b.path);
 entries.sort(newest);

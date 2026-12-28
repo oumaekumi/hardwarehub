@@ -25,7 +25,7 @@ test('生成的目录、站内链接、资源和章节均可访问',()=>{
     }
   }
   const home=read('index.html');
-  assert.equal([...home.matchAll(/<article class="feature"/g)].length,entries.length);
+  assert.equal([...home.matchAll(/<article class="feature"/g)].length,entries.filter(e=>!e.models).length);
   for(const entry of entries){
     assert.ok(home.includes('href="./'+entry.path+'/"'));
     assert.ok(read('README.md').includes(url+entry.path+'/'));

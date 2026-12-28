@@ -48,6 +48,12 @@
     "type": "NPU",
     "family": "第三代达芬奇",
     "count": 1024,
+    "racks": {
+      "compute": 16,
+      "switches": 4,
+      "role": "灵衢互联柜",
+      "detail": "每柜 64 颗 950DT，16 柜共 1,024 颗。计算柜和灵衢互联柜均采用液冷。"
+    },
     "memory": "HBM",
     "fabric": "灵衢",
     "form": "20 柜 · 44OU",

@@ -175,6 +175,16 @@ footer span{font-weight:700}footer a{gap:6px}
  .tiles .tile:last-child:nth-child(odd){display:flex;align-items:center}
 }
 /* Two-column index for catalogues with multiple hardware families. */
+.overviewLinks,.modelGroup{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.overviewLinks a{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:14px;font-weight:650;background:#e0f3ed;color:#075e54;border-radius:8px}
+.overviewLinks a:hover{background:#cbebe3}
+.modelGroup{margin-top:14px;color:#173e4d;scroll-margin-top:15px}
+.modelGroup:after{content:'';flex:1;border-bottom:1px solid #cadde1}
+.modelGroup h3{font-size:19px;letter-spacing:-.02em;margin:0}
+.modelGroup span{font-size:13px;color:#506a76}
+.feature .eyebrow a{color:#08766a}
+@media(max-width:889px){.modelGroup{margin:24px 0 12px}}
+@media(max-width:390px){.overviewLinks a{font-size:13px;padding:7px 8px;gap:3px}}
 .scopeBar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 16px}
 .scopeBar button{border:1px solid #cfdee2;color:#385465;font:600 14px/1.6 system-ui;background:#fff;padding:6px 19px;cursor:pointer;border-radius:8px}
 .scopeBar button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}

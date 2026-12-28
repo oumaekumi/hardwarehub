@@ -10,6 +10,7 @@ test('新整机 · 芯片与整机相互可达，网页与离线资料均有来�
   const expected={
     'dell-xe9680-h20':'nvidia-h20','dgx-h200':'nvidia-h200',
     'dgx-b200':'nvidia-b200','dgx-b300':'nvidia-b300',
+    'atlas-800t-a3':'ascend-910c','atlas-800i-a3':'ascend-910c','atlas-900-a3-superpod':'ascend-910c',
     'atlas-850':'ascend-950pr','atlas-850e':'ascend-950dt',
     'atlas-650e':'ascend-950dt','atlas-950-superpod':'ascend-950dt'
   };
@@ -30,6 +31,7 @@ test('新整机 · 芯片与整机相互可达，网页与离线资料均有来�
 test('整机 · 容量和本地带宽按物理设备计算，未披露的值保持为空',()=>{
   for(const [id,gb,tbs] of [
     ['dell-xe9680-h20',768,32],['dgx-h200',1128,38.4],['dgx-b200',1440,64],['dgx-b300',2304,64],
+    ['atlas-800t-a3',1024,25.6],['atlas-800i-a3',1024,25.6],['atlas-900-a3-superpod',49152,1228.8],
     ['atlas-850',null,null],['atlas-850e',768,32],['atlas-650e',768,32],['atlas-950-superpod',98304,4096]
   ]){
     const {profile:p}=lookup(id);

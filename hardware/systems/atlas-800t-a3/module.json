@@ -1,0 +1,89 @@
+{
+  "title": "Atlas 800T A3",
+  "subtitle": "910C · 训练服务器",
+  "summary": "8 颗 910C 与 4 颗鲲鹏 920 组成训练节点，查看 6.0 PFLOPS 的 FP16 峰值及多机扩展方式。",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "华为",
+    "昇腾",
+    "Atlas A3",
+    "910C",
+    "NPU",
+    "整机",
+    "灵衢",
+    "UB",
+    "FP16",
+    "卡间通信",
+    "互联",
+    "带宽",
+    "8卡",
+    "10U",
+    "INT8",
+    "RoCE",
+    "训练",
+    "752T"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "Atlas-800T-A3.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "NPU",
+    "family": "达芬奇",
+    "count": 8,
+    "memory": "HBM",
+    "fabric": "灵衢",
+    "form": "10U · 风冷",
+    "cpu": "4 × 鲲鹏 920",
+    "sockets": 4,
+    "chip": "910C",
+    "mem": 128,
+    "band": 3.2,
+    "link": 784,
+    "network": 400,
+    "netText": "8 × 400GE RoCE，另有 56 × 400GE 总线接口",
+    "storage": "最多 2 × SATA + 8 × NVMe，均为 2.5 英寸",
+    "ram": "32 个 DDR5 插槽，单条最大 64 GB，最高 5,200 MT/s",
+    "power": "220 V AC 或 336 / 240 V DC，风扇 4+1 冗余",
+    "peaks": {
+      "FP16": 6,
+      "INT8": 12
+    },
+    "wire": "灵衢 · 总线互联",
+    "inside": "8 颗物理 NPU 对应 16 个逻辑设备。每颗 NPU 的灵衢双向互联带宽为 784 GB/s。56 个总线端口用于高速互联，8 个 RoCE 端口承担网络通信。多机最多可组成 384 卡超节点。",
+    "sourceNote": "800T 是服务器型号。按产品页的 6.0 PFLOPS 折算约为每颗 750 TFLOPS。公开运行清单另列 752T 配置，对应 8 × 752 TFLOPS = 6.016 PFLOPS，保留一位小数为 6.0 PFLOPS。",
+    "refs": [
+      [
+        "华为 · Atlas 800T A3 技术规格",
+        "https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3"
+      ],
+      [
+        "CloudMatrix384 · 910C 与系统拓扑",
+        "https://arxiv.org/pdf/2506.12708v2#page=11"
+      ],
+      [
+        "昇腾 HCCL · A3 设备定义",
+        "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html"
+      ],
+      [
+        "Ascend GHA Runners · 752T 配置",
+        "https://github.com/ascend-gha-runners/docs/blob/main/docs/user-manual-gha-zh.md"
+      ]
+    ]
+  }
+}

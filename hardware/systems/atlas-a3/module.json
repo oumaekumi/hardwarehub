@@ -1,9 +1,11 @@
 {
   "title": "Atlas A3",
-  "subtitle": "整机配置与卡间通信",
-  "summary": "对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。",
+  "subtitle": "系列总览",
+  "summary": "从 910C 八卡训练、推理服务器到 384 卡超节点，对照各机型的 FP16 算力、片上内存与灵衢互联。",
+  "models": ["atlas-800t-a3", "atlas-800i-a3", "atlas-900-a3-superpod"],
+  "precision": "FP16",
   "vendor": "华为",
-  "date": "2026-12-26",
+  "date": "2026-12-28",
   "published": true,
   "cover": "hardware/systems/atlas-a3/racks.svg",
   "tags": [

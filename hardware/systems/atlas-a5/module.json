@@ -1,0 +1,12 @@
+{
+  "title": "Atlas A5",
+  "subtitle": "系列总览",
+  "summary": "从 950PR 预填充、950DT 解码到 1,024 卡超节点，对照各机型的 MXFP4 算力、片上内存与灵衢互联。",
+  "models": ["atlas-850", "atlas-850e", "atlas-650e", "atlas-950-superpod"],
+  "precision": "MXFP4",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "layout": "explorer",
+  "offline": "Atlas-A5.html"
+}

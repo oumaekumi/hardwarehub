@@ -3,26 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atlas A3 · 整机配置与卡间通信 · HardwareHub</title>
-<meta name="description" content="对照 800T、752T、560T 三档 FP16 算力，查看双裸片、8 卡服务器与 384 卡超节点之间的通信路径。">
+<title>Atlas A3 · 系列总览 · HardwareHub</title>
+<meta name="description" content="从 910C 八卡训练、推理服务器到 384 卡超节点，对照各机型的 FP16 算力、片上内存与灵衢互联。">
 <link rel="icon" href="../../../assets/mark.svg">
 <link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a3/">
 <link rel="stylesheet" href="../../../assets/site.css">
-<link rel="stylesheet" href="../../../hardware/systems/atlas-a3/views.css">
+<link rel="stylesheet" href="../../../assets/profiles.css"><link rel="stylesheet" href="../../../assets/series.css"><link rel="stylesheet" href="../../../hardware/systems/atlas-a3/views.css">
 </head>
 <body id="top">
 <a class="skip" href="#work">跳到正文</a>
-<header class="systemsBar"><div class="systemsFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="systemsTrail"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/systems/">整机</a> <i>/</i> Atlas A3</div><div class="systemsTools"><a href="../../../hardware/npu/ascend-910c/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>昇腾 910C</span></a><a class="download" aria-label="下载离线报告" href="../../../downloads/Atlas-A3.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
-<main>
+<header class="specBar"><div class="specFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="specCrumb"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/systems/">整机</a></div>
+  <div class="specTools"><a href="../../../hardware/systems/">整机目录</a><a class="download" aria-label="下载离线报告" href="../../../downloads/Atlas-A3.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
+<main><div id="work" tabindex="-1">
+ <div class="specFrame seriesPage">
+  <div class="profileTitle"><div><h1>Atlas A3</h1><span>系列总览</span></div>
+  <nav class="peers" aria-label="切换系列"><a aria-current="page" href="../../../hardware/systems/atlas-a3/">Atlas A3</a><a href="../../../hardware/systems/atlas-a5/">Atlas A5</a></nav></div>
+  <p class="fine">从 910C 八卡训练、推理服务器到 384 卡超节点，对照各机型的 FP16 算力、片上内存与灵衢互联。</p>
+  <section id="models" class="plate">
+   <div class="headRow"><div class="seriesScope"><h2>机型对照</h2><label><input type="checkbox" id="serversOnly"> 仅看服务器</label></div><div class="pills" role="group" aria-label="选择对照指标"><button type="button" aria-pressed="true" data-metric="0">FP16 峰值</button><button type="button" aria-pressed="false" data-metric="1">内存合计</button><button type="button" aria-pressed="false" data-metric="2">本地带宽合计</button><button type="button" aria-pressed="false" data-metric="3">每颗双向互联</button></div></div>
+   <div class="seriesRows" aria-live="polite"><div class="seriesRow">
+      <div><h3><a href="../../../hardware/systems/atlas-800t-a3/">Atlas 800T A3 ↗</a></h3><span>8 × 910C · 训练服务器</span></div>
+      <div><div class="measure" data-measure="0" >
+        <span><i style="--all:1.953125%;--server:100%"></i></span><b>6 PFLOPS</b></div><div class="measure" data-measure="1" hidden>
+        <span><i style="--all:2.0833333333333335%;--server:100%"></i></span><b>1,024 GB</b></div><div class="measure" data-measure="2" hidden>
+        <span><i style="--all:2.0833333333333335%;--server:100%"></i></span><b>25.6 TB/s</b></div><div class="measure" data-measure="3" hidden>
+        <span><i style="--all:100%;--server:100%"></i></span><b>784 GB/s</b></div></div>
+      <nav aria-label="Atlas 800T A3 快捷查询"><a href="../../../hardware/systems/atlas-800t-a3/#map">配置</a><a href="../../../hardware/systems/atlas-800t-a3/#links">通信</a><a href="../../../hardware/systems/atlas-800t-a3/#compare">对比</a></nav>
+    </div><div class="seriesRow">
+      <div><h3><a href="../../../hardware/systems/atlas-800i-a3/">Atlas 800I A3 ↗</a></h3><span>8 × 910C · 推理服务器</span></div>
+      <div><div class="measure" data-measure="0" >
+        <span><i style="--all:1.4583333333333335%;--server:74.66666666666667%"></i></span><b>4.48 PFLOPS</b></div><div class="measure" data-measure="1" hidden>
+        <span><i style="--all:2.0833333333333335%;--server:100%"></i></span><b>1,024 GB</b></div><div class="measure" data-measure="2" hidden>
+        <span><i style="--all:2.0833333333333335%;--server:100%"></i></span><b>25.6 TB/s</b></div><div class="measure" data-measure="3" hidden>
+        <span><i style="--all:100%;--server:100%"></i></span><b>784 GB/s</b></div></div>
+      <nav aria-label="Atlas 800I A3 快捷查询"><a href="../../../hardware/systems/atlas-800i-a3/#map">配置</a><a href="../../../hardware/systems/atlas-800i-a3/#links">通信</a><a href="../../../hardware/systems/atlas-800i-a3/#compare">对比</a></nav>
+    </div><div class="seriesRow" data-pod>
+      <div><h3><a href="../../../hardware/systems/atlas-900-a3-superpod/">Atlas 900 A3 SuperPoD ↗</a></h3><span>384 × 910C · 液冷超节点</span></div>
+      <div><div class="measure" data-measure="0" >
+        <span><i style="--all:100%;--server:0%"></i></span><b>307.2 PFLOPS</b></div><div class="measure" data-measure="1" hidden>
+        <span><i style="--all:100%;--server:0%"></i></span><b>49,152 GB</b></div><div class="measure" data-measure="2" hidden>
+        <span><i style="--all:100%;--server:0%"></i></span><b>1,228.8 TB/s</b></div><div class="measure" data-measure="3" hidden>
+        <span><i style="--all:100%;--server:0%"></i></span><b>784 GB/s</b></div></div>
+      <nav aria-label="Atlas 900 A3 SuperPoD 快捷查询"><a href="../../../hardware/systems/atlas-900-a3-superpod/#map">配置</a><a href="../../../hardware/systems/atlas-900-a3-superpod/#links">通信</a><a href="../../../hardware/systems/atlas-900-a3-superpod/#compare">对比</a></nav>
+    </div></div>
+   <p class="fine">按表中所列整机规模比较理论峰值。内存容量和本地带宽按物理 NPU 加总，互联带宽按单颗双向统计。待核实表示尚无实装数据。</p>
+  </section>
+  <nav class="chipShelf" aria-label="芯片专题"><strong>对应芯片</strong><a href="../../../hardware/npu/ascend-910c/">昇腾 910C ↗</a></nav>
+ </div>
  <div class="systemsFrame a3App">
-  <div class="systemsTitle"><div><h1>Atlas A3</h1><span>整机与互联</span></div><span>华为 · 昇腾 910C</span></div>
   <nav id="machineTabs" aria-label="Atlas A3 整机资料">
    <a href="#atlas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>整机配置</a>
    <a href="#spec"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9h3v11zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg>算力档位</a>
    <a href="#fabric"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4"/></svg>卡间通信</a>
    <a href="#collectives"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8M13 4l3 3-3 3M16 17H8m3-3-3 3 3 3M2 5h4v4H2zM18 15h4v4h-4z"/></svg>集合通信</a>
   </nav>
-  <div id="work" tabindex="-1">
 <section class="view a3View" id="atlas">
  <div class="a3Heading"><h2>Atlas A3 整机</h2><span>产品规格 · 最大配置</span><a id="machineGrade" href="#spec">算力档位 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
  <div class="a3Models a3Controls" role="group" aria-label="选择整机型号">
@@ -44,7 +78,7 @@
    <p id="chassisText" aria-live="polite">12 个计算柜容纳 48 个计算节点，4 个总线设备柜承担二级交换。</p>
   </div>
   <div class="a3Panel a3Inventory">
-   <div class="a3PanelHead"><h3>整机清单</h3><a id="specLink" href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">产品页 ↗</a></div>
+   <div class="a3PanelHead"><h3>整机清单</h3><a data-machine-link="800t" href="../../../hardware/systems/atlas-800t-a3/" hidden>机型详情 ↗</a><a data-machine-link="800i" href="../../../hardware/systems/atlas-800i-a3/" hidden>机型详情 ↗</a><a data-machine-link="900" href="../../../hardware/systems/atlas-900-a3-superpod/">机型详情 ↗</a><a id="specLink" href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">产品页 ↗</a></div>
    <dl id="systemList"><div><dt>片上内存</dt><dd>384 × 128 GB</dd></div><div><dt>互联带宽</dt><dd>每颗 784 GB/s 双向</dd></div></dl>
   </div>
  </div>
@@ -131,8 +165,8 @@
  </div>
  <div class="a3Sources"><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000007.html" target="_blank" rel="noopener">华为集合通信原语</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/81RC1/developmentguide/hccl/hcclug/hcclug_000001.html" target="_blank" rel="noopener">HCCL 算法与链路</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">A3 rank table</a></div>
 </section>
-  </div>
  </div>
-</main>
-<script defer src="../../../hardware/systems/atlas-a3/views.js"></script>
+
+</div></main>
+<script defer src="../../../assets/series.js"></script><script defer src="../../../hardware/systems/atlas-a3/views.js"></script>
 </body></html>

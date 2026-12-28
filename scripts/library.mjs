@@ -19,9 +19,9 @@ const tile=(base,c)=>`<a class="tile" data-search="${key(c.group.name,c.name,c.s
 function card(base,e){
   const href=base+e.path+'/';
   const preview=e.body.match(/<dl data-preview\b[^>]*>[\s\S]*?<\/dl>/)?.[0]||'';
-  return `<article class="feature" data-category="${esc(e.category.id)}" data-search="${key(e.category.name,e.category.group.name,e.title,e.vendor,e.subtitle,e.summary,...(e.tags||[]))}">
+  return `<article class="feature" data-category="${esc(e.category.id)}" data-search="${key(e.category.name,e.category.group.name,e.title,e.vendor,e.series?.title,e.subtitle,e.summary,...(e.tags||[]))}">
     <div class="copy">
-      <div class="eyebrow"><span>${esc(e.category.name)}</span> ${esc(e.vendor||e.category.group.name)} <i></i> <time>${esc(e.date)}</time></div>
+      <div class="eyebrow"><span>${esc(e.category.name)}</span> ${e.series?`<a href="${base+e.series.path}/">${esc(e.series.title)} 总览 ↗</a>`:esc(e.vendor||e.category.group.name)} <i></i> <time>${esc(e.date)}</time></div>
       <h3><a href="${href}">${esc(e.title)}</a>${e.subtitle?`<small>${esc(e.subtitle)}</small>`:''}</h3>
       <p>${esc(e.summary)}</p>
       <div class="actions"><a class="primary" href="${href}">${e.layout==='explorer'?'打开资料库':'阅读专题'} ${icon('arrow')}</a>
@@ -37,7 +37,16 @@ export function library(group=null,cat=null){
   const home=!current;
   const title=cat?cat.name:group?group.name:'AI 硬件与软件栈';
   const description=current?.summary||'按处理器架构与开发平台，查找技术图解、数据通路和性能算例。';
-  const list=cat?cat.entries:group?entries.filter(e=>e.category.group===group):entries;
+  const list=cat?cat.entries:entries.filter(e=>!e.models&&(!group||e.category.group===group));
+  function cards(){
+    const render=items=>items.map(e=>card(base,e)).join('\n');
+    if(!cat?.series.length)return render(list);
+    const overview=cat.series.map(s=>`<a href="${base+s.path}/">${esc(s.title)} 总览 ${icon('arrow')}</a>`).join('');
+    const section=(name,items)=>items.length?`<div class="modelGroup"><h3>${esc(name)}</h3><span>${items.length} 款</span></div>${render(items)}`:'';
+    const families=cat.series.map(s=>section(s.title,list.filter(e=>e.series?.path===s.path).sort((a,b)=>a.series.order-b.series.order)));
+    const rest=list.filter(e=>!e.series);
+    return `<nav class="overviewLinks" aria-label="系列总览">${overview}</nav>`+families.join('')+section(rest.every(e=>e.profile?.type==='GPU')?'GPU 整机':'其他机型',rest);
+  }
   const scope=group?[group]:groups;
   const legacy=home&&entries.find(e=>e.legacyRoot);
   const redirect=legacy?`<script>
@@ -90,9 +99,9 @@ export function library(group=null,cat=null){
   ${grid}
   <div role="status" id="result" hidden></div>
   <section id="reports" ${list.length>3?'class="multi"':''}>
-    <h2>${cat?'分类专题':'专题图解'}<span>${list.length} 篇</span></h2>
+    <h2>${cat?.series.length?'机型目录':cat?'分类专题':'专题图解'}<span>${list.length} ${cat?.series.length?'款':'篇'}</span></h2>
     ${!cat&&list.length>3?'<div class="scopeBar" aria-label="按分类筛选"><button type="button" data-scope="" aria-pressed="true">全部</button>'+[...new Set(list.map(e=>e.category))].map(c=>'<button type="button" data-scope="'+esc(c.id)+'" aria-pressed="false">'+esc(c.name)+'</button>').join('')+'</div>':''}
-    ${list.length?list.map(e=>card(base,e)).join('\n'):`<div class="empty"><b>${esc(title)} 专题待收录</b><p>${cat?.links?.length?'可先查阅下方官方资料，或浏览关联分类。':'可以先浏览其他分类的专题。'}</p><a href="${base}">查看全部专题 ${icon('arrow')}</a></div>`}
+    ${list.length?cards():`<div class="empty"><b>${esc(title)} 专题待收录</b><p>${cat?.links?.length?'可先查阅下方官方资料，或浏览关联分类。':'可以先浏览其他分类的专题。'}</p><a href="${base}">查看全部专题 ${icon('arrow')}</a></div>`}
   </section>
   ${further}
 </main>

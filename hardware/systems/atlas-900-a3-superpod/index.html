@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas 900 A3 SuperPoD · 910C · 液冷超节点 · HardwareHub</title>
+<meta name="description" content="查看 12 个计算柜和 4 个总线设备柜，比较 384 卡满配下的两档 FP16 峰值。">
+<link rel="icon" href="../../../assets/mark.svg">
+<link rel="canonical" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-900-a3-superpod/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/profiles.css">
+</head>
+<body id="top">
+<a class="skip" href="#work">跳到正文</a>
+<header class="specBar"><div class="specFrame"><a class="logo" href="../../../"><img alt="" width="34" height="34" src="../../../assets/mark.svg">HardwareHub</a><div class="specCrumb"><a href="../../../hardware/">硬件</a> <i>/</i> <a href="../../../hardware/systems/">整机</a></div>
+ <div class="specTools"><a href="../../../hardware/npu/ascend-910c/">查看 910C 芯片 <span aria-hidden="true">↗</span></a><a class="download" aria-label="下载离线报告" href="../../../downloads/Atlas-900-A3-SuperPoD.html" download><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>离线版</span></a></div></div></header>
+<main><div class="specFrame" id="work" tabindex="-1" data-title="Atlas 900 A3 SuperPoD">
+ <div class="profileTitle"><div><h1>Atlas 900 A3 SuperPoD</h1><span>910C · 液冷超节点</span></div>
+ <nav class="peers" aria-label="切换型号"><a href="../../../hardware/systems/atlas-a3/">Atlas A3 总览 <span aria-hidden="true">↗</span></a><a href="../../../hardware/systems/atlas-800t-a3/">800T A3</a><a href="../../../hardware/systems/atlas-800i-a3/">800I A3</a><a aria-current="page" href="../../../hardware/systems/atlas-900-a3-superpod/">900 A3 SuperPoD</a></nav></div>
+ <nav class="profileNav" aria-label="页面目录"><a href="#map">整机配置</a><a href="#compute">理论算力</a><a href="#links">卡间通信</a><a href="#compare">机型对比</a><a href="#refs">来源</a></nav>
+ <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>384</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>128</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>49,152</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>1,228.8</b> TB/s</dd></div></dl>
+ <section id="map" class="topology">
+   <div class="board" data-parts="{&quot;core&quot;:[&quot;12 个计算柜&quot;,&quot;12 个计算柜，每柜 4 个计算节点，每个节点 8 颗 910C。计算柜采用液冷，4 个总线设备柜采用风冷。&quot;],&quot;fabric&quot;:[&quot;4 个总线设备柜&quot;,&quot;CloudMatrix384 参考拓扑中，48 个计算节点各含 8 颗 NPU。同节点跨卡经过一级交换，跨节点经二级交换转发。每颗 NPU 的双向带宽为 784 GB/s。&quot;]}">
+    <div class="boardHead"><h2>机柜组成</h2><span>逻辑示意 · 点选部件</span></div>
+
+    <div class="serverMap superpod grid12">
+
+   <div class="tray"><button type="button" data-zone="core" class="slots" aria-label="计算柜" aria-pressed="false"><i class="rack"><b>C1</b><em></em></i><i class="rack"><b>C2</b><em></em></i><i class="rack"><b>C3</b><em></em></i><i class="rack"><b>C4</b><em></em></i><i class="rack"><b>C5</b><em></em></i><i class="rack"><b>C6</b><em></em></i><i class="rack"><b>C7</b><em></em></i><i class="rack"><b>C8</b><em></em></i><i class="rack"><b>C9</b><em></em></i><i class="rack"><b>C10</b><em></em></i><i class="rack"><b>C11</b><em></em></i><i class="rack"><b>C12</b><em></em></i></button><div class="traces"><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" data-zone="fabric" class="backplane" aria-label="设备间互联" aria-pressed="false"><i class="switch"><b>UB 1</b><em></em></i><i class="switch"><b>UB 2</b><em></em></i><i class="switch"><b>UB 3</b><em></em></i><i class="switch"><b>UB 4</b><em></em></i></button></div>
+
+  </div>
+    <div class="partTabs"><button type="button" data-zone="core" class="partKey" aria-label="12 个计算柜" aria-pressed="false">12 个计算柜</button><button type="button" data-zone="fabric" class="partKey" aria-label="4 个总线设备柜" aria-pressed="false">4 个总线设备柜</button></div>
+    <p id="partText" aria-live="polite">12 个计算柜，每柜 4 个计算节点，每个节点 8 颗 910C。计算柜采用液冷，4 个总线设备柜采用风冷。</p>
+   </div>
+   <div class="plate inventory"><h2>硬件清单</h2><dl><div><dt>设备规模</dt><dd>384 × 910C · 16 柜 · 47U</dd></div><div><dt>机柜组成</dt><dd>12 个计算柜 + 4 个总线设备柜</dd></div><div><dt>处理器</dt><dd>最多 192 × 鲲鹏 920</dd></div><div><dt>系统内存</dt><dd>最多 1,536 条 DDR5，单条 64 或 96 GB，最高 5,200 MT/s</dd></div><div><dt>加速器内存</dt><dd>384 × 128 GB HBM</dd></div><div><dt>本地存储</dt><dd>最多 480 块 2.5 英寸硬盘</dd></div><div><dt>集群网络</dt><dd>通过 4 个总线设备柜互联，外部网络按部署核对</dd></div><div><dt>电源与功耗</dt><dd>双路三相 380 V AC · 计算柜液冷，总线柜风冷</dd></div></dl></div>
+  </section>
+ <section id="compute" class="plate">
+  <div class="headRow"><h2>超节点理论峰值</h2><span>按产品资料的精度标注</span></div>
+  <div class="peakList"><div><span>FP16</span><b>307.2 PFLOPS</b></div><div><span>FP16 · 另一配置</span><b>288.7 PFLOPS</b></div></div>
+  <p class="fine">两种满配方案的 FP16 峰值分别为 307.2 与 288.7 PFLOPS，按 384 颗折算为每颗 800 与约 752 TFLOPS。对比表采用较高峰值。</p></section>
+ <section id="links" class="plate">
+  <div class="headRow"><h2>卡间通信</h2><span>带宽分别按本地读取、双向互联、单向网络标注</span></div>
+  <div class="route"><span>NPU 1</span><i>↔</i><span>4 个总线设备柜</span><i>↔</i><span>NPU 2</span></div>
+  <p>CloudMatrix384 参考拓扑中，48 个计算节点各含 8 颗 NPU。同节点跨卡经过一级交换，跨节点经二级交换转发。每颗 NPU 的双向带宽为 784 GB/s。</p>
+  <dl class="linkMetrics"><div><dt>单颗 HBM</dt><dd>3.2 TB/s</dd></div><div><dt>每颗双向</dt><dd>784 GB/s</dd></div><div><dt>每路网络单向</dt><dd>按部署核对</dd></div></dl>
+  <div class="estimate" data-rates="[[&quot;同卡 HBM&quot;,3200],[&quot;柜间互联&quot;,392]]">
+    <div class="headRow"><h3>单段传输下限</h3><div class="pills" role="group" aria-label="数据块大小"><button type="button" data-size="1" aria-pressed="false">1 MiB</button><button type="button" data-size="16" aria-pressed="false">16 MiB</button><button type="button" data-size="128" aria-pressed="true">128 MiB</button><button type="button" data-size="1024" aria-pressed="false">1024 MiB</button></div></div>
+    <div id="times" aria-live="polite"></div>
+    <p class="fine">相同数据量 ÷ 单向速率。互联暂按收发对称取双向值的一半，网络按一条端口线速折算。各段独立估计，不含启动、协议及争用开销，不能视作点对点实测。</p>
+  </div>
+  <div class="references"><a href="../../../hardware/systems/atlas-a3/#spec">算力档位 ↗</a><a href="../../../hardware/systems/atlas-a3/#fabric">通信路径模拟 ↗</a><a href="../../../hardware/systems/atlas-a3/#collectives">集合通信 ↗</a></div>
+ </section>
+ <section class="plate" id="compare" data-machines="[[&quot;DGX B200&quot;,&quot;B200&quot;,8,180,1440,64,1800,400,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:72}],[&quot;DGX B300&quot;,&quot;B300&quot;,8,288,2304,64,1800,800,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:108}],[&quot;PowerEdge XE9680&quot;,&quot;H20&quot;,8,96,768,32,900,null,{&quot;BF16 / FP16&quot;:1.184,&quot;FP8&quot;:2.368}],[&quot;DGX H200&quot;,&quot;H200&quot;,8,141,1128,38.4,900,400,{&quot;BF16 / FP16&quot;:7.916,&quot;FP8&quot;:15.832}],[&quot;Atlas 800I A3&quot;,&quot;910C&quot;,8,128,1024,25.6,784,400,{&quot;FP16&quot;:4.48,&quot;INT8&quot;:8.96}],[&quot;Atlas 800T A3&quot;,&quot;910C&quot;,8,128,1024,25.6,784,400,{&quot;FP16&quot;:6,&quot;INT8&quot;:12}],[&quot;Atlas 650E&quot;,&quot;950DT&quot;,8,96,768,32,784,400,{&quot;BF16 / FP16&quot;:3.4,&quot;MXFP8 / FP8 / HiF8&quot;:6.43,&quot;MXFP4&quot;:12.48}],[&quot;Atlas 850E&quot;,&quot;950DT&quot;,8,96,768,32,1680,400,{&quot;BF16 / FP16&quot;:3.88,&quot;MXFP8 / HiF8&quot;:7.35,&quot;MXFP4&quot;:14.27}],[&quot;Atlas 850&quot;,&quot;950PR&quot;,8,null,null,null,null,null,{&quot;FP8&quot;:7.352,&quot;MXFP4&quot;:14.274}],[&quot;Atlas 900 A3 SuperPoD&quot;,&quot;910C&quot;,384,128,49152,1228.8,784,null,{&quot;FP16&quot;:307.2}],[&quot;Atlas 950 SuperPoD&quot;,&quot;950DT&quot;,1024,96,98304,4096,1680,null,{&quot;MXFP8 / FP8 / HiF8&quot;:1000,&quot;MXFP4&quot;:2000}]]">
+  <div class="headRow"><h2>机型对比</h2><label>对照机型 <select id="other"><option value="0">DGX B200 · B200</option><option value="1">DGX B300 · B300</option><option value="2">PowerEdge XE9680 · H20</option><option value="3">DGX H200 · H200</option><option value="4">Atlas 800I A3 · 910C</option><option value="5">Atlas 800T A3 · 910C</option><option value="6">Atlas 650E · 950DT</option><option value="7">Atlas 850E · 950DT</option><option value="8">Atlas 850 · 950PR</option><option value="10">Atlas 950 SuperPoD · 950DT</option></select></label></div>
+  <dl id="comparison" aria-live="polite"></dl>
+  <p class="fine">容量按物理芯片加总，本地带宽按所有芯片同时访问各自内存计算。带宽合计无法代表单次跨卡传输能力。只对照双方都列出的精度，多个配置取较高峰值。不同架构对峰值的统计方法见各自的规格说明。横线表示缺少可比数据。</p>
+ </section>
+ <section class="plate" id="refs"><h2>资料来源</h2><div class="references"><a href="https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod" target="_blank" rel="noopener">华为 · Atlas 900 A3 SuperPoD 技术规格 ↗</a><a href="https://arxiv.org/pdf/2506.12708v2#page=11" target="_blank" rel="noopener">CloudMatrix384 · 910C 与系统拓扑 ↗</a><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html" target="_blank" rel="noopener">昇腾 HCCL · A3 设备定义 ↗</a></div></section>
+ <div class="profileEnd"><a href="../../../hardware/npu/ascend-910c/">昇腾 910C <span aria-hidden="true">↗</span></a><a href="#top">回到顶部 ↑</a></div>
+</div></main>
+<script defer src="../../../assets/profiles.js"></script>
+</body></html>

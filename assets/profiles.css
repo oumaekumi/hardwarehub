@@ -70,6 +70,11 @@ body{background:#f4f8fa;line-height:1.68}
 .netPorts em{gap:4px}
 .netPorts b,.netPorts span{font-size:13px}
 .superpod .slots{display:grid;grid-template-columns:repeat(8,1fr)}
+.superpod.grid12 .slots{grid-template-columns:repeat(6,1fr)}
+.hostSlots span{flex:1;min-width:0;font-size:clamp(11px,1.5vw,14px)}
+.hostSlots small{flex:none}
+#compare label,#compare select{min-width:0;max-width:100%}
+#comparison dd{overflow-wrap:anywhere}
 .superpod .rack em{height:27px;background:repeating-linear-gradient(0deg,#082331 0px 2px,#507982 2px 4px)}
 .packageGrid{display:grid;grid-template-columns:1fr 4fr 1fr;gap:12px}
 .memBank,.dieArea{display:grid;gap:6px}

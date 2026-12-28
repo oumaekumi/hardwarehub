@@ -61,9 +61,15 @@ NVIDIA H20、H200、B200 和 B300 共用 [H20 目录下的规格表](hardware/gp
 
 保留常规专题的 `article.html` 写法。需要复用整机结构图、机型对比或分档算力表时，也可以参考 `hardware/systems/dgx-h200/module.json` 与 `hardware/npu/ascend-950dt/module.json`，在元数据中增加 `profile`。构建器会按 `profile.kind` 渲染 `system` 或 `chip`，这些专题不需要单独维护 HTML。
 
-- 整机使用 `chip` 关联处理器，`count` 是物理设备数。每颗内存用 GB，每颗本地带宽用 TB/s，每颗双向互联用 GB/s，单路外部网络用 Gb/s。尚无装机证据的数值填写 `null`。单机算力按 PFLOPS 录入，区分稠密和稀疏。
+- 整机使用 `chip` 关联处理器，`count` 是物理设备数。每颗内存用 GB，每颗本地带宽用 TB/s，每颗双向互联用 GB/s，单路外部网络用 Gb/s。尚无装机证据的数值填写 `null`。单机算力需区分稠密和稀疏。
 - 950 芯片的 `bins` 按白皮书表 3-1 的核心档位列出总算力、矩阵与向量分项，`mem`、`bw` 分别记录可用内存与带宽规格。使用不同架构时应增加相应渲染模板。
 - 关联机型的渲染逻辑位于 `scripts/profiles.mjs`，浏览器交互与样式位于 `assets/profiles.js` 和 `assets/profiles.css`。补齐 `refs` 后执行构建和测试，检查单卡页反向链接、离线版及窄屏布局。
+
+## 整机系列与机型
+
+每款服务器或超节点使用独立的 `profile.kind = "system"` 专题。系列总览在同级 `module.json` 中用 `models` 按展示顺序列出机型目录名，用 `precision` 指定成员共有的对照精度。一个机型只能归入一个系列。总览自动读取机型规格，不计入机型数量。
+
+超节点用 `profile.racks` 指定计算柜数量、交换柜数量、类型及说明，服务器用 `sockets` 指定 CPU 数量。整机浮点峰值单位为 PFLOPS，整数峰值单位为 POPS，其他档位写入 `alternatePeaks`。新增机型时检查总览、芯片反向链接、跨系列对比以及离线版。
 
 ## 构建与发布
 

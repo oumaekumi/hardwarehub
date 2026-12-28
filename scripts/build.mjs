@@ -14,7 +14,9 @@ function guide(entry, offline) {
     return css?`<link rel="stylesheet" href="${base+p}">`:`<script defer src="${base+p}"></script>`;
   }
   const extra=ext=>has(path+'/'+ext)?asset(path+'/'+ext):'';
-  const shared=ext=>entry.profile?asset('assets/profiles.'+ext):entry.viewSource?asset(entry.viewSource+'/views.'+ext):'';
+  const shared=ext=>entry.models
+    ? (ext==='css'?asset('assets/profiles.css'):'')+asset('assets/series.'+ext)+(entry.viewSource?asset(entry.viewSource+'/views.'+ext):'')
+    :entry.profile?asset('assets/profiles.'+ext):entry.viewSource?asset(entry.viewSource+'/views.'+ext):'';
   const brand=`<a class="logo" href="${base}"><img alt="" width="34" height="34" src="${image('assets/mark.svg')}">HardwareHub</a>`;
   const nav=shortcuts.map(([name,id])=>`<a href="#${esc(id)}">${esc(name)}</a>`).join('');
   const download=!offline && entry.offline?`<a class="download" aria-label="下载离线报告" href="${base}downloads/${entry.offline}" download>${icon('download')}<span>离线版</span></a>`:'';
@@ -79,7 +81,7 @@ for(const [name,text] of pages)save(name,text);
 save('assets/cover.svg',cover());
 const label=s=>s.replace(/[\\|[\]]/g,ch=>'\\'+ch).replace(/[\r\n]+/g,' ');
 const list=categories.map(c=>{
-  const reports=c.entries.map(e=>`[${label(e.title)}](${url}${e.path}/)`).join(' · ');
+  const reports=[...c.series,...c.entries].map(e=>`[${label(e.title)}](${url}${e.path}/)`).join(' · ');
   return `| [${label(c.group.name)}](${url}${c.group.id}/) | [${label(c.name)}](${url}${c.path}/) | ${reports||'待收录'} |`;
 }).join('\n');
 const block=/<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/;

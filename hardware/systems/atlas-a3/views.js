@@ -92,6 +92,7 @@ function machine(key,save=true){
   const kpis=[m.count+' 颗',2*m.count+' 个',m.cpu+' 颗',m.fp+' PFLOPS'];
   all('#atlas .a3Kpis strong').forEach((node,i)=>node.textContent=kpis[i]);
   text('systemName',m.name);text('systemScale',m.form);
+  all('[data-machine-link]').forEach(a=>a.hidden=a.dataset.machineLink!==key);
   $('specLink').href=productRoot+m.path;
   $('machineGrade').href='#spec?grade='+({'900':'800','800t':'752','800i':'560'})[key];
   $('systemList').innerHTML=facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+
@@ -207,7 +208,8 @@ function openPage(){
         document.title='Atlas A3 · '+a.textContent.trim()+' · HardwareHub';
       }else a.removeAttribute('aria-current');
     });
-    window.scrollTo(0,0);
+    if(location.hash && $(id)?.matches('.a3View'))tabs.scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
   }
   if(page==='atlas'&&args.has('machine'))machine(args.get('machine'),false);
   if(page==='spec'&&args.has('grade'))grade(args.get('grade'),false);

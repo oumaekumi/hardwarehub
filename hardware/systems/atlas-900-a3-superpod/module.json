@@ -1,0 +1,93 @@
+{
+  "title": "Atlas 900 A3 SuperPoD",
+  "subtitle": "910C · 液冷超节点",
+  "summary": "查看 12 个计算柜和 4 个总线设备柜，比较 384 卡满配下的两档 FP16 峰值。",
+  "vendor": "华为",
+  "date": "2026-12-28",
+  "published": true,
+  "tags": [
+    "华为",
+    "昇腾",
+    "Atlas A3",
+    "910C",
+    "NPU",
+    "整机",
+    "灵衢",
+    "UB",
+    "FP16",
+    "卡间通信",
+    "互联",
+    "带宽",
+    "384卡",
+    "CloudMatrix384",
+    "超节点",
+    "800T",
+    "752T",
+    "训练",
+    "推理"
+  ],
+  "shortcuts": [
+    [
+      "整机配置",
+      "map"
+    ],
+    [
+      "卡间通信",
+      "links"
+    ],
+    [
+      "机型对比",
+      "compare"
+    ]
+  ],
+  "offline": "Atlas-900-A3-SuperPoD.html",
+  "layout": "explorer",
+  "profile": {
+    "kind": "system",
+    "type": "NPU",
+    "family": "达芬奇",
+    "count": 384,
+    "memory": "HBM",
+    "fabric": "灵衢",
+    "form": "16 柜 · 47U",
+    "cpu": "最多 192 × 鲲鹏 920",
+    "racks": {
+      "compute": 12,
+      "switches": 4,
+      "role": "总线设备柜",
+      "detail": "12 个计算柜，每柜 4 个计算节点，每个节点 8 颗 910C。计算柜采用液冷，4 个总线设备柜采用风冷。"
+    },
+    "chip": "910C",
+    "mem": 128,
+    "band": 3.2,
+    "link": 784,
+    "network": null,
+    "netText": "通过 4 个总线设备柜互联，外部网络按部署核对",
+    "storage": "最多 480 块 2.5 英寸硬盘",
+    "ram": "最多 1,536 条 DDR5，单条 64 或 96 GB，最高 5,200 MT/s",
+    "power": "双路三相 380 V AC · 计算柜液冷，总线柜风冷",
+    "peaks": {
+      "FP16": 307.2
+    },
+    "alternatePeaks": {
+      "FP16": 288.7
+    },
+    "wire": "4 个总线设备柜",
+    "inside": "CloudMatrix384 参考拓扑中，48 个计算节点各含 8 颗 NPU。同节点跨卡经过一级交换，跨节点经二级交换转发。每颗 NPU 的双向带宽为 784 GB/s。",
+    "sourceNote": "两种满配方案的 FP16 峰值分别为 307.2 与 288.7 PFLOPS，按 384 颗折算为每颗 800 与约 752 TFLOPS。对比表采用较高峰值。",
+    "refs": [
+      [
+        "华为 · Atlas 900 A3 SuperPoD 技术规格",
+        "https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod"
+      ],
+      [
+        "CloudMatrix384 · 910C 与系统拓扑",
+        "https://arxiv.org/pdf/2506.12708v2#page=11"
+      ],
+      [
+        "昇腾 HCCL · A3 设备定义",
+        "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/API/hcclug/hcclug_000066.html"
+      ]
+    ]
+  }
+}

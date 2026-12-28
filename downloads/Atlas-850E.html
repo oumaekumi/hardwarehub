@@ -235,6 +235,11 @@ body{background:#f4f8fa;line-height:1.68}
 .netPorts em{gap:4px}
 .netPorts b,.netPorts span{font-size:13px}
 .superpod .slots{display:grid;grid-template-columns:repeat(8,1fr)}
+.superpod.grid12 .slots{grid-template-columns:repeat(6,1fr)}
+.hostSlots span{flex:1;min-width:0;font-size:clamp(11px,1.5vw,14px)}
+.hostSlots small{flex:none}
+#compare label,#compare select{min-width:0;max-width:100%}
+#comparison dd{overflow-wrap:anywhere}
 .superpod .rack em{height:27px;background:repeating-linear-gradient(0deg,#082331 0px 2px,#507982 2px 4px)}
 .packageGrid{display:grid;grid-template-columns:1fr 4fr 1fr;gap:12px}
 .memBank,.dieArea{display:grid;gap:6px}
@@ -386,7 +391,7 @@ body{background:#f4f8fa;line-height:1.68}
  <div class="specTools"><a href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950dt/">查看 950DT 芯片 <span aria-hidden="true">↗</span></a></div></div></header>
 <main><div class="specFrame" id="work" tabindex="-1" data-title="Atlas 850E">
  <div class="profileTitle"><div><h1>Atlas 850E</h1><span>950DT · 风冷节点</span></div>
- <nav class="peers" aria-label="切换型号"><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850/">850</a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-650e/">650E</a><a aria-current="page" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850e/">850E</a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-950-superpod/">950 SuperPoD</a></nav></div>
+ <nav class="peers" aria-label="切换型号"><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-a5/">Atlas A5 总览 <span aria-hidden="true">↗</span></a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850/">850</a><a aria-current="page" href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-850e/">850E</a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-650e/">650E</a><a href="https://oumaekumi.github.io/hardwarehub/hardware/systems/atlas-950-superpod/">950 SuperPoD</a></nav></div>
  <nav class="profileNav" aria-label="页面目录"><a href="#map">整机配置</a><a href="#compute">理论算力</a><a href="#links">卡间通信</a><a href="#compare">机型对比</a><a href="#refs">来源</a></nav>
  <dl data-preview class="profileMetrics"><div><dt>物理 NPU</dt><dd><b>8</b> 颗</dd></div><div><dt>每颗内存</dt><dd><b>96</b> GB</dd></div><div><dt>本地内存合计</dt><dd><b>768</b> GB</dd></div><div><dt>本地带宽合计</dt><dd><b>32</b> TB/s</dd></div></dl>
  <section id="map" class="topology">
@@ -394,7 +399,7 @@ body{background:#f4f8fa;line-height:1.68}
     <div class="boardHead"><h2>整机结构</h2><span>逻辑示意 · 点选部件</span></div>
 
     <div class="serverMap ">
-   <button type="button" data-zone="host" class="hostSlots" aria-label="主机处理器与内存" aria-pressed="false"><span>CPU 0</span><small>DDR</small><span>CPU 1</span></button>
+   <button type="button" data-zone="host" class="hostSlots" aria-label="主机处理器与内存" aria-pressed="false"><span>CPU 0</span><span>CPU 1</span><small>DDR</small></button>
    <div class="tray"><button type="button" data-zone="core" class="slots" aria-label="加速卡" aria-pressed="false"><i class="unit"><b>1</b><em></em></i><i class="unit"><b>2</b><em></em></i><i class="unit"><b>3</b><em></em></i><i class="unit"><b>4</b><em></em></i><i class="unit"><b>5</b><em></em></i><i class="unit"><b>6</b><em></em></i><i class="unit"><b>7</b><em></em></i><i class="unit"><b>8</b><em></em></i></button><div class="traces"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" data-zone="fabric" class="backplane" aria-label="设备间互联" aria-pressed="false"><span>灵衢 · UB Link</span></button></div>
    <button type="button" data-zone="net" class="netPorts" aria-label="网络扩展" aria-pressed="false"><span>集群网络</span><em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></em><b>400 Gb/s</b></button>
   </div>
@@ -417,11 +422,12 @@ body{background:#f4f8fa;line-height:1.68}
     <div id="times" aria-live="polite"></div>
     <p class="fine">相同数据量 ÷ 单向速率。互联暂按收发对称取双向值的一半，网络按一条端口线速折算。各段独立估计，不含启动、协议及争用开销，不能视作点对点实测。</p>
   </div>
+
  </section>
- <section class="plate" id="compare" data-machines="[[&quot;DGX B200&quot;,&quot;B200&quot;,8,180,1440,64,1800,400,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:72}],[&quot;DGX B300&quot;,&quot;B300&quot;,8,288,2304,64,1800,800,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:108}],[&quot;PowerEdge XE9680&quot;,&quot;H20&quot;,8,96,768,32,900,null,{&quot;BF16 / FP16&quot;:1.184,&quot;FP8&quot;:2.368}],[&quot;DGX H200&quot;,&quot;H200&quot;,8,141,1128,38.4,900,400,{&quot;BF16 / FP16&quot;:7.916,&quot;FP8&quot;:15.832}],[&quot;Atlas 650E&quot;,&quot;950DT&quot;,8,96,768,32,784,400,{&quot;BF16 / FP16&quot;:3.4,&quot;MXFP8 / FP8 / HiF8&quot;:6.43,&quot;MXFP4&quot;:12.48}],[&quot;Atlas 850E&quot;,&quot;950DT&quot;,8,96,768,32,1680,400,{&quot;BF16 / FP16&quot;:3.88,&quot;MXFP8 / HiF8&quot;:7.35,&quot;MXFP4&quot;:14.27}],[&quot;Atlas 850&quot;,&quot;950PR&quot;,8,null,null,null,null,null,{&quot;FP8&quot;:7.352,&quot;MXFP4&quot;:14.274}],[&quot;Atlas 950 SuperPoD&quot;,&quot;950DT&quot;,1024,96,98304,4096,1680,null,{&quot;MXFP8 / FP8 / HiF8&quot;:1000,&quot;MXFP4&quot;:2000}]]">
-  <div class="headRow"><h2>机型对比</h2><label>对照机型 <select id="other"><option value="0">DGX B200 · B200</option><option value="1">DGX B300 · B300</option><option value="2">PowerEdge XE9680 · H20</option><option value="3">DGX H200 · H200</option><option value="4">Atlas 650E · 950DT</option><option value="6">Atlas 850 · 950PR</option><option value="7">Atlas 950 SuperPoD · 950DT</option></select></label></div>
+ <section class="plate" id="compare" data-machines="[[&quot;DGX B200&quot;,&quot;B200&quot;,8,180,1440,64,1800,400,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:72}],[&quot;DGX B300&quot;,&quot;B300&quot;,8,288,2304,64,1800,800,{&quot;BF16 / FP16&quot;:18,&quot;FP8&quot;:36,&quot;FP4&quot;:108}],[&quot;PowerEdge XE9680&quot;,&quot;H20&quot;,8,96,768,32,900,null,{&quot;BF16 / FP16&quot;:1.184,&quot;FP8&quot;:2.368}],[&quot;DGX H200&quot;,&quot;H200&quot;,8,141,1128,38.4,900,400,{&quot;BF16 / FP16&quot;:7.916,&quot;FP8&quot;:15.832}],[&quot;Atlas 800I A3&quot;,&quot;910C&quot;,8,128,1024,25.6,784,400,{&quot;FP16&quot;:4.48,&quot;INT8&quot;:8.96}],[&quot;Atlas 800T A3&quot;,&quot;910C&quot;,8,128,1024,25.6,784,400,{&quot;FP16&quot;:6,&quot;INT8&quot;:12}],[&quot;Atlas 650E&quot;,&quot;950DT&quot;,8,96,768,32,784,400,{&quot;BF16 / FP16&quot;:3.4,&quot;MXFP8 / FP8 / HiF8&quot;:6.43,&quot;MXFP4&quot;:12.48}],[&quot;Atlas 850E&quot;,&quot;950DT&quot;,8,96,768,32,1680,400,{&quot;BF16 / FP16&quot;:3.88,&quot;MXFP8 / HiF8&quot;:7.35,&quot;MXFP4&quot;:14.27}],[&quot;Atlas 850&quot;,&quot;950PR&quot;,8,null,null,null,null,null,{&quot;FP8&quot;:7.352,&quot;MXFP4&quot;:14.274}],[&quot;Atlas 900 A3 SuperPoD&quot;,&quot;910C&quot;,384,128,49152,1228.8,784,null,{&quot;FP16&quot;:307.2}],[&quot;Atlas 950 SuperPoD&quot;,&quot;950DT&quot;,1024,96,98304,4096,1680,null,{&quot;MXFP8 / FP8 / HiF8&quot;:1000,&quot;MXFP4&quot;:2000}]]">
+  <div class="headRow"><h2>机型对比</h2><label>对照机型 <select id="other"><option value="0">DGX B200 · B200</option><option value="1">DGX B300 · B300</option><option value="2">PowerEdge XE9680 · H20</option><option value="3">DGX H200 · H200</option><option value="4">Atlas 800I A3 · 910C</option><option value="5">Atlas 800T A3 · 910C</option><option value="6">Atlas 650E · 950DT</option><option value="8">Atlas 850 · 950PR</option><option value="9">Atlas 900 A3 SuperPoD · 910C</option><option value="10">Atlas 950 SuperPoD · 950DT</option></select></label></div>
   <dl id="comparison" aria-live="polite"></dl>
-  <p class="fine">容量按物理芯片加总，本地带宽按所有芯片同时访问各自内存计算。带宽合计无法代表单次跨卡传输能力。仅对照双方都列出的相同精度标签。不同架构对峰值的统计方法见各自的规格说明。横线表示缺少可比数据。</p>
+  <p class="fine">容量按物理芯片加总，本地带宽按所有芯片同时访问各自内存计算。带宽合计无法代表单次跨卡传输能力。只对照双方都列出的精度，多个配置取较高峰值。不同架构对峰值的统计方法见各自的规格说明。横线表示缺少可比数据。</p>
  </section>
  <section class="plate" id="refs"><h2>资料来源</h2><div class="references"><a href="https://www.hiascend.com/en-sg/hardware/cluster?tag=850e" target="_blank" rel="noopener">昇腾 · Atlas 850E 技术规格 ↗</a><a href="https://www.hiascend.com/activities/dynamic-news/783" target="_blank" rel="noopener">昇腾 · Atlas 850 与 850E 的分工 ↗</a><a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13" target="_blank" rel="noopener">华为 · 昇腾 950 NPU 架构白皮书 ↗</a></div></section>
  <div class="profileEnd"><a href="https://oumaekumi.github.io/hardwarehub/hardware/npu/ascend-950dt/">昇腾 950DT <span aria-hidden="true">↗</span></a><a href="#top">回到顶部 ↑</a></div>
@@ -497,8 +503,10 @@ if(selector){
     const target=models[selector.value];
     const list=one('#comparison');list.replaceChildren();
     const common=Object.keys(active[8]).filter(k=>Object.hasOwn(target[8],k));
-    const fields=[...labels,...common.map(k=>k+' · PFLOPS')];
-    const line=item=>[...item.slice(0,8),...common.map(k=>item[8][k])];
+    const fp16=m=>Object.entries(m[8]).find(([name])=>name.split(' / ').includes('FP16'))?.[1];
+    if(!common.some(k=>k.split(' / ').includes('FP16'))&&fp16(active)&&fp16(target))common.push('FP16');
+    const fields=[...labels,...common.map(k=>k+(k.startsWith('INT')?' · POPS':' · PFLOPS'))];
+    const line=item=>[...item.slice(0,8),...common.map(k=>k==='FP16'?fp16(item):item[8][k])];
     const columns=[line(active),line(target)];
     fields.forEach((label,i)=>{
       const row=make('div','');row.append(make('dt',label));
@@ -514,7 +522,12 @@ if(selector){
     });
   }
   const pair={H20:'H200',H200:'H20',B200:'B300',B300:'B200','950PR':'950DT','950DT':'950PR'};
-  const best=models.findIndex(m=>m[1]===pair[active[1]]&&(m[1]!=='950DT'||m[0]==='Atlas 850E'));
+  const best=models.findIndex(m=>{
+    if(m===active)return false;
+    if(active[2]>8)return m[2]>8;
+    if(active[1]==='910C')return m[1]==='910C'&&m[2]===active[2];
+    return m[1]===pair[active[1]]&&(m[1]!=='950DT'||m[0]==='Atlas 850E');
+  });
   if(best>=0)selector.value=String(best);
   selector.addEventListener('change',render);
   render();
